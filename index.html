@@ -1,0 +1,2892 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="小吃大亨" />
+  <meta name="theme-color" content="#bfe6ff" />
+  <title>全台台味小吃大亨</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🍜%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #5a3418;
+      --ink-soft: #94704f;
+      --cream: #fff8ea;
+      --paper: #fffdf6;
+      --line: #f3dcb2;
+      --shadow: rgba(160, 100, 30, .22);
+      --font: "Chiron GoRound TC", "jf-openhuninn-2.0", "Yuanti TC", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
+    body {
+      display: flex; flex-direction: column;
+      height: 100vh; height: 100dvh;
+      font-family: var(--font); font-weight: 700; color: var(--ink);
+      background: linear-gradient(180deg, #bfe6ff 0%, #e4f4ff 40%, #fff1d2 100%);
+      user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+      touch-action: manipulation;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+    button { font-family: inherit; font-weight: 900; color: inherit; border: 0; cursor: pointer; touch-action: manipulation; }
+    .hidden { display: none !important; }
+
+    /* ---------- 上方狀態列 ---------- */
+    .hud { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px 6px; flex-shrink: 0; }
+    .hud-stats, .hud-tools { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .hud-stats { flex: 1 1 auto; overflow: hidden; padding: 2px 2px 5px; margin: -2px -2px -5px; }
+    .hud-tools { flex-shrink: 0; }
+    .pill {
+      display: flex; align-items: center; gap: 5px; height: 44px; padding: 0 12px;
+      border-radius: 999px; background: var(--paper); border: 3px solid #ffd98a;
+      box-shadow: 0 3px 0 var(--shadow); font-size: 18px; font-weight: 900;
+      white-space: nowrap; font-variant-numeric: tabular-nums; flex-shrink: 0;
+    }
+    .pill .ico { font-size: 20px; line-height: 1; }
+    .pill .lbl { font-size: 13px; color: var(--ink-soft); }
+    .pill-cash b { color: #17995a; }
+    .pill-today b { color: #2b86d9; }
+    .pill-star b { color: #e08a00; }
+    .pill-debt { border-color: #ffb3c4; }
+    .pill-debt b { color: #e0527a; }
+    .pill-debt:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--shadow); }
+    .clock { color: #7a5cff; }
+    .phase { font-size: 13px; color: var(--ink-soft); }
+    .daybar { width: 58px; height: 9px; border-radius: 99px; background: #ffe9bd; overflow: hidden; }
+    .daybar i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #ffc533, #ff8a4c 60%, #7a5cff); }
+    .tool {
+      height: 44px; min-width: 44px; padding: 0 8px; border-radius: 14px; background: var(--paper);
+      border: 3px solid #ffd98a; box-shadow: 0 3px 0 var(--shadow); font-size: 20px;
+      display: flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap;
+    }
+    .tool small { font-size: 14px; }
+    .tool:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--shadow); }
+
+    /* ---------- 遊戲畫面與底部按鈕 ---------- */
+    .play { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    #stage { position: relative; flex: 1; min-height: 0; min-width: 0; display: flex; align-items: center; justify-content: center; padding: 6px 10px 8px; }
+    #frame { position: relative; border-radius: 22px; box-shadow: 0 0 0 4px #fff, 0 7px 0 4px rgba(160, 100, 30, .18), 0 16px 34px rgba(120, 80, 30, .2); }
+    #game-canvas { display: block; border-radius: 22px; touch-action: none; background: #ffe9c4; }
+
+    .dock { display: flex; justify-content: center; gap: 8px; padding: 6px 10px 10px; flex-shrink: 0; }
+    .dock-btn {
+      flex: 1; max-width: 160px; min-width: 0; height: 66px; border-radius: 18px; color: #fff;
+      background: var(--c); box-shadow: 0 5px 0 var(--cd);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 15px; line-height: 1.15; text-shadow: 0 1px 0 rgba(0, 0, 0, .18);
+      transition: transform .08s, box-shadow .08s;
+    }
+    .dock-btn .em { font-size: 26px; line-height: 1.1; text-shadow: none; }
+    .dock-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--cd); }
+
+    .c-orange { --c: #ff9838; --cd: #d6701a; }
+    .c-green { --c: #3fc380; --cd: #279a5f; }
+    .c-blue { --c: #4aa8ff; --cd: #2a82d6; }
+    .c-pink { --c: #ff7fae; --cd: #d9568a; }
+    .c-red { --c: #ff6b5e; --cd: #cf463a; }
+    .c-purple { --c: #9a7bff; --cd: #7355d6; }
+    .c-teal { --c: #2cc4b5; --cd: #1b9a8d; }
+    .c-gray { --c: #b9a998; --cd: #948371; }
+
+    /* ---------- 畫面上的浮動元件 ---------- */
+    #toasts { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; z-index: 8; pointer-events: none; width: 92%; }
+    .toast {
+      padding: 8px 18px; border-radius: 999px; font-size: 17px; font-weight: 900; background: #fff;
+      border: 3px solid #ffc23d; box-shadow: 0 4px 0 var(--shadow); animation: toastIn .28s cubic-bezier(.2, 1.5, .4, 1);
+      transition: opacity .3s, transform .3s; max-width: 100%; text-align: center;
+    }
+    .toast.good { border-color: #3fc380; color: #1c7f4e; }
+    .toast.bad { border-color: #ff8a7f; color: #c9463a; }
+    .toast.info { border-color: #4aa8ff; color: #2069b5; }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(-14px) scale(.9); } to { opacity: 1; transform: none; } }
+
+    #hint-pill, #goal-pill {
+      position: absolute; bottom: 8px; z-index: 6; pointer-events: none; max-width: 48%;
+      padding: 6px 16px; border-radius: 999px; background: rgba(255, 255, 255, .94); border: 3px solid #ffd98a;
+      font-size: 16px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 3px 0 var(--shadow);
+    }
+    #hint-pill { left: 8px; }
+    #goal-pill { right: 8px; border-color: #b9e6a8; }
+    #btn-fix {
+      position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); z-index: 9;
+      padding: 16px 26px; border-radius: 24px; font-size: 22px; color: #fff; background: #ff6b5e;
+      box-shadow: 0 6px 0 #cf463a, 0 0 0 6px rgba(255, 255, 255, .9); animation: wiggle 1s ease-in-out infinite;
+    }
+    #pause-veil {
+      position: absolute; inset: 0; z-index: 10; border-radius: 22px; background: rgba(255, 248, 234, .78);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      font-size: 30px; font-weight: 900; cursor: pointer;
+    }
+    #pause-veil small { font-size: 17px; color: var(--ink-soft); }
+
+    .overlay { position: absolute; inset: 0; z-index: 7; display: flex; align-items: center; justify-content: center; padding: 10px; pointer-events: none; }
+    .card {
+      pointer-events: auto; width: 100%; max-width: 470px; max-height: 100%; overflow-y: auto;
+      background: rgba(255, 253, 246, .96); border: 5px solid #fff; border-radius: 28px; padding: 16px 18px 14px;
+      box-shadow: 0 8px 0 rgba(120, 70, 20, .22), 0 18px 40px rgba(80, 40, 10, .25); text-align: center;
+      animation: pop .3s cubic-bezier(.2, 1.4, .4, 1);
+    }
+    .card h1 { margin: 6px 0 2px; font-size: 30px; font-weight: 900; color: #e8503a; letter-spacing: 1px; text-shadow: 0 2px 0 #ffe0a6; }
+    .badge { display: inline-block; padding: 4px 14px; border-radius: 999px; background: #fff0c9; border: 2px solid #ffc23d; font-size: 15px; font-weight: 900; color: #a8690a; }
+    .where { margin: 2px 0 10px; font-size: 16px; color: var(--ink-soft); }
+    .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .how div { background: #fff; border: 3px solid var(--line); border-radius: 16px; padding: 8px 4px; font-size: 14px; line-height: 1.3; }
+    .how .em { display: block; font-size: 30px; line-height: 1.2; }
+    .tiny { margin: 8px 0 0; font-size: 14px; color: var(--ink-soft); }
+    @keyframes pop { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+    @keyframes wiggle { 0%, 100% { transform: translate(-50%, -50%) rotate(-2deg); } 50% { transform: translate(-50%, -54%) rotate(2deg); } }
+    @keyframes bobble { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    .bobble { animation: bobble 1.6s ease-in-out infinite; }
+
+    /* ---------- 彈出視窗 ---------- */
+    .modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(94, 58, 24, .42); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+    .sheet {
+      width: 100%; max-width: 660px; max-height: 94%; display: flex; flex-direction: column; background: var(--cream);
+      border: 5px solid #fff; border-radius: 28px; overflow: hidden;
+      box-shadow: 0 8px 0 rgba(120, 70, 20, .25), 0 20px 50px rgba(80, 40, 10, .3); animation: pop .22s cubic-bezier(.2, 1.4, .4, 1);
+    }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px 10px 18px; background: linear-gradient(180deg, #ffdc7a, #ffc23d); flex-shrink: 0; }
+    .sheet-head h2 { margin: 0; font-size: 23px; font-weight: 900; color: #6b3a10; }
+    .x { width: 46px; height: 46px; border-radius: 50%; background: #ff6b5e; color: #fff; font-size: 20px; box-shadow: 0 4px 0 #cf463a; flex-shrink: 0; }
+    .x:active { transform: translateY(3px); box-shadow: 0 1px 0 #cf463a; }
+    .sheet-body { padding: 14px; overflow-y: auto; -webkit-overflow-scrolling: touch; font-size: 16px; display: flex; flex-direction: column; gap: 10px; }
+
+    .row { display: flex; align-items: center; gap: 10px; background: #fff; border: 3px solid var(--line); border-radius: 18px; padding: 10px 12px; }
+    .row.on { border-color: #ffb648; background: #fff7e3; }
+    .row .big { font-size: 34px; line-height: 1; flex-shrink: 0; width: 42px; text-align: center; }
+    .row .grow { flex: 1; min-width: 0; }
+    .row .t { font-size: 17px; font-weight: 900; }
+    .row .s { font-size: 14px; color: var(--ink-soft); margin-top: 2px; line-height: 1.35; }
+    .tag { display: inline-block; padding: 1px 8px; border-radius: 99px; background: #e9f8ee; color: #1c8a55; font-size: 13px; font-weight: 900; }
+    .tag.warm { background: #fff0d6; color: #b86a08; }
+    .btns { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+    .btn {
+      min-height: 46px; padding: 8px 14px; border-radius: 14px; color: #fff; background: var(--c, #ff9838);
+      box-shadow: 0 4px 0 var(--cd, #d6701a); font-size: 15px; flex-shrink: 0; white-space: nowrap; line-height: 1.2;
+      text-shadow: 0 1px 0 rgba(0, 0, 0, .15); transition: transform .08s, box-shadow .08s;
+    }
+    .btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--cd, #d6701a); }
+    .btn:disabled, .btn.poor { filter: grayscale(.85); opacity: .55; }
+    .btn:disabled { cursor: not-allowed; }
+    .btn.block { width: 100%; font-size: 20px; min-height: 56px; }
+    .btn.sm { min-height: 40px; padding: 6px 10px; font-size: 14px; }
+    .sec { font-size: 15px; color: var(--ink-soft); font-weight: 900; margin: 4px 4px -2px; }
+    .note { background: #fff3c9; border: 2px dashed #ffc23d; border-radius: 16px; padding: 10px 12px; font-size: 15px; line-height: 1.45; text-align: left; }
+    .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .tile { background: #fff; border: 3px solid var(--line); border-radius: 18px; padding: 10px; text-align: center; }
+    .tile .k { font-size: 14px; color: var(--ink-soft); }
+    .tile .n { font-size: 26px; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .plus { color: #17995a; } .minus { color: #e0527a; }
+    .ledger { background: #fff; border: 3px solid var(--line); border-radius: 18px; padding: 8px 14px; }
+    .ledger div { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; font-size: 15px; }
+    .ledger .sum { border-top: 3px dashed var(--line); margin-top: 4px; padding-top: 8px; font-size: 19px; font-weight: 900; }
+    .stars { font-size: 46px; text-align: center; letter-spacing: 6px; line-height: 1.1; }
+    .stars span { display: inline-block; animation: pop .4s cubic-bezier(.2, 1.6, .4, 1) backwards; }
+    .stars span:nth-child(2) { animation-delay: .18s; } .stars span:nth-child(3) { animation-delay: .36s; }
+    .stars .off { filter: grayscale(1); opacity: .28; }
+    .cheer { text-align: center; font-size: 20px; font-weight: 900; color: #e8503a; }
+    .bar { height: 18px; border-radius: 99px; background: #ffe9bd; overflow: hidden; }
+    .bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #ffc533, #3fc380); transition: width .4s; }
+    .inp { width: 100%; height: 50px; border-radius: 14px; border: 3px solid var(--line); padding: 0 12px; font: inherit; font-size: 18px; font-weight: 900; color: var(--ink); background: #fff; user-select: text; -webkit-user-select: text; outline: none; }
+    .inp:focus { border-color: #ffb648; }
+    textarea.inp { height: 84px; padding: 8px 12px; font-size: 13px; font-family: monospace; font-weight: 500; resize: none; }
+    .emoji-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 6px; }
+    .emo { height: 48px; border-radius: 12px; background: #fff; border: 3px solid var(--line); font-size: 25px; padding: 0; }
+    .emo.on { border-color: #ff9838; background: #ffe9c4; transform: scale(1.08); }
+    .seg { display: flex; gap: 8px; }
+    .seg button { flex: 1; min-height: 58px; border-radius: 14px; background: #fff; border: 3px solid var(--line); font-size: 15px; line-height: 1.25; padding: 4px; }
+    .seg button small { display: block; font-size: 13px; color: var(--ink-soft); }
+    .seg button.on { border-color: #ff9838; background: #ffe9c4; }
+    .sheet-body > * { flex-shrink: 0; }
+    details summary { font-size: 15px; color: var(--ink-soft); padding: 6px 4px; cursor: pointer; }
+    details > div { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
+
+    #rotate-tip { display: none; position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 60; background: #fff; border: 3px solid #ffc23d; border-radius: 18px; padding: 10px 12px; font-size: 15px; align-items: center; gap: 10px; box-shadow: 0 4px 0 var(--shadow); }
+    @media (orientation: portrait) and (max-width: 640px) { #rotate-tip:not(.off) { display: flex; } }
+
+    /* ---------- 小螢幕調整 ---------- */
+    @media (max-width: 1150px) { .hide-m { display: none !important; } }
+    @media (max-width: 1000px) { .hide-s2 { display: none !important; } }
+    @media (max-width: 900px) {
+      .hide-s { display: none !important; }
+      .pill { font-size: 16px; padding: 0 10px; height: 40px; }
+      .tool { height: 40px; min-width: 40px; }
+    }
+    @media (max-width: 560px) {
+      .hide-xs { display: none !important; }
+      .hud { flex-wrap: wrap; justify-content: center; }
+      .dock-btn { font-size: 12px; height: 58px; } .dock-btn .em { font-size: 22px; }
+      .dock { gap: 5px; padding: 6px; }
+    }
+    @media (max-height: 560px) and (min-aspect-ratio: 16/10) {
+      .play { flex-direction: row; }
+      .dock { flex-direction: column; justify-content: center; padding: 4px 8px 6px 0; gap: 5px; width: 82px; }
+      .dock-btn { flex: 1; height: auto; max-height: 54px; font-size: 12px; max-width: none; box-shadow: 0 3px 0 var(--cd); }
+      .dock-btn .em { font-size: 19px; }
+      .hud { padding: 5px 8px 3px; }
+      .pill { height: 34px; font-size: 15px; padding: 0 9px; }
+      .pill .ico { font-size: 16px; }
+      .tool { height: 34px; min-width: 36px; font-size: 16px; }
+      #stage { padding: 4px 8px 6px; }
+      .card { padding: 10px 14px; border-radius: 20px; }
+      .card h1 { font-size: 22px; margin: 2px 0; }
+      .how .em { font-size: 22px; } .how div { font-size: 12px; padding: 4px 2px; }
+      .where, .tiny { margin: 2px 0 6px; font-size: 13px; }
+      .btn.block { min-height: 46px; font-size: 17px; }
+      #hint-pill, #goal-pill { font-size: 13px; padding: 3px 12px; bottom: 4px; }
+      .toast { font-size: 14px; padding: 5px 14px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+</head>
+<body>
+
+  <header class="hud">
+    <div class="hud-stats">
+      <div class="pill pill-cash" title="你的錢"><span class="ico">💰</span><b id="hud-cash">$0</b></div>
+      <div class="pill pill-today hide-xs" title="今天賣了多少"><span class="ico">🧾</span><span class="lbl hide-s">今天</span><b id="hud-today">$0</b></div>
+      <div class="pill pill-star" title="客人給的星星"><span class="ico">⭐</span><b id="hud-rating">4.0</b></div>
+      <div class="pill pill-day">
+        <b id="hud-day">第 1 天</b>
+        <span id="hud-clock" class="clock">09:30</span>
+        <span class="daybar hide-xs"><i id="hud-daybar"></i></span>
+        <span id="hud-phase" class="phase hide-m"></span>
+      </div>
+      <button id="btn-debt" class="pill pill-debt hide-s2" title="小豬銀行"><span class="ico">🐷</span><span class="lbl">還欠</span><b id="hud-debt">$0</b></button>
+    </div>
+    <div class="hud-tools">
+      <button id="btn-speed" class="tool" title="遊戲速度">🐇<small>普通</small></button>
+      <button id="btn-pause" class="tool" title="暫停">⏸️</button>
+      <button id="btn-mute" class="tool" title="聲音">🔊</button>
+      <button id="btn-settings" class="tool" title="設定">⚙️</button>
+    </div>
+  </header>
+
+  <div class="play">
+    <main id="stage">
+      <div id="frame">
+        <canvas id="game-canvas"></canvas>
+
+        <div id="toasts"></div>
+        <div id="hint-pill" class="hidden"></div>
+        <div id="goal-pill" class="hidden"></div>
+
+        <div id="prep-overlay" class="overlay">
+          <div class="card">
+            <div id="prep-badge" class="badge">☀️ 第 1 天・準備開店</div>
+            <h1>全台台味小吃大亨</h1>
+            <p class="where">📍 <span id="prep-city">台中逢甲夜市</span>　🪑 <span id="prep-seats">2 張桌子</span></p>
+            <div id="prep-how" class="how">
+              <div><span class="em">🍳</span>客人點餐<br>老闆會煮</div>
+              <div><span class="em">👆</span>煮好了<br>點桌子送餐</div>
+              <div><span class="em">🧽</span>吃完了<br>點桌子擦乾淨</div>
+            </div>
+            <div id="prep-goal" class="note" style="text-align:center;margin-bottom:10px"></div>
+            <button id="btn-start-day" class="btn block c-orange bobble">🚀 開門做生意！</button>
+            <p class="tiny">開門前，可以先按下面的按鈕買桌子、請幫手喔！</p>
+          </div>
+        </div>
+
+        <button id="btn-fix" class="hidden">🔧 點我修理！</button>
+        <div id="pause-veil" class="hidden">⏸️ 休息一下<small>點一下繼續玩</small></div>
+      </div>
+    </main>
+
+    <nav class="dock">
+      <button id="btn-menu" class="dock-btn c-orange"><span class="em">🍜</span>菜單</button>
+      <button id="btn-staff" class="dock-btn c-purple"><span class="em">🧑‍🍳</span>幫手</button>
+      <button id="btn-shop" class="dock-btn c-green"><span class="em">🛠️</span>升級</button>
+      <button id="btn-marketing" class="dock-btn c-pink"><span class="em">📣</span>宣傳</button>
+      <button id="btn-map" class="dock-btn c-blue"><span class="em">🗺️</span>地圖</button>
+      <button id="btn-bank" class="dock-btn c-teal"><span class="em">🐷</span>銀行</button>
+    </nav>
+  </div>
+
+  <div id="modal-root" class="modal hidden">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 id="modal-title">標題</h2>
+        <button id="modal-close" class="x" aria-label="關閉">✕</button>
+      </div>
+      <div id="modal-body" class="sheet-body"></div>
+    </div>
+  </div>
+
+  <div id="rotate-tip">
+    <span style="font-size:28px">📱</span>
+    <span style="flex:1">把手機或平板<b>轉成橫的</b>，畫面比較大、比較好玩喔！</span>
+    <button id="rotate-ok" class="btn sm c-orange">知道了</button>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. 常量與設定
+  // =========================================================================
+  const W = 1200;
+  const H = 680;
+  const SAVE_KEY = 'alley_taiwan_bistro_bank_v1';
+  const SAVE_VERSION = 2;
+  const DAILY_INTEREST_RATE = 0.005;
+  const TAU = Math.PI * 2;
+
+  const CITIES = [
+    { id: 'taichung', icon: '🎡', name: '台中逢甲夜市', rent: 400, priceMult: 1.0, trafficMult: 1.0, unlockCost: 0, passive: 0, desc: '大學旁邊的熱鬧夜市，最適合第一次開店！' },
+    { id: 'tainan', icon: '🌺', name: '台南花園夜市', rent: 700, priceMult: 1.15, trafficMult: 1.25, unlockCost: 45000, passive: 2200, desc: '美食之都！客人比較多，東西可以賣貴一點。' },
+    { id: 'taipei', icon: '🏙️', name: '台北寧夏夜市', rent: 1200, priceMult: 1.38, trafficMult: 1.35, unlockCost: 95000, passive: 4500, desc: '房租最貴，但是價錢可以賣最高。' },
+    { id: 'kaohsiung', icon: '⚓', name: '高雄六合夜市', rent: 900, priceMult: 1.25, trafficMult: 1.4, unlockCost: 130000, passive: 5800, desc: '港口邊的觀光夜市，常常有一大群客人。' },
+    { id: 'hualien', icon: '⛰️', name: '花蓮東大門夜市', rent: 800, priceMult: 1.3, trafficMult: 1.45, unlockCost: 180000, passive: 7500, desc: '有山有海的觀光勝地，客人超級多！' }
+  ];
+
+  const DEFAULT_DISHES = [
+    { id: 'lurou', name: '滷肉飯', emoji: '🍚', price: 65, cost: 20, cookTime: 3.0, active: true, sold: 0, custom: false },
+    { id: 'gongwan', name: '貢丸湯', emoji: '🥣', price: 50, cost: 15, cookTime: 2.2, active: true, sold: 0, custom: false },
+    { id: 'oyster', name: '蚵仔煎', emoji: '🍳', price: 95, cost: 34, cookTime: 4.0, active: true, sold: 0, custom: false },
+    { id: 'boba', name: '珍珠奶茶', emoji: '🧋', price: 70, cost: 20, cookTime: 2.4, active: true, sold: 0, custom: false },
+    { id: 'stinky', name: '臭豆腐', emoji: '🍢', price: 85, cost: 26, cookTime: 3.8, active: true, sold: 0, custom: false },
+    { id: 'sausage', name: '大腸包小腸', emoji: '🌭', price: 90, cost: 30, cookTime: 3.5, active: true, sold: 0, custom: false }
+  ];
+
+  const DISH_TIERS = [
+    { id: 'snack', icon: '🍡', name: '小點心', price: 60, cost: 18, cookTime: 2.4, desc: '便宜、煮很快' },
+    { id: 'main', icon: '🍱', name: '招牌菜', price: 110, cost: 36, cookTime: 3.4, desc: '價錢剛剛好' },
+    { id: 'feast', icon: '👑', name: '豪華大餐', price: 180, cost: 62, cookTime: 4.6, desc: '很貴、煮比較久' }
+  ];
+  const NEW_DISH_COST = 1500;
+
+  const MARKETING_CAMPAIGNS = [
+    { id: 'flyer', icon: '📄', name: '發傳單', cost: 1000, days: 2, mult: 0.35, desc: '在夜市門口發傳單，路過的人會想進來吃。' },
+    { id: 'fb_ads', icon: '📱', name: '手機廣告', cost: 2500, days: 2, mult: 0.55, desc: '讓附近的人在手機上看到你的店。' },
+    { id: 'kol', icon: '📸', name: '網紅來拍影片', cost: 4500, days: 3, mult: 0.75, desc: '請有名的美食網紅來吃，粉絲都會跑來排隊。' },
+    { id: 'tv', icon: '📺', name: '上電視', cost: 8000, days: 3, mult: 1.15, desc: '電視台來採訪！全台灣的人都想來吃吃看！' }
+  ];
+
+  const DAY_EVENTS = [
+    { id: 'tour', name: '🚌 遊覽車來了', desc: '今天會有很多一大群的客人！', broken: false },
+    { id: 'festival', name: '🎆 夜市慶典', desc: '今天夜市超熱鬧，客人變多了！', broken: false },
+    { id: 'veg', name: '🥬 菜價變貴', desc: '今天買菜比較貴，每道菜成本多一點。', broken: false },
+    { id: 'power', name: '⚡ 停電了', desc: '廚房沒有電不能煮菜，快修理！', broken: true },
+    { id: 'clog', name: '🚽 馬桶塞住了', desc: '洗手間髒髒的，快修理！', broken: true }
+  ];
+
+  const EMOJI_CHOICES = ['🍜', '🥟', '🍲', '🍤', '🍗', '🍟', '🥘', '🍛', '🍙', '🍰', '🍦', '🍧', '🥭', '🥤', '🍖', '🌽', '🥪', '🍣', '🍕', '🍩'];
+  const SHIRT_COLORS = ['#ff6b5e', '#4aa8ff', '#3fc380', '#ffb020', '#9a7bff', '#ff7fae', '#2cc4b5', '#ff9838'];
+  const HAIR_COLORS = ['#2b211c', '#4a3122', '#6b4326', '#3a3a3a', '#7a4a1e', '#1f2a44'];
+  const SKIN_COLORS = ['#ffe3c7', '#fcd5ad', '#f5c595', '#ecb787'];
+  const APPLICANT_NAMES = ['阿豪', '小美', '雅婷', '家豪', '怡君', '建志', '佳穎', '承翰', '品妍', '宇軒', '冠宇', '詩涵', '志明', '春嬌', '俊傑', '小安', '阿福', '小花'];
+
+  // 場景座標
+  const COOK_X = [292, 384, 476, 568];
+  const COOK_Y = 158;
+  const TRAY_SLOTS = 6;
+  const TRAY_Y = 195;
+  const trayX = i => 676 + i * 53;
+  const QUEUE_X = 142, QUEUE_Y0 = 318, QUEUE_DY = 64, QUEUE_MAX = 5;
+  const EXIT_X = 40;
+  const TABLE_SLOTS = [
+    { x: 460, y: 335 }, { x: 650, y: 335 }, { x: 840, y: 335 },
+    { x: 460, y: 520 }, { x: 650, y: 520 }, { x: 840, y: 520 }
+  ];
+  const TOILET = { x: 1022, y: 462, w: 148, h: 160 };
+  const CAT = { x: 1094, y: 348 };
+  const SPEEDS = [
+    { v: 1, icon: '🐇', label: '普通' },
+    { v: 2, icon: '🚀', label: '快' },
+    { v: 0.6, icon: '🐢', label: '慢' }
+  ];
+  const TABLE_PRICES = { 2: 3500, 4: 6500, 6: 10500 };
+
+  const $ = id => document.getElementById(id);
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  const money = n => `${n < 0 ? '-' : ''}$${Math.abs(Math.round(n)).toLocaleString('en-US')}`;
+  const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const textCache = new Map();
+  const setText = (id, txt) => {
+    if (textCache.get(id) === txt) return;
+    textCache.set(id, txt);
+    const el = $(id); if (el) el.textContent = txt;
+  };
+  const setHidden = (id, hidden) => { const el = $(id); if (el) el.classList.toggle('hidden', !!hidden); };
+
+  // =========================================================================
+  // 2. 狀態初始化
+  // =========================================================================
+  function makeTable(index, cap) {
+    const slot = TABLE_SLOTS[index % TABLE_SLOTS.length];
+    return { id: index + 1, cap, x: slot.x, y: slot.y, dirty: false, occupantIds: [] };
+  }
+
+  function createInitialState() {
+    return {
+      day: 1,
+      cash: 20000,
+      debt: 50000,
+      debtBase: 50000,
+      initialDebtCleared: false,
+      todayRevenue: 0,
+      todayFoodCost: 0,
+      totalRevenue: 0,
+      servedToday: 0,
+      lostToday: 0,
+      rating: 4.0,
+      shareTables: false,
+      hints: true,
+      currentCityId: 'taichung',
+      unlockedCities: ['taichung'],
+      inPrepPhase: true,
+      paused: false,
+      speed: 1,
+      clockMinutes: 9.5 * 60,
+      combo: 0,
+      comboTimer: 0,
+      upgrades: { stoveLv: 1, fanLv: 1, toiletLv: 1 },
+      tables: [makeTable(0, 2), makeTable(1, 2)],
+      dishes: DEFAULT_DISHES.map(d => ({ ...d })),
+      customers: [],
+      boss: { x: COOK_X[0], y: COOK_Y, cooking: null, bob: 0 },
+      chefs: [],
+      waiters: [],
+      applicants: [],
+      toilet: { dirt: 0 },
+      activeEvent: null,
+      activeCampaigns: [],
+      stats: { served: 0, repaid: 0, bestDayRev: 0 },
+      goalIdx: 0,
+      spawnTimer: 1.5,
+      nextId: 1
+    };
+  }
+
+  let state = createInitialState();
+  let particles = [];
+  let floatingTexts = [];
+  let steamParticles = [];
+  let flyers = [];
+  let ripples = [];
+  let passersby = [];
+  let passerbySpawnTimer = 0.6;
+  let muted = false;
+  let audioCtx = null;
+  let modalOpen = false;
+  let T = 0;               // 動畫用時間（秒）
+  let shownCash = state.cash;
+  let catHappy = 0;
+
+  const custById = id => state.customers.find(c => c.id === id);
+  const tableById = id => state.tables.find(t => t.id === id);
+  const dishById = id => state.dishes.find(d => d.id === id) || { id: '?', name: '餐點', emoji: '🍜', price: 60, cost: 20, cookTime: 3, sold: 0 };
+
+  // =========================================================================
+  // 3. 音效與通知工具
+  // =========================================================================
+  function ensureAudio() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (_) {}
+  }
+
+  function tone(freq, at, dur, type = 'sine', vol = 0.1, slideTo = 0) {
+    const t0 = audioCtx.currentTime + at;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t0); osc.stop(t0 + dur + 0.03);
+  }
+
+  function playSfx(type = 'pop') {
+    if (muted) return;
+    try {
+      ensureAudio();
+      if (!audioCtx) return;
+      switch (type) {
+        case 'tap': tone(640, 0, 0.05, 'sine', 0.04); break;
+        case 'coin': tone(988, 0, 0.09, 'triangle', 0.1); tone(1319, 0.07, 0.2, 'triangle', 0.1); break;
+        case 'serve': tone(660, 0, 0.08, 'triangle', 0.08); tone(880, 0.07, 0.14, 'triangle', 0.08); break;
+        case 'ding': tone(1568, 0, 0.35, 'sine', 0.07); break;
+        case 'clean': tone(900, 0, 0.16, 'sine', 0.06, 1700); break;
+        case 'sad': tone(330, 0, 0.16, 'sine', 0.07, 250); tone(247, 0.15, 0.22, 'sine', 0.07, 196); break;
+        case 'meow': tone(720, 0, 0.12, 'sine', 0.07, 560); tone(560, 0.11, 0.2, 'sine', 0.07, 680); break;
+        case 'fanfare': [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.09, 0.22, 'triangle', 0.09)); break;
+        case 'goal': [784, 1047, 1319, 1568, 2093].forEach((f, i) => tone(f, i * 0.08, 0.26, 'triangle', 0.09)); break;
+        default: tone(520, 0, 0.09, 'sine', 0.06, 780);
+      }
+    } catch (_) {}
+  }
+
+  function showToast(msg, kind = '') {
+    const container = $('toasts');
+    if (!container) return;
+    while (container.children.length >= 3) container.firstChild.remove();
+    const el = document.createElement('div');
+    el.className = `toast ${kind}`;
+    el.textContent = msg;
+    container.appendChild(el);
+    setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(-10px)'; setTimeout(() => el.remove(), 300); }, 2600);
+  }
+
+  function spawnFloatingText(x, y, text, color = '#ff8a1f', size = 20) {
+    floatingTexts.push({ x, y, vy: -46, text, color, size, life: 1.3, maxLife: 1.3 });
+  }
+
+  function spawnParticles(x, y, color = '#ffc533', count = 8, shape = 'dot') {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * TAU;
+      const spd = 50 + Math.random() * 110;
+      particles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 60, color, r: 3 + Math.random() * 3.5, life: 0.8, maxLife: 0.8, shape, rot: Math.random() * TAU });
+    }
+  }
+
+  function spawnConfetti(count = 70) {
+    const colors = ['#ff6b5e', '#ffc533', '#3fc380', '#4aa8ff', '#9a7bff', '#ff7fae'];
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: rand(120, W - 60), y: rand(-60, 40), vx: rand(-40, 40), vy: rand(60, 200),
+        color: pick(colors), r: rand(4, 7), life: 2.4, maxLife: 2.4, shape: 'paper', rot: Math.random() * TAU, light: true
+      });
+    }
+  }
+
+  // 錢不夠時給小朋友看得懂的提示
+  function canPay(cost) {
+    if (state.cash >= cost) return true;
+    showToast(`💰 錢不夠，還差 ${money(cost - state.cash)}`, 'bad');
+    playSfx('sad');
+    return false;
+  }
+
+  // =========================================================================
+  // 4. 存檔 / 讀檔系統
+  // =========================================================================
+  function saveGame(silent = false) {
+    try {
+      const staffOut = s => ({ id: s.id, name: s.name, trait: s.trait, speed: s.speed, wage: s.wage, stamina: s.stamina, shirt: s.shirt });
+      const payload = {
+        v: SAVE_VERSION,
+        day: state.day,
+        cash: state.cash,
+        debt: state.debt,
+        debtBase: state.debtBase,
+        initialDebtCleared: state.initialDebtCleared,
+        totalRevenue: state.totalRevenue,
+        rating: state.rating,
+        shareTables: state.shareTables,
+        hints: state.hints,
+        speed: state.speed,
+        muted,
+        currentCityId: state.currentCityId,
+        unlockedCities: state.unlockedCities,
+        upgrades: state.upgrades,
+        tables: state.tables.map(t => ({ id: t.id, cap: t.cap })),
+        dishes: state.dishes,
+        chefs: state.chefs.map(staffOut),
+        waiters: state.waiters.map(staffOut),
+        activeCampaigns: state.activeCampaigns || [],
+        stats: state.stats,
+        goalIdx: state.goalIdx,
+        nextId: state.nextId
+      };
+      localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+      if (!silent) showToast('💾 存好囉！', 'good');
+      return true;
+    } catch (e) {
+      if (!silent) showToast('存檔失敗了…', 'bad');
+      return false;
+    }
+  }
+
+  function loadGame(silent = false) {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return false;
+      const p = JSON.parse(raw);
+      if (!p || typeof p !== 'object') return false;
+      const base = createInitialState();
+      const old = !p.v || p.v < 2;                      // 舊版存檔：薪水調成新版的一半
+      const wageOf = w => old ? Math.max(200, Math.round((w || 600) * 0.5 / 10) * 10) : (w || 300);
+      const num = (v, d) => (typeof v === 'number' && isFinite(v)) ? v : d;
+      const debt = Math.max(0, num(p.debt, base.debt));
+      const staffIn = s => ({
+        id: num(s.id, 0), name: String(s.name || '幫手'), trait: s.trait || '', speed: clamp(num(s.speed, 1), 0.5, 2),
+        wage: wageOf(s.wage), stamina: clamp(num(s.stamina, 100), 0, 100), shirt: s.shirt || '#4aa8ff'
+      });
+      const tables = Array.isArray(p.tables) && p.tables.length
+        ? p.tables.slice(0, 6).map((t, i) => makeTable(i, [2, 4, 6].includes(t.cap) ? t.cap : 2))
+        : base.tables;
+      const dishes = Array.isArray(p.dishes) && p.dishes.length
+        ? p.dishes.map((d, i) => ({
+            id: String(d.id || `dish_${i}`), name: String(d.name || '餐點').slice(0, 8), emoji: String(d.emoji || '🍜'),
+            price: clamp(num(d.price, 60), 10, 999), cost: clamp(num(d.cost, 20), 1, 999), cookTime: clamp(num(d.cookTime, 3), 1, 10),
+            active: d.active !== false, sold: Math.max(0, num(d.sold, 0)), custom: !!d.custom
+          }))
+        : base.dishes;
+      if (!dishes.some(d => d.active)) dishes[0].active = true;
+      const cityOk = id => CITIES.some(c => c.id === id);
+      const unlocked = Array.isArray(p.unlockedCities) ? p.unlockedCities.filter(cityOk) : [];
+      if (!unlocked.includes('taichung')) unlocked.unshift('taichung');
+      const up = p.upgrades || {};
+      state = {
+        ...base,
+        day: Math.max(1, num(p.day, 1)),
+        cash: num(p.cash, base.cash),
+        debt,
+        debtBase: Math.max(debt, num(p.debtBase, old ? 100000 : base.debtBase)),
+        initialDebtCleared: !!p.initialDebtCleared,
+        totalRevenue: num(p.totalRevenue, 0),
+        rating: clamp(num(p.rating, 4.0), 1, 5),
+        shareTables: !!p.shareTables,
+        hints: p.hints !== false,
+        speed: SPEEDS.some(s => s.v === p.speed) ? p.speed : 1,
+        currentCityId: cityOk(p.currentCityId) && unlocked.includes(p.currentCityId) ? p.currentCityId : 'taichung',
+        unlockedCities: unlocked,
+        upgrades: {
+          stoveLv: clamp(num(up.stoveLv, 1), 1, 10), fanLv: clamp(num(up.fanLv, 1), 1, 10), toiletLv: clamp(num(up.toiletLv, 1), 1, 10)
+        },
+        tables,
+        dishes,
+        chefs: Array.isArray(p.chefs) ? p.chefs.slice(0, 3).map((c, i) => ({ ...staffIn(c), x: COOK_X[i + 1], y: COOK_Y, cooking: null, bob: i })) : [],
+        waiters: Array.isArray(p.waiters) ? p.waiters.slice(0, 4).map((w, i) => ({ ...staffIn(w), x: 250, y: 300 + i * 72, task: null, carrying: null, bob: i })) : [],
+        activeCampaigns: Array.isArray(p.activeCampaigns) ? p.activeCampaigns.filter(c => c && c.daysLeft > 0) : [],
+        stats: {
+          served: num(p.stats && p.stats.served, 0), repaid: num(p.stats && p.stats.repaid, 0), bestDayRev: num(p.stats && p.stats.bestDayRev, 0)
+        },
+        goalIdx: Math.max(0, num(p.goalIdx, 0)),
+        nextId: Math.max(100, num(p.nextId, 100))
+      };
+      muted = !!p.muted;
+      shownCash = state.cash;
+      if (!silent) showToast('📂 讀取成功！', 'info');
+      return true;
+    } catch (e) {
+      if (!silent) showToast('讀取失敗了…', 'bad');
+      return false;
+    }
+  }
+
+  // =========================================================================
+  // 5. 輔助計算
+  // =========================================================================
+  function getCurrentCity() {
+    return CITIES.find(c => c.id === state.currentCityId) || CITIES[0];
+  }
+  function getDailyInterest() {
+    return Math.round(state.debt * DAILY_INTEREST_RATE);
+  }
+  function getDailyWages() {
+    return state.chefs.reduce((s, c) => s + c.wage, 0) + state.waiters.reduce((s, w) => s + w.wage, 0);
+  }
+  function getMarketingMult() {
+    const camps = Array.isArray(state.activeCampaigns) ? state.activeCampaigns : [];
+    return 1 + camps.reduce((sum, c) => sum + (c.mult || 0), 0);
+  }
+  function getDishStars(dish) {
+    return Math.min(5, Math.floor((dish.sold || 0) / 15));
+  }
+  function getDishPrice(dish) {
+    return Math.round(dish.price * getCurrentCity().priceMult * (1 + getDishStars(dish) * 0.12));
+  }
+  function getDayPeriod(mins) {
+    if (state.inPrepPhase) return { key: 'prep', label: '☀️ 準備開店', traffic: 0 };
+    const h = mins / 60;
+    if (h < 11.5) return { key: 'morning', label: '🌤️ 早上', traffic: 0.9 };
+    if (h < 14) return { key: 'noon', label: '🔥 午餐時間', traffic: 1.55 };
+    if (h < 17) return { key: 'afternoon', label: '☕ 下午', traffic: 0.75 };
+    if (h < 20.5) return { key: 'evening', label: '🏮 晚餐時間', traffic: 1.75 };
+    return { key: 'night', label: '🌙 快打烊了', traffic: 0.6 };
+  }
+  function formatClock(mins) {
+    const h = Math.floor(mins / 60);
+    const m = Math.floor(mins % 60);
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  }
+  function tableSize(t) {
+    if (t.cap === 2) return { w: 84, h: 62 };
+    if (t.cap === 4) return { w: 112, h: 70 };
+    return { w: 140, h: 70 };
+  }
+  function seatPositions(t) {
+    if (t.cap === 2) return [{ x: t.x - 62, y: t.y + 6 }, { x: t.x + 62, y: t.y + 6 }];
+    const cols = t.cap === 4 ? 2 : 3;
+    const spacing = t.cap === 4 ? 50 : 42;
+    const startX = t.x - ((cols - 1) * spacing) / 2;
+    const seats = [];
+    for (let i = 0; i < cols; i++) seats.push({ x: startX + i * spacing, y: t.y - 52 });
+    for (let i = 0; i < cols; i++) seats.push({ x: startX + i * spacing, y: t.y + 58 });
+    return seats;
+  }
+  // 服務員站在桌邊的位置
+  function tableSide(t) {
+    const s = tableSize(t);
+    if (t.cap === 2) return { x: t.x, y: t.y + s.h / 2 + 18 };
+    return { x: t.x - s.w / 2 - 24, y: t.y + 4 };
+  }
+  function usedSeats(t) {
+    return t.occupantIds.reduce((sum, id) => {
+      const oc = custById(id);
+      return sum + (oc ? oc.partySize : 0);
+    }, 0);
+  }
+  function moveToward(o, tx, ty, step) {
+    const dx = tx - o.x, dy = ty - o.y;
+    const d = Math.hypot(dx, dy);
+    if (d <= step || d < 0.5) { o.x = tx; o.y = ty; return true; }
+    o.x += (dx / d) * step; o.y += (dy / d) * step;
+    return false;
+  }
+  function speedStars(spd) {
+    return spd >= 1.3 ? '⚡⚡⚡' : spd >= 1.1 ? '⚡⚡' : '⚡';
+  }
+
+  function generateApplicants() {
+    const traitsChef = [
+      { label: '🔥 快炒高手', spd: 1.35, wage: 520, fee: 1500 },
+      { label: '👴 老師傅', spd: 1.2, wage: 420, fee: 1100 },
+      { label: '👍 穩穩的', spd: 1.0, wage: 340, fee: 800 },
+      { label: '🌱 小學徒', spd: 0.85, wage: 260, fee: 500 }
+    ];
+    const traitsWaiter = [
+      { label: '💨 動作超快', spd: 1.35, wage: 420, fee: 1100 },
+      { label: '😊 笑咪咪', spd: 1.15, wage: 340, fee: 800 },
+      { label: '💪 體力好', spd: 1.05, wage: 300, fee: 650 },
+      { label: '🌱 新手', spd: 0.92, wage: 250, fee: 500 }
+    ];
+    state.applicants = [];
+    const usedNames = new Set([...state.chefs, ...state.waiters].map(s => s.name));
+    const freshName = () => {
+      const pool = APPLICANT_NAMES.filter(n => !usedNames.has(n));
+      const n = pick(pool.length ? pool : APPLICANT_NAMES);
+      usedNames.add(n);
+      return n;
+    };
+    for (let i = 0; i < 2; i++) {
+      const tr = pick(traitsWaiter);
+      state.applicants.push({
+        id: state.nextId++, role: 'waiter', name: freshName(),
+        trait: tr.label, speed: tr.spd, wage: tr.wage, fee: tr.fee, stamina: 100,
+        shirt: pick(['#4aa8ff', '#2cc4b5', '#3fc380', '#9a7bff'])
+      });
+    }
+    for (let i = 0; i < 2; i++) {
+      const tr = pick(traitsChef);
+      state.applicants.push({
+        id: state.nextId++, role: 'chef', name: freshName(),
+        trait: tr.label, speed: tr.spd, wage: tr.wage, fee: tr.fee, stamina: 100,
+        shirt: pick(['#ff9838', '#ff6b5e', '#ffb020', '#ff7fae'])
+      });
+    }
+  }
+
+  // =========================================================================
+  // 6. 小目標（引導小朋友下一步做什麼）
+  // =========================================================================
+  const GOALS = [
+    { text: '招待 5 組客人', reward: 500, prog: s => [s.stats.served, 5] },
+    { text: '買第 3 張桌子', reward: 800, prog: s => [s.tables.length, 3] },
+    { text: '請 1 位幫手', reward: 800, prog: s => [s.chefs.length + s.waiters.length, 1] },
+    { text: '一天賣出 $3,000', reward: 1000, prog: s => [Math.max(s.stats.bestDayRev, s.todayRevenue), 3000] },
+    { text: '把爐子升到 Lv.2', reward: 1000, prog: s => [s.upgrades.stoveLv, 2] },
+    { text: '還小豬銀行 $10,000', reward: 1500, prog: s => [s.debt <= 0 ? 10000 : s.stats.repaid, 10000] },
+    { text: '發明一道自己的菜', reward: 1500, prog: s => [s.dishes.filter(d => d.custom).length, 1] },
+    { text: '總共招待 100 組客人', reward: 2000, prog: s => [s.stats.served, 100] },
+    { text: '買滿 6 張桌子', reward: 3000, prog: s => [s.tables.length, 6] },
+    { text: '到第 2 個夜市開店', reward: 5000, prog: s => [s.unlockedCities.length, 2] },
+    { text: '把借的錢全部還清', reward: 5000, prog: s => [s.debt <= 0 ? 1 : 0, 1] },
+    { text: '開滿全台 5 個夜市', reward: 20000, prog: s => [s.unlockedCities.length, 5] }
+  ];
+
+  function currentGoal() {
+    return state.goalIdx < GOALS.length ? GOALS[state.goalIdx] : null;
+  }
+  function goalLabel() {
+    const g = currentGoal();
+    if (!g) return '👑 你是全台小吃大亨！';
+    const [cur, max] = g.prog(state);
+    const showNum = max > 1 && max <= 100;
+    return `${g.text}${showNum ? `（${Math.min(cur, max)}/${max}）` : ''}　🎁 ${money(g.reward)}`;
+  }
+  function checkGoals() {
+    const g = currentGoal();
+    if (!g) return;
+    const [cur, max] = g.prog(state);
+    if (cur < max) return;
+    state.goalIdx += 1;
+    state.cash += g.reward;
+    playSfx('goal');
+    spawnConfetti(60);
+    showToast(`🎯 目標達成：${g.text}！獎金 +${money(g.reward)}`, 'good');
+    if (!currentGoal()) showToast('👑 太厲害了！你是全台小吃大亨！', 'good');
+    saveGame(true);
+  }
+
+  // =========================================================================
+  // 7. 營業流程：開店、客人生成、排隊帶位、結算
+  // =========================================================================
+  function startDay() {
+    ensureAudio();
+    state.inPrepPhase = false;
+    state.paused = false;
+    state.clockMinutes = 10 * 60;
+    state.todayRevenue = 0;
+    state.todayFoodCost = 0;
+    state.servedToday = 0;
+    state.lostToday = 0;
+    state.combo = 0;
+    state.spawnTimer = 1.0;
+    state.activeEvent = null;
+    state.customers = [];
+    state.tables.forEach(t => { t.occupantIds = []; t.dirty = false; });
+
+    // 每日隨機小事件（第 3 天起）
+    if (state.day >= 3 && Math.random() < 0.4) {
+      state.activeEvent = { ...pick(DAY_EVENTS) };
+      if (state.activeEvent.id === 'clog') state.toilet.dirt = 95;
+      showToast(`${state.activeEvent.name}！${state.activeEvent.desc}`, state.activeEvent.broken ? 'bad' : 'info');
+    }
+
+    setHidden('prep-overlay', true);
+    playSfx('fanfare');
+    updateHUD();
+  }
+
+  function endDay() {
+    // 還在吃的客人讓他們吃完結帳，其他人開心回家
+    state.customers.filter(c => c.status === 'eating').forEach(c => completeMealAndPay(c, true));
+
+    state.inPrepPhase = true;
+    state.clockMinutes = 9.5 * 60;
+    const city = getCurrentCity();
+    const wages = getDailyWages();
+    const interest = getDailyInterest();
+    const passive = CITIES.filter(c => c.id !== state.currentCityId && state.unlockedCities.includes(c.id))
+      .reduce((s, c) => s + c.passive, 0);
+    const totalExpense = state.todayFoodCost + wages + city.rent + interest;
+    const netProfit = state.todayRevenue + passive - totalExpense;
+    state.cash += passive - (wages + city.rent + interest);
+
+    // 錢不夠付帳時，小豬銀行先幫忙墊（不會破產，但要記得還）
+    let autoLoan = 0;
+    if (state.cash < 0) {
+      autoLoan = Math.ceil(-state.cash / 1000) * 1000;
+      state.cash += autoLoan;
+      state.debt += autoLoan;
+      state.debtBase = Math.max(state.debtBase, state.debt);
+    }
+    state.stats.bestDayRev = Math.max(state.stats.bestDayRev, state.todayRevenue);
+
+    state.customers = [];
+    state.tables.forEach(t => { t.occupantIds = []; t.dirty = false; });
+    state.boss.cooking = null;
+    state.chefs.forEach(c => { c.cooking = null; c.stamina = 100; });
+    state.waiters.forEach(w => { w.carrying = null; w.task = null; w.stamina = 100; });
+    state.toilet.dirt = Math.min(state.toilet.dirt, 30);
+    state.activeEvent = null;
+    state.combo = 0;
+
+    if (Array.isArray(state.activeCampaigns)) {
+      state.activeCampaigns = state.activeCampaigns
+        .map(c => ({ ...c, daysLeft: c.daysLeft - 1 }))
+        .filter(c => c.daysLeft > 0);
+    }
+
+    const finishedDay = state.day;
+    const served = state.servedToday, lost = state.lostToday;
+    const happy = served + lost > 0 ? served / (served + lost) : 0;
+    const stars = served === 0 ? 0 : happy >= 0.85 ? 3 : happy >= 0.6 ? 2 : 1;
+    const cheer = ['明天再加油！💪', '不錯喔，繼續加油！', '做得很好！👍', '太厲害了，完美的一天！🎉'][stars];
+
+    state.day += 1;
+    generateApplicants();
+    checkGoals();
+    saveGame(true);
+
+    setHidden('prep-overlay', false);
+    updateHUD();
+    if (stars >= 2) spawnConfetti(50);
+    playSfx('fanfare');
+
+    const line = (label, val, cls) => `<div><span>${label}</span><span class="${cls}">${val}</span></div>`;
+    openModal(`🌙 第 ${finishedDay} 天打烊囉！`, `
+      <div class="stars">${[1, 2, 3].map(i => `<span class="${i <= stars ? '' : 'off'}">⭐</span>`).join('')}</div>
+      <div class="cheer">${cheer}</div>
+      <div class="tiles">
+        <div class="tile"><div class="k">😋 開心的客人</div><div class="n plus">${served} 組</div></div>
+        <div class="tile"><div class="k">😢 等太久走掉</div><div class="n ${lost ? 'minus' : ''}">${lost} 組</div></div>
+      </div>
+      <div class="ledger">
+        ${line('🧾 今天賣出', `+${money(state.todayRevenue)}`, 'plus')}
+        ${passive > 0 ? line('🏪 其他夜市分店賺的', `+${money(passive)}`, 'plus') : ''}
+        ${line('🥬 買菜的錢', `-${money(state.todayFoodCost)}`, 'minus')}
+        ${wages > 0 ? line(`🧑‍🍳 幫手的薪水（${state.chefs.length + state.waiters.length} 人）`, `-${money(wages)}`, 'minus') : ''}
+        ${line('🏠 店面房租', `-${money(city.rent)}`, 'minus')}
+        ${interest > 0 ? line('🐷 銀行利息', `-${money(interest)}`, 'minus') : ''}
+        <div class="sum"><span>今天總共${netProfit >= 0 ? '賺了' : '少了'}</span><span class="${netProfit >= 0 ? 'plus' : 'minus'}">${money(Math.abs(netProfit))}</span></div>
+      </div>
+      ${autoLoan > 0 ? `<div class="note">🐷 錢不夠付帳，小豬銀行先借你 <b>${money(autoLoan)}</b>。記得之後要還喔！</div>` : ''}
+      <div class="note" style="text-align:center">🎯 下一個目標：${esc(goalLabel())}</div>
+      <button id="btn-close-report" class="btn block c-orange">☀️ 準備第 ${state.day} 天</button>
+    `);
+    const btnClose = $('btn-close-report');
+    if (btnClose) btnClose.onclick = closeModal;
+  }
+
+  function spawnCustomerGroup(fromPasserby = null) {
+    const activeDishes = state.dishes.filter(d => d.active);
+    if (!activeDishes.length) return;
+    const queuedCount = state.customers.filter(c => c.status === 'queued').length;
+    if (queuedCount >= QUEUE_MAX) return;
+
+    const maxCap = Math.max(...state.tables.map(t => t.cap), 2);
+    const isTour = state.activeEvent && state.activeEvent.id === 'tour';
+    let partySize = 1 + (Math.random() < 0.6 ? 1 : 0);
+    if (maxCap >= 4 && Math.random() < (isTour ? 0.5 : 0.3)) partySize = 3 + (Math.random() < 0.5 ? 1 : 0);
+    if (maxCap >= 6 && Math.random() < (isTour ? 0.35 : 0.16)) partySize = 5 + (Math.random() < 0.5 ? 1 : 0);
+
+    const dish = pick(activeDishes);
+    const fanBonus = (state.upgrades.fanLv - 1) * 5;
+    const toiletPenalty = state.toilet.dirt > 65 ? 8 : 0;
+    const maxPatience = clamp(42 + fanBonus - toiletPenalty - Math.min(12, state.day * 0.3), 28, 85);
+
+    const id = state.nextId++;
+    const c = {
+      id,
+      partySize,
+      dishId: dish.id,
+      qty: partySize,                       // 一個人點一份，小朋友比較好懂
+      status: 'queued',
+      tableId: null,
+      seats: [],
+      seated: false,
+      cooked: false,
+      traySlot: -1,
+      picked: false,
+      patience: maxPatience,
+      maxPatience,
+      eatTimer: 0,
+      eatMax: 6 + partySize * 0.8,
+      landAt: 0,
+      qIdx: queuedCount,
+      x: fromPasserby ? fromPasserby.x : EXIT_X,
+      y: fromPasserby ? fromPasserby.y : (Math.random() < 0.5 ? 150 : 640),
+      exitY: 400,
+      walking: true,
+      shirt: fromPasserby ? fromPasserby.shirt : pick(SHIRT_COLORS),
+      hair: fromPasserby ? fromPasserby.hair : pick(HAIR_COLORS),
+      skin: fromPasserby ? fromPasserby.skin : pick(SKIN_COLORS),
+      style: fromPasserby ? fromPasserby.style : id % 4,
+      bob: Math.random() * TAU,
+      wantsToilet: Math.random() < 0.25
+    };
+    if (fromPasserby) spawnFloatingText(c.x + 30, c.y - 46, Math.random() < 0.5 ? '🤤 好香喔！' : '😋 想吃！', '#ff8a1f', 17);
+    state.customers.push(c);
+    trySeatQueue();
+  }
+
+  function trySeatQueue() {
+    const queued = state.customers.filter(c => c.status === 'queued');
+    for (const c of queued) {
+      let bestTable = null;
+      let bestWaste = 99;
+      for (const t of state.tables) {
+        if (t.dirty) continue;
+        const used = usedSeats(t);
+        if (!state.shareTables && used > 0) continue;
+        const free = t.cap - used;
+        if (free >= c.partySize && free - c.partySize < bestWaste) { bestWaste = free - c.partySize; bestTable = t; }
+      }
+      if (bestTable) {
+        // 幫這組客人分配還沒被坐走的椅子
+        const taken = new Set();
+        bestTable.occupantIds.forEach(id => { const o = custById(id); if (o) o.seats.forEach(s => taken.add(s)); });
+        c.seats = [];
+        for (let i = 0; i < bestTable.cap && c.seats.length < c.partySize; i++) if (!taken.has(i)) c.seats.push(i);
+        bestTable.occupantIds.push(c.id);
+        c.status = 'waiting_food';
+        c.tableId = bestTable.id;
+        c.seated = false;
+        c.walking = true;
+        c.patience = Math.min(c.maxPatience, c.patience + 10);
+        playSfx('pop');
+      }
+    }
+    state.customers.filter(c => c.status === 'queued').forEach((c, idx) => { c.qIdx = idx; });
+  }
+
+  function freeTraySlot() {
+    const used = new Set(state.customers
+      .filter(c => c.status === 'waiting_food' && c.cooked && !c.picked && c.traySlot >= 0)
+      .map(c => c.traySlot));
+    for (let i = 0; i < TRAY_SLOTS; i++) if (!used.has(i)) return i;
+    return -1;
+  }
+
+  function serveCustomer(c, byWaiter = false) {
+    if (!c || c.status !== 'waiting_food' || !c.cooked) return false;
+    const t = tableById(c.tableId);
+    const dish = dishById(c.dishId);
+    if (t && !byWaiter && !c.picked && c.traySlot >= 0) {
+      flyers.push({ em: dish.emoji, x0: trayX(c.traySlot), y0: TRAY_Y - 6, x1: t.x, y1: t.y, t: 0, dur: 0.34 });
+      c.landAt = T + 0.3;
+    } else {
+      c.landAt = 0;
+    }
+    c.status = 'eating';
+    c.eatTimer = 0;
+    c.seated = true;
+    c.walking = false;
+    c.traySlot = -1;
+    c.picked = false;
+    if (t) { const s = seatPositions(t)[c.seats[0] || 0]; if (s) { c.x = s.x; c.y = s.y; } }
+    dish.sold = (dish.sold || 0) + c.qty;
+    state.waiters.forEach(w => {
+      if (w.task && w.task.type === 'serve' && w.task.id === c.id) { w.task = null; w.carrying = null; }
+    });
+    playSfx('serve');
+    if (t) spawnFloatingText(t.x, t.y - 52, '😋 開動！', '#22a565', 19);
+    return true;
+  }
+
+  function completeMealAndPay(c, quiet = false) {
+    const dish = dishById(c.dishId);
+    const costMult = state.activeEvent && state.activeEvent.id === 'veg' ? 1.25 : 1.0;
+    state.combo += 1;
+    state.comboTimer = 9;
+    const tip = state.combo >= 3 ? Math.min(state.combo, 10) * 8 : 0;
+    const rev = getDishPrice(dish) * c.qty + tip;
+    const fCost = Math.round(dish.cost * c.qty * costMult);
+    state.cash += rev - fCost;
+    state.todayRevenue += rev;
+    state.totalRevenue += rev;
+    state.todayFoodCost += fCost;
+    state.servedToday += 1;
+    state.stats.served += 1;
+    state.rating = clamp(state.rating + 0.03, 1.0, 5.0);
+
+    const t = tableById(c.tableId);
+    const px = t ? t.x : c.x, py = t ? t.y : c.y;
+    if (!quiet) {
+      playSfx('coin');
+      spawnParticles(px, py - 10, '#ffc533', 10, 'coin');
+      spawnFloatingText(px, py - 40, `+${money(rev)}`, '#ff8a1f', 24);
+      if (tip > 0) spawnFloatingText(px, py - 66, `🔥 連續 ${state.combo} 桌！小費 +$${tip}`, '#e8503a', 16);
+      else if (Math.random() < 0.5) spawnFloatingText(px + 30, py - 64, pick(['❤️', '👍 好吃！', '😍']), '#ff5a8a', 17);
+    }
+    if (t) {
+      t.occupantIds = t.occupantIds.filter(id => id !== c.id);
+      t.dirty = true;
+    }
+    if (c.wantsToilet) state.toilet.dirt = clamp(state.toilet.dirt + Math.max(2, 13 - state.upgrades.toiletLv), 0, 100);
+    c.status = 'leaving';
+    c.happy = true;
+    c.walking = true;
+    c.exitY = rand(360, 460);
+    trySeatQueue();
+  }
+
+  function cleanTable(t) {
+    if (!t || !t.dirty) return false;
+    t.dirty = false;
+    spawnParticles(t.x, t.y, '#7cc8f5', 9, 'star');
+    spawnFloatingText(t.x, t.y - 44, '✨ 亮晶晶！', '#2b86d9', 18);
+    playSfx('clean');
+    trySeatQueue();
+    return true;
+  }
+
+  function cleanToilet() {
+    if (state.toilet.dirt <= 0) return false;
+    state.toilet.dirt = 0;
+    spawnParticles(TOILET.x + TOILET.w / 2, TOILET.y + 80, '#7cc8f5', 12, 'star');
+    spawnFloatingText(TOILET.x + TOILET.w / 2, TOILET.y - 6, '🫧 好乾淨！', '#2b86d9', 18);
+    playSfx('clean');
+    return true;
+  }
+
+  function fixEmergency() {
+    if (!(state.activeEvent && state.activeEvent.broken)) return;
+    state.activeEvent.broken = false;
+    if (state.activeEvent.id === 'clog') cleanToilet();
+    playSfx('fanfare');
+    showToast('🔧 修好了！繼續做生意！', 'good');
+    updateHUD();
+  }
+
+  // =========================================================================
+  // 8. 主更新迴圈
+  // =========================================================================
+  function updateFx(dt) {
+    for (let i = steamParticles.length - 1; i >= 0; i--) {
+      const s = steamParticles[i];
+      s.y += s.vy * dt; s.r += dt * 5; s.life -= dt;
+      if (s.life <= 0) steamParticles.splice(i, 1);
+    }
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.light ? 30 : 260) * dt; p.rot += dt * 6; p.life -= dt;
+      if (p.light) p.x += Math.sin(T * 5 + p.rot) * 30 * dt;
+      if (p.life <= 0 || p.y > H + 30) particles.splice(i, 1);
+    }
+    for (let i = floatingTexts.length - 1; i >= 0; i--) {
+      const f = floatingTexts[i];
+      f.y += f.vy * dt; f.vy *= (1 - dt * 1.5); f.life -= dt;
+      if (f.life <= 0) floatingTexts.splice(i, 1);
+    }
+    for (let i = flyers.length - 1; i >= 0; i--) {
+      flyers[i].t += dt;
+      if (flyers[i].t >= flyers[i].dur) flyers.splice(i, 1);
+    }
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      ripples[i].t += dt;
+      if (ripples[i].t >= 0.4) ripples.splice(i, 1);
+    }
+    if (catHappy > 0) catHappy -= dt;
+  }
+
+  function updatePassersby(dt) {
+    const mktMult = getMarketingMult();
+    passerbySpawnTimer -= dt * (state.inPrepPhase ? 0.85 : Math.min(2.4, mktMult));
+    if (passerbySpawnTimer <= 0 && passersby.length < 10) {
+      const fromTop = Math.random() < 0.5;
+      const style = Math.floor(Math.random() * 4);
+      passersby.push({
+        x: 22 + Math.random() * 30,
+        y: fromTop ? -30 : H + 40,
+        vy: fromTop ? rand(38, 62) : -rand(38, 62),
+        shirt: pick(SHIRT_COLORS), hair: pick(HAIR_COLORS), skin: pick(SKIN_COLORS), style,
+        bob: Math.random() * TAU, seed: Math.random() * 10
+      });
+      passerbySpawnTimer = 1.1 + Math.random() * 1.4;
+    }
+    for (let i = passersby.length - 1; i >= 0; i--) {
+      const p = passersby[i];
+      p.y += p.vy * dt; p.bob += dt * 10;
+      if (p.y < -40 || p.y > H + 50) passersby.splice(i, 1);
+    }
+  }
+
+  function getCooks() {
+    return [{ isBoss: true, ref: state.boss, speed: 1.0 }, ...state.chefs.map(c => ({ isBoss: false, ref: c, speed: c.speed }))];
+  }
+
+  function updateCooks(sdt, dt) {
+    const powerBroken = !!(state.activeEvent && state.activeEvent.id === 'power' && state.activeEvent.broken);
+    const stoveMult = 1 + (state.upgrades.stoveLv - 1) * 0.16;
+    const cooks = getCooks();
+    cooks.forEach((ck, i) => {
+      const unit = ck.ref;
+      unit.x = lerp(unit.x, COOK_X[i] || COOK_X[3], Math.min(1, dt * 5));
+      unit.y = COOK_Y;
+      // 客人走掉就不用煮了
+      if (unit.cooking) {
+        const cust = custById(unit.cooking.customerId);
+        if (!cust || cust.status !== 'waiting_food' || cust.cooked) unit.cooking = null;
+      }
+      if (!unit.cooking && !powerBroken) {
+        const target = state.customers
+          .filter(c => c.status === 'waiting_food' && !c.cooked &&
+            !cooks.some(other => other.ref.cooking && other.ref.cooking.customerId === c.id))
+          .sort((a, b) => a.patience - b.patience)[0];
+        if (target) {
+          const dish = dishById(target.dishId);
+          unit.cooking = { customerId: target.id, dishId: target.dishId, progress: 0, total: Math.max(1.2, dish.cookTime / stoveMult) };
+        }
+      }
+      if (unit.cooking && !powerBroken) {
+        const tired = !ck.isBoss && unit.stamina < 30;
+        unit.cooking.progress += sdt * ck.speed * (tired ? 0.6 : 1.0);
+        if (!ck.isBoss) unit.stamina = Math.max(0, unit.stamina - sdt * 0.7);
+        if (Math.random() < dt * 5) {
+          steamParticles.push({ x: COOK_X[i] + rand(-8, 8), y: 180, vy: -rand(20, 34), r: rand(4, 7), life: 1.1 });
+        }
+        if (unit.cooking.progress >= unit.cooking.total) {
+          const cust = custById(unit.cooking.customerId);
+          if (cust && cust.status === 'waiting_food') {
+            cust.cooked = true;
+            cust.picked = false;
+            cust.traySlot = freeTraySlot();
+            playSfx('ding');
+            if (cust.traySlot >= 0) spawnParticles(trayX(cust.traySlot), TRAY_Y - 6, '#ffd76a', 5, 'star');
+          }
+          unit.cooking = null;
+        }
+      }
+      unit.bob += dt * (unit.cooking && !powerBroken ? 9 : 2.5);
+    });
+  }
+
+  function pickWaiterTask(w) {
+    const taken = (type, id) => state.waiters.some(o => o !== w && o.task && o.task.type === type && o.task.id === id);
+    const ready = state.customers
+      .filter(c => c.status === 'waiting_food' && c.cooked && !taken('serve', c.id))
+      .sort((a, b) => a.patience - b.patience)[0];
+    if (ready) { w.task = { type: 'serve', id: ready.id, phase: 'pickup' }; return; }
+    const dirtyT = state.tables.find(t => t.dirty && !taken('clean_table', t.id));
+    if (dirtyT) { w.task = { type: 'clean_table', id: dirtyT.id }; return; }
+    if (state.toilet.dirt > 55 && !taken('clean_toilet', 0)) w.task = { type: 'clean_toilet', id: 0 };
+  }
+
+  function updateWaiters(sdt, dt) {
+    state.waiters.forEach((w, i) => {
+      const tired = w.stamina < 30;
+      const step = 155 * w.speed * (tired ? 0.65 : 1) * sdt;
+      if (!w.task) pickWaiterTask(w);
+      let target = null;
+      const tk = w.task;
+      if (tk) {
+        if (tk.type === 'serve') {
+          const c = custById(tk.id);
+          const t = c ? tableById(c.tableId) : null;
+          if (!c || !t || c.status !== 'waiting_food' || !c.cooked) { w.task = null; w.carrying = null; }
+          else if (tk.phase === 'pickup') target = { x: c.traySlot >= 0 ? trayX(c.traySlot) : 800, y: 262 };
+          else target = tableSide(t);
+        } else if (tk.type === 'clean_table') {
+          const t = tableById(tk.id);
+          if (!t || !t.dirty) w.task = null; else target = tableSide(t);
+        } else if (tk.type === 'clean_toilet') {
+          if (state.toilet.dirt <= 0) w.task = null; else target = { x: TOILET.x - 20, y: TOILET.y + 100 };
+        }
+      }
+      if (!w.task || !target) target = { x: 250, y: 300 + i * 72 };
+      const arrived = moveToward(w, target.x, target.y, step);
+      w.walking = !arrived;
+      w.bob += dt * (arrived ? 2.5 : 11);
+      if (arrived && w.task) {
+        const task = w.task;
+        if (task.type === 'serve') {
+          const c = custById(task.id);
+          if (task.phase === 'pickup') {
+            task.phase = 'deliver';
+            if (c) { c.picked = true; w.carrying = dishById(c.dishId).emoji; }
+            playSfx('tap');
+          } else {
+            w.carrying = null;
+            w.task = null;
+            serveCustomer(c, true);
+            w.stamina = Math.max(0, w.stamina - 1.5);
+          }
+        } else if (task.type === 'clean_table') {
+          cleanTable(tableById(task.id));
+          w.task = null;
+          w.stamina = Math.max(0, w.stamina - 1.5);
+        } else if (task.type === 'clean_toilet') {
+          cleanToilet();
+          w.task = null;
+          w.stamina = Math.max(0, w.stamina - 1.5);
+        }
+      }
+    });
+  }
+
+  function updateCustomers(sdt, dt) {
+    const toiletMult = state.toilet.dirt > 75 ? 1.3 : 1.0;
+    for (let i = state.customers.length - 1; i >= 0; i--) {
+      const c = state.customers[i];
+      if (c.status === 'queued') {
+        c.walking = !moveToward(c, QUEUE_X, QUEUE_Y0 + c.qIdx * QUEUE_DY, 230 * sdt);
+      } else if (c.status === 'waiting_food' && !c.seated) {
+        const t = tableById(c.tableId);
+        const s = t ? seatPositions(t)[c.seats[0] || 0] : null;
+        if (!s || moveToward(c, s.x, s.y, 270 * sdt)) { c.seated = true; c.walking = false; }
+      } else if (c.status === 'leaving') {
+        if (moveToward(c, EXIT_X, c.exitY, 280 * sdt)) { state.customers.splice(i, 1); continue; }
+      }
+      c.bob += dt * (c.walking ? 11 : 3);
+
+      if (c.status === 'queued' || c.status === 'waiting_food') {
+        // 餐已經煮好時耐心掉得比較慢，給小朋友多一點反應時間
+        c.patience -= sdt * toiletMult * (c.cooked ? 0.6 : c.status === 'queued' ? 0.75 : 1.0);
+        if (c.patience <= 0) {
+          state.lostToday += 1;
+          state.combo = 0;
+          state.rating = clamp(state.rating - 0.1, 1.0, 5.0);
+          spawnFloatingText(c.x, c.y - 54, '😢 等太久了…', '#e0527a', 18);
+          playSfx('sad');
+          if (c.tableId) {
+            const t = tableById(c.tableId);
+            if (t) t.occupantIds = t.occupantIds.filter(id => id !== c.id);
+          }
+          c.status = 'leaving'; c.happy = false; c.walking = true; c.exitY = rand(380, 480);
+          c.traySlot = -1;
+          trySeatQueue();
+        }
+      } else if (c.status === 'eating') {
+        c.eatTimer += sdt;
+        if (c.eatTimer >= c.eatMax) completeMealAndPay(c);
+      }
+    }
+  }
+
+  function update(dt) {
+    T += dt;
+    updateFx(dt);
+    updatePassersby(dt);
+
+    if (state.inPrepPhase || state.paused || modalOpen) {
+      state.boss.bob += dt * 2.5;
+      state.chefs.forEach(c => { c.bob += dt * 2.5; });
+      state.waiters.forEach(w => { w.bob += dt * 2.5; });
+      return;
+    }
+
+    const sdt = dt * state.speed;
+    state.clockMinutes += sdt * 4.8;
+    if (state.clockMinutes >= 22 * 60) {
+      endDay();
+      return;
+    }
+
+    if (state.comboTimer > 0) {
+      state.comboTimer -= sdt;
+      if (state.comboTimer <= 0) state.combo = 0;
+    }
+
+    // 客人生成（星星越多、宣傳越多，客人越多；打烊前不再進新客人）
+    const period = getDayPeriod(state.clockMinutes);
+    const city = getCurrentCity();
+    const ratingMult = 0.8 + state.rating * 0.06;
+    const eventMult = state.activeEvent && state.activeEvent.id === 'festival' ? 1.35 : 1.0;
+    state.spawnTimer -= sdt * period.traffic * city.trafficMult * getMarketingMult() * ratingMult * eventMult;
+    if (state.spawnTimer <= 0) {
+      if (state.clockMinutes < 21.3 * 60) {
+        const idx = passersby.findIndex(p => p.y > 240 && p.y < 560);
+        if (idx !== -1) spawnCustomerGroup(passersby.splice(idx, 1)[0]);
+        else spawnCustomerGroup(null);
+      }
+      state.spawnTimer = rand(4.2, 6.4);
+    }
+
+    updateCooks(sdt, dt);
+    updateWaiters(sdt, dt);
+    updateCustomers(sdt, dt);
+  }
+
+  // =========================================================================
+  // 9. Canvas 繪圖引擎
+  // =========================================================================
+  const canvas = $('game-canvas');
+  let ctx = canvas.getContext('2d');
+  const bgCanvas = document.createElement('canvas');
+  const bgCtx = bgCanvas.getContext('2d');
+  const FONT = '"Chiron GoRound TC", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif';
+  const EMOJI_FONT = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+  const emojiCache = new Map();
+  let quality = 1;          // 實際像素 / 邏輯座標
+  let lastCssW = 0, lastCssH = 0;
+
+  function resizeCanvas(force = false) {
+    const stage = $('stage');
+    if (!stage) return;
+    const cs = getComputedStyle(stage);
+    const cw = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 8;
+    const ch = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 10;
+    const scale = Math.max(0.2, Math.min(cw / W, ch / H));
+    const cssW = Math.floor(W * scale), cssH = Math.floor(H * scale);
+    if (!force && cssW === lastCssW && cssH === lastCssH) return;
+    lastCssW = cssW; lastCssH = cssH;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.style.width = `${cssW}px`;
+    canvas.style.height = `${cssH}px`;
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    quality = canvas.width / W;
+    ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+    bgCanvas.width = canvas.width;
+    bgCanvas.height = canvas.height;
+    emojiCache.clear();
+    buildBackground();
+  }
+  window.addEventListener('resize', () => resizeCanvas());
+  window.addEventListener('orientationchange', () => setTimeout(() => resizeCanvas(), 250));
+  if (window.ResizeObserver) new ResizeObserver(() => resizeCanvas()).observe($('stage'));
+
+  // ---- 繪圖小工具 ----
+  function rr(x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function circle(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); }
+  function oval(x, y, rx, ry) { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, TAU); }
+  function label(str, x, y, size, color, align = 'center', weight = 900) {
+    ctx.font = `${weight} ${size}px ${FONT}`;
+    ctx.textAlign = align; ctx.textBaseline = 'middle';
+    ctx.fillStyle = color;
+    ctx.fillText(str, x, y);
+  }
+  function labelOutlined(str, x, y, size, color, outline = '#fff', lw = 5) {
+    ctx.font = `900 ${size}px ${FONT}`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = outline; ctx.lineWidth = lw;
+    ctx.strokeText(str, x, y);
+    ctx.fillStyle = color;
+    ctx.fillText(str, x, y);
+  }
+  // 表情符號先畫成小圖存起來，之後直接貼圖（平板上會順很多）
+  function drawEmoji(em, x, y, size) {
+    const key = `${em}|${size}`;
+    let spr = emojiCache.get(key);
+    if (!spr) {
+      const box = size * 1.5;
+      spr = document.createElement('canvas');
+      spr.width = spr.height = Math.max(2, Math.ceil(box * quality));
+      const g = spr.getContext('2d');
+      g.scale(quality, quality);
+      g.font = `${size}px ${EMOJI_FONT}`;
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(em, box / 2, box / 2 + size * 0.06);
+      spr.box = box;
+      emojiCache.set(key, spr);
+    }
+    ctx.drawImage(spr, x - spr.box / 2, y - spr.box / 2, spr.box, spr.box);
+  }
+  function starPath(x, y, r, rot = 0) {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = rot + (i * Math.PI) / 5;
+      const rad = i % 2 === 0 ? r : r * 0.45;
+      ctx.lineTo(x + Math.cos(a) * rad, y + Math.sin(a) * rad);
+    }
+    ctx.closePath();
+  }
+
+  // ---- 不會動的背景（只在視窗大小改變時重畫一次） ----
+  function buildBackground() {
+    const main = ctx;
+    ctx = bgCtx;
+    ctx.setTransform(bgCanvas.width / W, 0, 0, bgCanvas.height / H, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    // 人行道
+    const side = ctx.createLinearGradient(0, 0, 82, 0);
+    side.addColorStop(0, '#cdd8e3'); side.addColorStop(1, '#e4ebf2');
+    ctx.fillStyle = side;
+    ctx.fillRect(0, 0, 82, H);
+    ctx.strokeStyle = 'rgba(120,140,165,0.28)'; ctx.lineWidth = 2;
+    for (let y = 0, i = 0; y < H; y += 44, i++) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(74, y); ctx.stroke();
+      const vx = i % 2 === 0 ? 37 : 18;
+      ctx.beginPath(); ctx.moveTo(vx, y); ctx.lineTo(vx, y + 44); ctx.stroke();
+    }
+    for (let y = 0, i = 0; y < H; y += 34, i++) {
+      ctx.fillStyle = i % 2 === 0 ? '#ff6b5e' : '#ffffff';
+      ctx.fillRect(74, y, 8, 34);
+    }
+
+    // 廚房磁磚牆
+    ctx.fillStyle = '#dbf5ee';
+    ctx.fillRect(82, 96, W - 82, 82);
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2;
+    for (let x = 82; x < W; x += 28) { ctx.beginPath(); ctx.moveTo(x, 96); ctx.lineTo(x, 176); ctx.stroke(); }
+    for (let y = 96; y < 176; y += 28) { ctx.beginPath(); ctx.moveTo(82, y); ctx.lineTo(W, y); ctx.stroke(); }
+    ctx.fillStyle = '#9fdccb';
+    ctx.fillRect(82, 170, W - 82, 8);
+
+    // 奶油色方格地板
+    ctx.fillStyle = '#ffeccb';
+    ctx.fillRect(82, 178, W - 82, H - 178);
+    ctx.fillStyle = '#ffe0ad';
+    for (let x = 82, i = 0; x < W; x += 62, i++) {
+      for (let y = 178, j = 0; y < H; y += 62, j++) {
+        if ((i + j) % 2 === 0) ctx.fillRect(x, y, 62, 62);
+      }
+    }
+
+    // 料理台
+    ctx.fillStyle = 'rgba(120,70,20,0.16)';
+    rr(244, 184, 720, 62, 14); ctx.fill();
+    ctx.fillStyle = '#ff8a65';
+    rr(240, 204, 720, 36, 12); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.25)';
+    for (let x = 262; x < 950; x += 36) { rr(x, 219, 16, 15, 4); ctx.fill(); }
+    ctx.fillStyle = '#fffaf0';
+    rr(240, 174, 720, 42, 12); ctx.fill();
+    ctx.strokeStyle = '#ecd3a4'; ctx.lineWidth = 3; ctx.stroke();
+    // 爐子
+    COOK_X.forEach(x => {
+      ctx.fillStyle = '#eadcc4'; oval(x, 198, 26, 10); ctx.fill();
+      ctx.fillStyle = '#6b5a50'; oval(x, 198, 19, 7); ctx.fill();
+    });
+    // 出餐口墊子
+    ctx.fillStyle = '#ffe9c0';
+    rr(644, 180, 306, 30, 12); ctx.fill();
+    label('🍳 廚房', 430, 228, 14, '#fff');
+    label('🛎️ 出餐口', 800, 228, 14, '#fff');
+
+    // 排隊區
+    ctx.fillStyle = 'rgba(255,255,255,0.6)';
+    rr(94, 258, 90, 352, 18); ctx.fill();
+    ctx.strokeStyle = '#ffb648'; ctx.lineWidth = 3;
+    ctx.setLineDash([8, 7]);
+    rr(94, 258, 90, 352, 18); ctx.stroke();
+    ctx.setLineDash([]);
+    label('排隊區', 139, 276, 15, '#c9822b');
+
+    ctx = main;
+  }
+
+  // ---- 天空顏色（跟著時間變化） ----
+  const SKY_KEYS = [
+    [9.5, [159, 220, 255], [232, 247, 255]],
+    [12, [108, 198, 255], [214, 241, 255]],
+    [16, [143, 208, 255], [255, 233, 194]],
+    [18, [255, 158, 107], [255, 208, 138]],
+    [19.5, [107, 79, 163], [255, 158, 122]],
+    [21, [43, 42, 92], [75, 59, 133]],
+    [22.5, [36, 34, 80], [60, 48, 112]]
+  ];
+  function skyAt(h) {
+    let a = SKY_KEYS[0], b = SKY_KEYS[SKY_KEYS.length - 1];
+    for (let i = 0; i < SKY_KEYS.length - 1; i++) {
+      if (h >= SKY_KEYS[i][0] && h <= SKY_KEYS[i + 1][0]) { a = SKY_KEYS[i]; b = SKY_KEYS[i + 1]; break; }
+    }
+    const k = clamp((h - a[0]) / Math.max(0.001, b[0] - a[0]), 0, 1);
+    const mix = (p, q) => `rgb(${Math.round(lerp(p[0], q[0], k))},${Math.round(lerp(p[1], q[1], k))},${Math.round(lerp(p[2], q[2], k))})`;
+    return [mix(a[1], b[1]), mix(a[2], b[2])];
+  }
+
+  // ---- Q 版小人 ----
+  function drawActor(x, y, o) {
+    const S = o.scale || 1.3;
+    const walking = !!o.walking;
+    const bob = o.bob || 0;
+    const hop = walking ? -Math.abs(Math.sin(bob)) * 3.2 : Math.sin(bob) * 0.9;
+    const skin = o.skin || SKIN_COLORS[0];
+    const mood = o.mood || 'happy';
+    ctx.save();
+    ctx.translate(x, y);
+    if (!o.noShadow) {
+      ctx.fillStyle = 'rgba(110,65,20,0.2)';
+      oval(0, 17 * S, 13 * S, 4.5 * S); ctx.fill();
+    }
+    ctx.translate(0, hop * S);
+    ctx.scale(S, S);
+    if (walking) ctx.rotate(Math.sin(bob) * 0.05);
+
+    // 腳
+    if (!o.noFeet) {
+      const sw = walking ? Math.sin(bob) * 2.4 : 0;
+      ctx.fillStyle = '#5a3a26';
+      oval(-5, 14.6 - Math.max(0, sw), 4.2, 2.6); ctx.fill();
+      oval(5, 14.6 - Math.max(0, -sw), 4.2, 2.6); ctx.fill();
+    }
+    // 身體
+    ctx.fillStyle = o.shirt || '#4aa8ff';
+    rr(-10.5, -4, 21, 18, 8); ctx.fill();
+    ctx.strokeStyle = 'rgba(90,50,20,0.28)'; ctx.lineWidth = 1.2; ctx.stroke();
+    // 小手
+    ctx.fillStyle = skin;
+    circle(-11.5, 5, 3); ctx.fill();
+    circle(11.5, 5, 3); ctx.fill();
+    if (o.role) {
+      ctx.fillStyle = 'rgba(255,255,255,0.94)';
+      rr(-6.5, 1, 13, 12, 3); ctx.fill();
+    } else {
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.beginPath(); ctx.arc(0, -3.5, 4.5, 0, Math.PI); ctx.fill();
+    }
+    // 頭
+    ctx.fillStyle = skin;
+    circle(0, -14, 12); ctx.fill();
+    ctx.strokeStyle = 'rgba(120,60,20,0.25)'; ctx.lineWidth = 1; ctx.stroke();
+    // 頭髮
+    const style = o.style || 0;
+    ctx.fillStyle = o.hair || '#2b211c';
+    if (style === 1) { rr(-13.2, -19, 5.6, 15, 2.8); ctx.fill(); rr(7.6, -19, 5.6, 15, 2.8); ctx.fill(); }
+    if (style === 2) { circle(-9.8, -24.5, 4.8); ctx.fill(); circle(9.8, -24.5, 4.8); ctx.fill(); }
+    if (style === 3) { circle(0, -27.6, 4.3); ctx.fill(); }
+    ctx.beginPath(); ctx.arc(0, -14, 12.6, Math.PI * 1.1, Math.PI * 1.9); ctx.fill();
+    oval(-4.5, -19.2, 6, 2.6); ctx.fill();
+    oval(4.5, -19.2, 6, 2.6); ctx.fill();
+    // 腮紅
+    ctx.fillStyle = 'rgba(255,120,140,0.42)';
+    oval(-7.2, -9.4, 2.6, 1.5); ctx.fill();
+    oval(7.2, -9.4, 2.6, 1.5); ctx.fill();
+    // 眼睛
+    const blink = ((T * 1.3 + (o.seed || 0) * 1.7) % 3.6) < 0.14;
+    ctx.strokeStyle = '#3a2a22'; ctx.fillStyle = '#3a2a22'; ctx.lineWidth = 1.4; ctx.lineCap = 'round';
+    if (mood === 'eat') {
+      ctx.beginPath(); ctx.arc(-4.4, -12.4, 2, Math.PI, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.arc(4.4, -12.4, 2, Math.PI, TAU); ctx.stroke();
+    } else if (blink) {
+      ctx.beginPath(); ctx.moveTo(-6.2, -13); ctx.lineTo(-2.6, -13); ctx.moveTo(2.6, -13); ctx.lineTo(6.2, -13); ctx.stroke();
+    } else {
+      circle(-4.4, -13, 1.9); ctx.fill();
+      circle(4.4, -13, 1.9); ctx.fill();
+      ctx.fillStyle = '#fff';
+      circle(-5, -13.7, 0.7); ctx.fill();
+      circle(3.8, -13.7, 0.7); ctx.fill();
+    }
+    // 嘴巴與眉毛
+    ctx.strokeStyle = '#3a2a22'; ctx.lineWidth = 1.4;
+    if (mood === 'happy') {
+      ctx.beginPath(); ctx.arc(0, -9.8, 3.2, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke();
+    } else if (mood === 'ok') {
+      ctx.beginPath(); ctx.moveTo(-2.2, -7.6); ctx.lineTo(2.2, -7.6); ctx.stroke();
+    } else if (mood === 'sad') {
+      ctx.beginPath(); ctx.arc(0, -5.2, 3, Math.PI * 1.2, Math.PI * 1.8); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-6.8, -16.2); ctx.lineTo(-2.8, -17.4); ctx.moveTo(6.8, -16.2); ctx.lineTo(2.8, -17.4); ctx.stroke();
+    } else if (mood === 'eat') {
+      ctx.fillStyle = '#b5443a';
+      oval(0, -7.6, 2.4, 1 + Math.abs(Math.sin(T * 9 + (o.seed || 0))) * 2); ctx.fill();
+    }
+    // 帽子 / 頭巾
+    if (o.role === 'chef' || o.role === 'boss') {
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = '#d9ccb8'; ctx.lineWidth = 1;
+      circle(-6, -30, 5.2); ctx.fill(); ctx.stroke();
+      circle(6, -30, 5.2); ctx.fill(); ctx.stroke();
+      circle(0, -32.5, 6.2); ctx.fill(); ctx.stroke();
+      rr(-8.5, -28.5, 17, 8, 2); ctx.fill(); ctx.stroke();
+      if (o.role === 'boss') { ctx.fillStyle = '#ff6b5e'; ctx.fillRect(-8.5, -24, 17, 3.2); }
+    } else if (o.role === 'waiter') {
+      ctx.fillStyle = o.shirt || '#4aa8ff';
+      ctx.beginPath(); ctx.arc(0, -14, 13, Math.PI * 1.2, Math.PI * 1.8); ctx.fill();
+      circle(11, -20.5, 2.8); ctx.fill();
+    }
+    if (o.tired) {
+      ctx.fillStyle = '#6ec5ff';
+      ctx.beginPath(); ctx.moveTo(12.5, -24); ctx.quadraticCurveTo(16, -18, 12.5, -17); ctx.quadraticCurveTo(9, -18, 12.5, -24); ctx.fill();
+    }
+    ctx.restore();
+
+    if (o.label) {
+      ctx.font = `900 12px ${FONT}`;
+      const tw = ctx.measureText(o.label).width + 14;
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      rr(x - tw / 2, y + 23 * S - 8, tw, 17, 8.5); ctx.fill();
+      label(o.label, x, y + 23 * S + 1, 12, '#6b4a2e');
+    }
+  }
+
+  function moodOf(c) {
+    const r = c.patience / c.maxPatience;
+    return r > 0.55 ? 'happy' : r > 0.28 ? 'ok' : 'sad';
+  }
+  function memberLook(c, k) {
+    if (k === 0) return { shirt: c.shirt, hair: c.hair, skin: c.skin, style: c.style, seed: c.id };
+    return {
+      shirt: SHIRT_COLORS[(c.id * 3 + k * 5) % SHIRT_COLORS.length], hair: HAIR_COLORS[(c.id + k * 2) % HAIR_COLORS.length],
+      skin: SKIN_COLORS[(c.id + k) % SKIN_COLORS.length], style: (c.id + k) % 4, seed: c.id + k * 3
+    };
+  }
+  function patienceColor(r) {
+    return r > 0.55 ? '#3fc380' : r > 0.28 ? '#ffb020' : '#ff6b5e';
+  }
+
+  // 走路中或排隊中的一組客人
+  function drawGroup(c) {
+    const mood = c.status === 'leaving' ? (c.happy ? 'happy' : 'sad') : moodOf(c);
+    const n = Math.min(c.partySize, 3);
+    const scale = c.status === 'queued' ? 1.12 : 1.3;
+    for (let k = n - 1; k >= 0; k--) {
+      drawActor(c.x - k * 14, c.y - k * 3, { ...memberLook(c, k), bob: c.bob + k * 1.4, walking: c.walking, mood, scale });
+    }
+    if (c.partySize > 1) {
+      ctx.fillStyle = '#ff7a59';
+      circle(c.x + 21, c.y - 24, 10.5); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+      label(String(c.partySize), c.x + 21, c.y - 23.5, 13, '#fff');
+    }
+    if (c.status === 'queued') {
+      const r = clamp(c.patience / c.maxPatience, 0, 1);
+      ctx.fillStyle = 'rgba(255,255,255,0.95)';
+      rr(c.x - 23, c.y + 21, 46, 8, 4); ctx.fill();
+      ctx.fillStyle = patienceColor(r);
+      rr(c.x - 21, c.y + 23, Math.max(4, 42 * r), 4, 2); ctx.fill();
+    } else if (c.status === 'leaving' && c.happy) {
+      drawEmoji('💕', c.x + 4, c.y - 60 - Math.sin(T * 5 + c.id) * 2, 16);
+    }
+  }
+
+  // ---- 桌子 ----
+  const STOOL_COLORS = ['#ff6b5e', '#4aa8ff', '#ffc533', '#3fc380', '#9a7bff', '#ff7fae'];
+  function drawTable(t) {
+    const { w, h } = tableSize(t);
+    seatPositions(t).forEach((s, i) => {
+      ctx.fillStyle = 'rgba(110,65,20,0.18)';
+      oval(s.x, s.y + 13, 14, 7); ctx.fill();
+      ctx.fillStyle = STOOL_COLORS[i % STOOL_COLORS.length];
+      circle(s.x, s.y + 8, 13); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 2;
+      circle(s.x, s.y + 8, 8); ctx.stroke();
+    });
+    ctx.fillStyle = 'rgba(110,65,20,0.2)';
+    rr(t.x - w / 2 + 2, t.y - h / 2 + 7, w, h, 16); ctx.fill();
+    ctx.fillStyle = t.dirty ? '#d9c3a0' : '#f9c871';
+    rr(t.x - w / 2, t.y - h / 2, w, h, 16); ctx.fill();
+    ctx.strokeStyle = t.dirty ? '#a98f6b' : '#cf8f3a'; ctx.lineWidth = 3.5; ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.3)';
+    rr(t.x - w / 2 + 9, t.y - h / 2 + 6, w - 18, 7, 3.5); ctx.fill();
+
+    if (t.dirty) {
+      ctx.fillStyle = 'rgba(140,95,50,0.35)';
+      oval(t.x - 20, t.y + 10, 9, 5); ctx.fill();
+      oval(t.x + 22, t.y - 8, 7, 4); ctx.fill();
+      drawEmoji('🍽️', t.x - 8, t.y, 28);
+      drawEmoji('🥢', t.x + 18, t.y + 6, 20);
+    } else {
+      const groups = state.customers.filter(c => c.tableId === t.id && (c.status === 'waiting_food' || c.status === 'eating'));
+      const n = groups.length;
+      const step = Math.min(50, (w - 12) / Math.max(1, n));
+      const k = Math.min(1, step / 46);
+      groups.forEach((c, idx) => {
+        const ox = t.x + (idx - (n - 1) / 2) * step;
+        const oy = t.y + 2;
+        const dish = dishById(c.dishId);
+        if (c.status === 'eating') {
+          if (T < c.landAt) return;
+          const ratio = clamp(c.eatTimer / c.eatMax, 0, 1);
+          ctx.fillStyle = '#fff';
+          circle(ox, oy, 18 * k); ctx.fill();
+          ctx.strokeStyle = '#ead7b5'; ctx.lineWidth = 2; ctx.stroke();
+          drawEmoji(dish.emoji, ox, oy, Math.round(24 * k));
+          ctx.strokeStyle = '#3fc380'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.arc(ox, oy, 21 * k, -Math.PI / 2, -Math.PI / 2 + TAU * ratio); ctx.stroke();
+        } else if (c.seated) {
+          const ratio = clamp(c.patience / c.maxPatience, 0, 1);
+          const bw = 46 * k, bh = 46;
+          const pulse = c.cooked ? 1 + Math.sin(T * 7) * 0.04 : 1;
+          ctx.save();
+          ctx.translate(ox, oy); ctx.scale(pulse, pulse);
+          ctx.fillStyle = c.cooked ? '#eafff2' : '#fff';
+          rr(-bw / 2, -bh / 2, bw, bh, 12); ctx.fill();
+          ctx.strokeStyle = c.cooked ? '#3fc380' : patienceColor(ratio); ctx.lineWidth = 3; ctx.stroke();
+          drawEmoji(dish.emoji, 0, -5, Math.round(25 * k));
+          ctx.fillStyle = '#f0e2c6';
+          rr(-bw / 2 + 6, 13, bw - 12, 5, 2.5); ctx.fill();
+          ctx.fillStyle = patienceColor(ratio);
+          rr(-bw / 2 + 6, 13, Math.max(3, (bw - 12) * ratio), 5, 2.5); ctx.fill();
+          if (c.qty > 1) {
+            ctx.fillStyle = '#ff7a59';
+            circle(bw / 2 - 2, -bh / 2 + 2, 9.5); ctx.fill();
+            ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+            label(String(c.qty), bw / 2 - 2, -bh / 2 + 2.5, 12, '#fff');
+          }
+          ctx.restore();
+        }
+      });
+    }
+    // 桌號
+    ctx.fillStyle = '#ff7a59';
+    circle(t.x - w / 2 + 3, t.y - h / 2 + 3, 11.5); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
+    label(String(t.id), t.x - w / 2 + 3, t.y - h / 2 + 3.5, 14, '#fff');
+  }
+
+  function drawPan(x, unit, powerBroken) {
+    const cooking = unit.cooking && !powerBroken;
+    if (cooking) {
+      for (let k = -1; k <= 1; k++) {
+        const fh = 7 + Math.sin(T * 14 + k * 2 + x) * 3;
+        ctx.fillStyle = k === 0 ? '#ffd23d' : '#ff9838';
+        ctx.beginPath(); ctx.moveTo(x + k * 9 - 4, 204); ctx.lineTo(x + k * 9, 204 - fh); ctx.lineTo(x + k * 9 + 4, 204); ctx.fill();
+      }
+    }
+    ctx.fillStyle = '#5b4a42';
+    rr(x + 17, 193, 22, 5, 2.5); ctx.fill();
+    ctx.fillStyle = '#8a95a3';
+    oval(x, 196, 22, 8.5); ctx.fill();
+    ctx.fillStyle = '#5e6875';
+    oval(x, 195, 17, 6); ctx.fill();
+    if (unit.cooking) {
+      const d = dishById(unit.cooking.dishId);
+      const pct = clamp(unit.cooking.progress / unit.cooking.total, 0, 1);
+      const hop = cooking ? Math.abs(Math.sin(T * 9 + x)) * 4 : 0;
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      circle(x, 182, 19); ctx.fill();
+      drawEmoji(d.emoji, x, 182 - hop * 0.5, 22);
+      ctx.lineWidth = 5; ctx.lineCap = 'round';
+      ctx.strokeStyle = '#ffe3b8';
+      circle(x, 182, 19); ctx.stroke();
+      ctx.strokeStyle = '#ff9838';
+      ctx.beginPath(); ctx.arc(x, 182, 19, -Math.PI / 2, -Math.PI / 2 + TAU * pct); ctx.stroke();
+    }
+  }
+
+  function drawToilet() {
+    const { x, y, w, h } = TOILET;
+    const d = state.toilet.dirt;
+    const dirty = d > 65;
+    ctx.fillStyle = 'rgba(110,65,20,0.18)';
+    rr(x + 3, y + 7, w, h, 18); ctx.fill();
+    ctx.fillStyle = dirty ? '#eadbb6' : '#d3efff';
+    rr(x, y, w, h, 18); ctx.fill();
+    ctx.strokeStyle = dirty ? '#c9a15a' : '#7cc8f5'; ctx.lineWidth = 4; ctx.stroke();
+    ctx.fillStyle = dirty ? '#c9a15a' : '#4aa8ff';
+    rr(x - 5, y - 8, w + 10, 26, 13); ctx.fill();
+    label('洗手間', x + w / 2, y + 5.5, 15, '#fff');
+    // 門
+    ctx.fillStyle = '#fff';
+    rr(x + w / 2 - 32, y + 30, 64, 92, 12); ctx.fill();
+    ctx.strokeStyle = dirty ? '#c9a15a' : '#9fd6f7'; ctx.lineWidth = 3; ctx.stroke();
+    drawEmoji('🚻', x + w / 2, y + 66, 34);
+    ctx.fillStyle = '#ffc533';
+    circle(x + w / 2 + 22, y + 96, 4); ctx.fill();
+    // 乾淨度
+    const clean = 1 - d / 100;
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    rr(x + 14, y + h - 26, w - 28, 14, 7); ctx.fill();
+    ctx.fillStyle = clean > 0.45 ? '#3fc380' : clean > 0.25 ? '#ffb020' : '#ff6b5e';
+    rr(x + 16, y + h - 24, Math.max(6, (w - 32) * clean), 10, 5); ctx.fill();
+    if (d > 55) {
+      ctx.strokeStyle = 'rgba(150,170,60,0.75)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      for (let k = 0; k < 3; k++) {
+        const sx = x + 28 + k * 46, off = Math.sin(T * 3 + k) * 4;
+        ctx.beginPath(); ctx.moveTo(sx, y + 24); ctx.quadraticCurveTo(sx + 8 + off, y + 12, sx, y + 2 - k * 2); ctx.stroke();
+      }
+    } else if (d < 20) {
+      const tw = (Math.sin(T * 3) + 1) / 2;
+      ctx.fillStyle = `rgba(255,255,255,${0.5 + tw * 0.5})`;
+      starPath(x + 24, y + 44, 5 + tw * 2, T); ctx.fill();
+      starPath(x + w - 22, y + 110, 4 + (1 - tw) * 2, -T); ctx.fill();
+    }
+  }
+
+  // 招財貓（點牠會喵喵叫）
+  function drawCat() {
+    const { x, y } = CAT;
+    const fast = state.combo >= 3 || catHappy > 0;
+    const wave = Math.sin(T * (fast ? 11 : 3.2)) * 0.42;
+    const jump = catHappy > 0 ? -Math.abs(Math.sin(catHappy * 10)) * 6 : 0;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = 'rgba(110,65,20,0.18)';
+    oval(0, 44, 40, 9); ctx.fill();
+    ctx.fillStyle = '#ff6b5e';
+    rr(-38, 30, 76, 15, 7.5); ctx.fill();
+    ctx.fillStyle = '#ffd23d';
+    rr(-38, 38, 76, 4, 2); ctx.fill();
+    ctx.translate(0, jump);
+    ctx.strokeStyle = '#d9b48a'; ctx.lineWidth = 2.2;
+    // 舉起來的手
+    ctx.save();
+    ctx.translate(21, -8); ctx.rotate(-0.35 + wave);
+    ctx.fillStyle = '#fff';
+    rr(-7, -30, 14, 32, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ffb3c4';
+    oval(0, -24, 3.2, 2.6); ctx.fill();
+    ctx.restore();
+    // 身體
+    ctx.fillStyle = '#fff';
+    oval(0, 12, 27, 24); ctx.fill(); ctx.stroke();
+    // 耳朵
+    [-1, 1].forEach(s => {
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.moveTo(s * 21, -28); ctx.lineTo(s * 17, -47); ctx.lineTo(s * 6, -35); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffb3c4';
+      ctx.beginPath(); ctx.moveTo(s * 18, -31); ctx.lineTo(s * 16, -41); ctx.lineTo(s * 10, -35); ctx.closePath(); ctx.fill();
+    });
+    // 頭
+    ctx.fillStyle = '#fff';
+    oval(0, -18, 25, 20); ctx.fill(); ctx.stroke();
+    // 臉
+    ctx.strokeStyle = '#5a3a26'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(-9, -19, 4, Math.PI, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.arc(9, -19, 4, Math.PI, TAU); ctx.stroke();
+    ctx.fillStyle = '#ff8fa8';
+    oval(0, -13, 2.6, 1.9); ctx.fill();
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(-3, -10.5, 3, 0, Math.PI); ctx.stroke();
+    ctx.beginPath(); ctx.arc(3, -10.5, 3, 0, Math.PI); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,120,140,0.4)';
+    oval(-16, -12, 4, 2.4); ctx.fill();
+    oval(16, -12, 4, 2.4); ctx.fill();
+    // 項圈與鈴鐺
+    ctx.fillStyle = '#ff6b5e';
+    rr(-16, -3, 32, 6, 3); ctx.fill();
+    ctx.fillStyle = '#ffd23d';
+    circle(0, 3, 5); ctx.fill();
+    // 金幣
+    ctx.fillStyle = '#ffd23d';
+    oval(-9, 18, 11, 14); ctx.fill();
+    ctx.strokeStyle = '#e0a200'; ctx.lineWidth = 2; ctx.stroke();
+    label('$', -9, 18.5, 15, '#b87f00');
+    ctx.restore();
+  }
+
+  // ---- 主畫面 ----
+  const STARS = Array.from({ length: 26 }, (_, i) => ({ x: 100 + ((i * 197) % 1080), y: 6 + ((i * 53) % 62), p: i * 1.7 }));
+  const CLOUDS = [{ y: 22, s: 1, v: 7, o: 0 }, { y: 44, s: 0.7, v: 11, o: 480 }, { y: 16, s: 0.85, v: 5, o: 900 }];
+  const LANTERN_X = [175, 285, 915, 1025];
+
+  function renderCanvas() {
+    const hour = state.inPrepPhase ? 9.5 : state.clockMinutes / 60;
+    const nightK = clamp((hour - 17.6) / 2.4, 0, 1);
+    const powerBroken = !!(state.activeEvent && state.activeEvent.id === 'power' && state.activeEvent.broken);
+
+    // 1. 天空
+    const [skyTop, skyBot] = skyAt(hour);
+    const sky = ctx.createLinearGradient(0, 0, 0, 96);
+    sky.addColorStop(0, skyTop); sky.addColorStop(1, skyBot);
+    ctx.fillStyle = sky;
+    ctx.fillRect(82, 0, W - 82, 98);
+    if (nightK > 0.05) {
+      STARS.forEach(s => {
+        ctx.fillStyle = `rgba(255,255,255,${nightK * (0.45 + 0.45 * Math.sin(T * 2 + s.p))})`;
+        circle(s.x, s.y, 1.6); ctx.fill();
+      });
+    }
+    if (nightK < 0.95) {
+      ctx.fillStyle = `rgba(255,255,255,${0.9 * (1 - nightK)})`;
+      CLOUDS.forEach(c => {
+        const cx = ((T * c.v + c.o) % (W + 240)) - 40;
+        oval(cx, c.y, 34 * c.s, 13 * c.s); ctx.fill();
+        oval(cx - 22 * c.s, c.y + 5, 20 * c.s, 9 * c.s); ctx.fill();
+        oval(cx + 24 * c.s, c.y + 4, 22 * c.s, 10 * c.s); ctx.fill();
+      });
+    }
+
+    // 2. 背景（地板、牆、料理台、人行道）
+    ctx.drawImage(bgCanvas, 0, 0, W, H);
+
+    // 3. 牆上裝飾：菜籃、今日菜單、時鐘
+    drawEmoji('🧺', 150, 150, 42);
+    drawEmoji('🥬', 198, 158, 28);
+    ctx.fillStyle = '#c98a35';
+    rr(660, 116, 290, 50, 10); ctx.fill();
+    ctx.fillStyle = '#2f7d5b';
+    rr(665, 121, 280, 40, 7); ctx.fill();
+    const onMenu = state.dishes.filter(d => d.active).slice(0, 8);
+    onMenu.forEach((d, i) => drawEmoji(d.emoji, 690 + i * 33, 141, 24));
+    ctx.fillStyle = '#fff';
+    circle(1010, 140, 23); ctx.fill();
+    ctx.strokeStyle = '#ff9838'; ctx.lineWidth = 4; ctx.stroke();
+    ctx.fillStyle = '#c9b89a';
+    for (let i = 0; i < 12; i++) { const a = (i * TAU) / 12; circle(1010 + Math.cos(a) * 17, 140 + Math.sin(a) * 17, i % 3 === 0 ? 2 : 1.1); ctx.fill(); }
+    const mins = state.clockMinutes;
+    const ha = ((mins / 60) % 12) / 12 * TAU - Math.PI / 2;
+    const ma = (mins % 60) / 60 * TAU - Math.PI / 2;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#5a3418'; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.moveTo(1010, 140); ctx.lineTo(1010 + Math.cos(ha) * 10, 140 + Math.sin(ha) * 10); ctx.stroke();
+    ctx.strokeStyle = '#ff6b5e'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(1010, 140); ctx.lineTo(1010 + Math.cos(ma) * 15, 140 + Math.sin(ma) * 15); ctx.stroke();
+
+    // 4. 廚師（站在料理台後面）
+    const cooks = getCooks();
+    cooks.forEach((ck, i) => {
+      const u = ck.ref;
+      drawActor(u.x, COOK_Y, {
+        shirt: ck.isBoss ? '#ffb020' : u.shirt,
+        hair: ck.isBoss ? '#2b211c' : HAIR_COLORS[u.id % HAIR_COLORS.length],
+        skin: ck.isBoss ? SKIN_COLORS[0] : SKIN_COLORS[u.id % SKIN_COLORS.length],
+        style: ck.isBoss ? 0 : u.id % 2,
+        bob: u.bob, role: ck.isBoss ? 'boss' : 'chef',
+        mood: powerBroken ? 'sad' : (u.cooking ? 'happy' : 'ok'),
+        tired: !ck.isBoss && u.stamina < 30,
+        noShadow: true, noFeet: true, seed: i * 2.3
+      });
+    });
+    cooks.forEach((ck, i) => drawPan(COOK_X[i], ck.ref, powerBroken));
+
+    // 出餐口：煮好的餐
+    state.customers.forEach(c => {
+      if (c.status !== 'waiting_food' || !c.cooked || c.picked || c.traySlot < 0) return;
+      const tx = trayX(c.traySlot);
+      const dish = dishById(c.dishId);
+      const b = Math.sin(T * 5 + c.id) * 1.5;
+      ctx.fillStyle = 'rgba(110,65,20,0.18)';
+      oval(tx, TRAY_Y + 7, 21, 7); ctx.fill();
+      ctx.fillStyle = '#fff';
+      oval(tx, TRAY_Y + 4, 21, 8); ctx.fill();
+      ctx.strokeStyle = '#ead7b5'; ctx.lineWidth = 2; ctx.stroke();
+      drawEmoji(dish.emoji, tx, TRAY_Y - 8 + b, 28);
+      ctx.fillStyle = '#ff7a59';
+      circle(tx + 16, TRAY_Y - 22, 9.5); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+      label(String(c.tableId), tx + 16, TRAY_Y - 21.5, 12, '#fff');
+      if (Math.random() < 0.04) steamParticles.push({ x: tx + rand(-6, 6), y: TRAY_Y - 22, vy: -rand(18, 28), r: rand(3, 5), life: 0.9 });
+    });
+
+    // 5. 遮雨棚、招牌、燈籠
+    ctx.fillStyle = '#e8503a';
+    ctx.fillRect(82, 70, W - 82, 6);
+    for (let x = 82, i = 0; x < W; x += 40, i++) {
+      ctx.fillStyle = i % 2 === 0 ? '#ff6b5e' : '#fff8ea';
+      ctx.fillRect(x, 76, 40, 21);
+      ctx.beginPath(); ctx.arc(x + 20, 96, 20, 0, Math.PI); ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(110,65,20,0.2)';
+    rr(354, 14, 500, 56, 18); ctx.fill();
+    const signGrad = ctx.createLinearGradient(0, 8, 0, 64);
+    signGrad.addColorStop(0, '#ff8a65'); signGrad.addColorStop(1, '#ff5a4e');
+    ctx.fillStyle = signGrad;
+    rr(350, 8, 500, 56, 18); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.stroke();
+    for (let i = 0; i < 13; i++) {
+      const on = Math.floor(T * 2 + i) % 2 === 0;
+      ctx.fillStyle = on ? '#fff6a8' : '#ffc533';
+      circle(372 + i * 38, 13, 3); ctx.fill();
+      circle(372 + i * 38, 59, 3); ctx.fill();
+    }
+    labelOutlined(`${getCurrentCity().name}・小吃攤`, 600, 37, 27, '#fff', '#c93f30', 5);
+    drawEmoji(getCurrentCity().icon, 386, 36, 28);
+    drawEmoji('🍜', 814, 36, 28);
+
+    LANTERN_X.forEach((lx, idx) => {
+      const sway = Math.sin(T * 1.8 + idx) * 4;
+      ctx.strokeStyle = '#e0a200'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx + sway, 30); ctx.stroke();
+      ctx.fillStyle = '#ff5a4e';
+      oval(lx + sway, 50, 17, 20); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1.5;
+      oval(lx + sway, 50, 9, 20); ctx.stroke();
+      ctx.fillStyle = '#ffc533';
+      rr(lx + sway - 8, 28, 16, 5, 2); ctx.fill();
+      rr(lx + sway - 8, 67, 16, 5, 2); ctx.fill();
+      ctx.strokeStyle = '#ffc533'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(lx + sway, 72); ctx.lineTo(lx + sway * 1.3, 84); ctx.stroke();
+    });
+
+    // 6. 桌椅、洗手間、招財貓、盆栽
+    drawEmoji('🪴', 214, 226, 44);
+    drawEmoji('🪴', 1166, 232, 44);
+    for (let i = state.tables.length; i < TABLE_SLOTS.length; i++) {
+      const sl = TABLE_SLOTS[i];
+      ctx.strokeStyle = 'rgba(201,130,43,0.4)'; ctx.lineWidth = 3;
+      ctx.setLineDash([8, 8]);
+      rr(sl.x - 42, sl.y - 31, 84, 62, 16); ctx.stroke();
+      ctx.setLineDash([]);
+      label('＋', sl.x, sl.y - 6, 26, 'rgba(201,130,43,0.55)');
+      label('買桌子', sl.x, sl.y + 15, 13, 'rgba(201,130,43,0.6)');
+    }
+    state.tables.forEach(drawTable);
+    drawToilet();
+    drawCat();
+
+    // 7. 會動的人（依照上下位置排序，下面的蓋住上面的）
+    const actors = [];
+    passersby.forEach(p => actors.push({ y: p.y, draw: () => drawActor(p.x, p.y, { ...p, walking: true, mood: 'happy', scale: 1.15 }) }));
+    state.waiters.forEach(w => actors.push({
+      y: w.y,
+      draw: () => {
+        drawActor(w.x, w.y, {
+          shirt: w.shirt, hair: HAIR_COLORS[w.id % HAIR_COLORS.length], skin: SKIN_COLORS[w.id % SKIN_COLORS.length],
+          style: (w.id + 1) % 4, bob: w.bob, walking: w.walking, role: 'waiter',
+          mood: w.stamina < 30 ? 'sad' : 'happy', tired: w.stamina < 30, label: w.name, seed: w.id
+        });
+        if (w.carrying) {
+          ctx.fillStyle = '#fff';
+          oval(w.x, w.y - 52, 16, 6); ctx.fill();
+          ctx.strokeStyle = '#ead7b5'; ctx.lineWidth = 1.5; ctx.stroke();
+          drawEmoji(w.carrying, w.x, w.y - 62, 24);
+        }
+      }
+    }));
+    state.customers.forEach(c => {
+      const t = c.tableId ? tableById(c.tableId) : null;
+      if (t && c.seated && (c.status === 'waiting_food' || c.status === 'eating')) {
+        const seats = seatPositions(t);
+        const mood = c.status === 'eating' ? 'eat' : (c.cooked ? 'happy' : moodOf(c));
+        c.seats.forEach((si, k) => {
+          const s = seats[si];
+          if (!s) return;
+          actors.push({ y: s.y, draw: () => drawActor(s.x, s.y, { ...memberLook(c, k), bob: c.bob + k * 1.3, mood }) });
+        });
+      } else {
+        actors.push({ y: c.y, draw: () => drawGroup(c) });
+      }
+    });
+    actors.sort((a, b) => a.y - b.y).forEach(a => a.draw());
+
+    // 8. 晚上的氣氛：微微變暗＋燈籠發光
+    if (nightK > 0.02) {
+      ctx.fillStyle = `rgba(44,28,96,${0.2 * nightK})`;
+      ctx.fillRect(0, 0, W, H);
+      LANTERN_X.forEach((lx, idx) => {
+        const sway = Math.sin(T * 1.8 + idx) * 4;
+        const glow = ctx.createRadialGradient(lx + sway, 50, 4, lx + sway, 50, 90);
+        glow.addColorStop(0, `rgba(255,200,90,${0.5 * nightK})`);
+        glow.addColorStop(1, 'rgba(255,200,90,0)');
+        ctx.fillStyle = glow;
+        circle(lx + sway, 50, 90); ctx.fill();
+      });
+    }
+    if (powerBroken) {
+      ctx.fillStyle = 'rgba(30,24,60,0.5)';
+      ctx.fillRect(82, 98, W - 82, 142);
+      drawEmoji('⚡', 600, 150, 46);
+    }
+
+    // 9. 提示圈圈：哪裡可以點
+    const pulse = 0.5 + 0.5 * Math.sin(T * 6);
+    let tutorialTarget = null;
+    state.tables.forEach(t => {
+      const { w, h } = tableSize(t);
+      const ready = !t.dirty && state.customers.some(c => c.tableId === t.id && c.status === 'waiting_food' && c.cooked);
+      if (!t.dirty && !ready) return;
+      const col = t.dirty ? '74,168,255' : '63,195,128';
+      ctx.strokeStyle = `rgba(${col},${0.45 + pulse * 0.5})`;
+      ctx.lineWidth = 5 + pulse * 2;
+      rr(t.x - w / 2 - 9 - pulse * 3, t.y - h / 2 - 9 - pulse * 3, w + 18 + pulse * 6, h + 18 + pulse * 6, 22); ctx.stroke();
+      const bx = t.x + w / 2 + 4, by = t.y - h / 2 - 4 - Math.abs(Math.sin(T * 5)) * 6;
+      ctx.fillStyle = '#fff';
+      circle(bx, by, 19); ctx.fill();
+      ctx.strokeStyle = `rgb(${col})`; ctx.lineWidth = 3.5; ctx.stroke();
+      drawEmoji(t.dirty ? '🧽' : '🛎️', bx, by, 23);
+      if (!tutorialTarget || (ready && tutorialTarget.dirty)) tutorialTarget = t;
+    });
+    if (state.toilet.dirt > 55 && !state.inPrepPhase) {
+      ctx.strokeStyle = `rgba(74,168,255,${0.45 + pulse * 0.5})`;
+      ctx.lineWidth = 5 + pulse * 2;
+      rr(TOILET.x - 8, TOILET.y - 14, TOILET.w + 16, TOILET.h + 22, 24); ctx.stroke();
+      const by = TOILET.y - 12 - Math.abs(Math.sin(T * 5)) * 6;
+      ctx.fillStyle = '#fff';
+      circle(TOILET.x + 8, by, 19); ctx.fill();
+      ctx.strokeStyle = '#4aa8ff'; ctx.lineWidth = 3.5; ctx.stroke();
+      drawEmoji('🧼', TOILET.x + 8, by, 23);
+    }
+    // 新手教學的小手指
+    if (tutorialTarget && state.stats.served < 8 && !state.inPrepPhase) {
+      const { h } = tableSize(tutorialTarget);
+      drawEmoji('👆', tutorialTarget.x, tutorialTarget.y + h / 2 + 36 + Math.abs(Math.sin(T * 5)) * 10, 44);
+    }
+
+    // 10. 特效
+    steamParticles.forEach(s => {
+      ctx.fillStyle = `rgba(255,255,255,${Math.max(0, s.life * 0.4)})`;
+      circle(s.x, s.y, s.r); ctx.fill();
+    });
+    flyers.forEach(f => {
+      const k = clamp(f.t / f.dur, 0, 1);
+      const e = k * k * (3 - 2 * k);
+      const fx = lerp(f.x0, f.x1, e), fy = lerp(f.y0, f.y1, e) - Math.sin(k * Math.PI) * 60;
+      drawEmoji(f.em, fx, fy, 34);
+    });
+    particles.forEach(p => {
+      const a = clamp(p.life / p.maxLife * 1.6, 0, 1);
+      ctx.globalAlpha = a;
+      ctx.fillStyle = p.color;
+      if (p.shape === 'star') { starPath(p.x, p.y, p.r * 1.5, p.rot); ctx.fill(); }
+      else if (p.shape === 'paper') {
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(1, Math.cos(p.rot * 1.3));
+        ctx.fillRect(-p.r, -p.r * 0.6, p.r * 2, p.r * 1.2); ctx.restore();
+      } else if (p.shape === 'coin') {
+        circle(p.x, p.y, p.r * 1.3); ctx.fill();
+        ctx.strokeStyle = '#e0a200'; ctx.lineWidth = 1.5; ctx.stroke();
+      } else { circle(p.x, p.y, p.r); ctx.fill(); }
+    });
+    ctx.globalAlpha = 1;
+    floatingTexts.forEach(f => {
+      const age = f.maxLife - f.life;
+      const pop = age < 0.15 ? 0.6 + (age / 0.15) * 0.5 : 1.1 - Math.min(0.1, (age - 0.15) * 0.5);
+      ctx.globalAlpha = clamp(f.life / 0.35, 0, 1);
+      labelOutlined(f.text, f.x, f.y, f.size * pop, f.color, '#fff', 5);
+    });
+    ctx.globalAlpha = 1;
+    ripples.forEach(r => {
+      const k = r.t / 0.4;
+      ctx.strokeStyle = `rgba(255,255,255,${0.9 * (1 - k)})`;
+      ctx.lineWidth = 4 * (1 - k) + 1;
+      circle(r.x, r.y, 8 + k * 30); ctx.stroke();
+      ctx.strokeStyle = `rgba(255,152,56,${0.7 * (1 - k)})`;
+      ctx.lineWidth = 2;
+      circle(r.x, r.y, 6 + k * 24); ctx.stroke();
+    });
+    if (state.combo >= 3 && !state.inPrepPhase) {
+      const s = 1 + Math.sin(T * 8) * 0.05;
+      labelOutlined(`🔥 連續 ${state.combo} 桌！`, CAT.x, 276, 20 * s, '#e8503a', '#fff', 6);
+    }
+  }
+
+  // =========================================================================
+  // 10. 點擊互動（送餐 / 擦桌 / 打掃）
+  // =========================================================================
+  function handleTap(x, y) {
+    ripples.push({ x, y, t: 0 });
+    if (Math.hypot(x - CAT.x, y - (CAT.y - 4)) < 52) {
+      catHappy = 1.2;
+      playSfx('meow');
+      spawnFloatingText(CAT.x, CAT.y - 62, '喵～ 💕', '#ff5a8a', 18);
+      return;
+    }
+    for (let i = state.tables.length; i < TABLE_SLOTS.length; i++) {
+      const sl = TABLE_SLOTS[i];
+      if (Math.abs(x - sl.x) < 50 && Math.abs(y - sl.y) < 40 && !state.paused && !modalOpen) { playSfx('tap'); openShopModal(); return; }
+    }
+    if (state.inPrepPhase || state.paused || modalOpen) return;
+
+    // 出餐口的餐
+    for (const c of state.customers) {
+      if (c.status === 'waiting_food' && c.cooked && !c.picked && c.traySlot >= 0 &&
+          Math.abs(x - trayX(c.traySlot)) < 27 && Math.abs(y - (TRAY_Y - 6)) < 34) {
+        serveCustomer(c);
+        return;
+      }
+    }
+    // 桌子（範圍放大，小手指比較好點）
+    let best = null, bestD = Infinity;
+    for (const t of state.tables) {
+      const s = tableSize(t);
+      const dx = Math.abs(x - t.x), dy = Math.abs(y - t.y);
+      if (dx < s.w / 2 + 42 && dy < s.h / 2 + 48 && dx + dy < bestD) { best = t; bestD = dx + dy; }
+    }
+    if (best) {
+      if (best.dirty) { cleanTable(best); return; }
+      const here = state.customers.filter(c => c.tableId === best.id);
+      const ready = here.filter(c => c.status === 'waiting_food' && c.cooked).sort((a, b) => a.patience - b.patience)[0];
+      if (ready) { serveCustomer(ready); return; }
+      if (here.some(c => c.status === 'waiting_food')) { spawnFloatingText(best.x, best.y - 50, '🍳 還在煮喔～', '#c9822b', 17); playSfx('tap'); }
+      else if (here.some(c => c.status === 'eating')) { spawnFloatingText(best.x, best.y - 50, '😋 正在吃～', '#22a565', 17); playSfx('tap'); }
+      return;
+    }
+    // 洗手間
+    if (x > TOILET.x - 10 && x < TOILET.x + TOILET.w + 10 && y > TOILET.y - 16 && y < TOILET.y + TOILET.h + 10) {
+      if (!cleanToilet()) { spawnFloatingText(TOILET.x + TOILET.w / 2, TOILET.y - 6, '✨ 很乾淨囉', '#2b86d9', 17); playSfx('tap'); }
+    }
+  }
+
+  canvas.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    ensureAudio();
+    const rect = canvas.getBoundingClientRect();
+    handleTap((e.clientX - rect.left) * W / rect.width, (e.clientY - rect.top) * H / rect.height);
+  });
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+  // =========================================================================
+  // 11. 上方狀態列更新
+  // =========================================================================
+  function computeHint() {
+    if (state.inPrepPhase || !state.hints) return '';
+    if (state.activeEvent && state.activeEvent.broken) return '🔧 快按紅色按鈕修理！';
+    const cs = state.customers;
+    if (cs.some(c => c.status === 'waiting_food' && c.cooked)) return state.waiters.length ? '🛎️ 餐煮好了！點桌子可以更快送餐' : '👆 餐煮好了！點一下桌子送餐';
+    if (state.tables.some(t => t.dirty)) return '🧽 桌子髒髒的，點一下擦乾淨';
+    if (state.toilet.dirt > 55) return '🧼 洗手間髒了，點一下打掃';
+    if (cs.some(c => c.status === 'waiting_food')) return '🍳 正在煮菜，等一下喔…';
+    if (state.clockMinutes >= 21.3 * 60) return '🌙 快打烊了，今天辛苦囉！';
+    return '😊 等客人上門～';
+  }
+
+  function updateHUD(dt = 0) {
+    if (dt > 0) {
+      const diff = state.cash - shownCash;
+      shownCash = Math.abs(diff) < 1 ? state.cash : shownCash + diff * Math.min(1, dt * 7);
+    } else {
+      shownCash = state.cash;
+    }
+    setText('hud-cash', money(shownCash));
+    setText('hud-today', money(state.todayRevenue));
+    setText('hud-rating', state.rating.toFixed(1));
+    setText('hud-day', `第 ${state.day} 天`);
+    setText('hud-clock', formatClock(state.clockMinutes));
+    setText('hud-debt', money(state.debt));
+    setText('goal-pill', `🎯 ${goalLabel()}`);
+    setHidden('goal-pill', state.inPrepPhase);
+    setHidden('btn-debt', state.debt <= 0);
+
+    const period = getDayPeriod(state.clockMinutes);
+    const mktPct = Math.round((getMarketingMult() - 1) * 100);
+    let phase = period.label;
+    if (state.activeEvent && !state.inPrepPhase) phase += `・${state.activeEvent.name}`;
+    if (mktPct > 0) phase += `・📣+${mktPct}%`;
+    setText('hud-phase', phase);
+
+    const dayK = state.inPrepPhase ? 0 : clamp((state.clockMinutes - 600) / 720, 0, 1);
+    const barW = `${Math.round(dayK * 100)}%`;
+    if (textCache.get('daybar') !== barW) { textCache.set('daybar', barW); $('hud-daybar').style.width = barW; }
+
+    const sp = SPEEDS.find(s => s.v === state.speed) || SPEEDS[0];
+    const spHtml = `${sp.icon}<small>${sp.label}</small>`;
+    if (textCache.get('speed') !== spHtml) { textCache.set('speed', spHtml); $('btn-speed').innerHTML = spHtml; }
+    setText('btn-pause', state.paused ? '▶️' : '⏸️');
+    setText('btn-mute', muted ? '🔇' : '🔊');
+
+    setHidden('pause-veil', !(state.paused && !state.inPrepPhase));
+    const hint = computeHint();
+    setText('hint-pill', hint);
+    setHidden('hint-pill', !hint);
+
+    const broken = !!(state.activeEvent && state.activeEvent.broken && !state.inPrepPhase);
+    setHidden('btn-fix', !broken);
+    if (broken) setText('btn-fix', `🔧 ${state.activeEvent.name.replace(/^\S+\s/, '')}！點我修理`);
+
+    if (state.inPrepPhase) {
+      setText('prep-badge', `☀️ 第 ${state.day} 天・準備開店`);
+      setText('prep-city', getCurrentCity().name);
+      setText('prep-seats', `${state.tables.length} 張桌子`);
+      setText('prep-goal', `🎯 目標：${goalLabel()}`);
+      setHidden('prep-how', state.day > 2);
+    }
+  }
+
+  // =========================================================================
+  // 12. 彈出視窗系統
+  // =========================================================================
+  function openModal(title, html) {
+    setText('modal-title', title);
+    const body = $('modal-body');
+    const keepScroll = modalOpen && textCache.get('modal-last') === title ? body.scrollTop : 0;
+    textCache.set('modal-last', title);
+    body.innerHTML = html;
+    body.scrollTop = keepScroll;
+    $('modal-root').classList.remove('hidden');
+    modalOpen = true;
+  }
+  function closeModal() {
+    $('modal-root').classList.add('hidden');
+    modalOpen = false;
+    updateHUD();
+  }
+  $('modal-close').onclick = () => { playSfx('tap'); closeModal(); };
+  $('modal-root').addEventListener('pointerdown', e => { if (e.target === $('modal-root')) closeModal(); });
+
+  const qsa = sel => $('modal-body').querySelectorAll(sel);
+  // 重要的動作要點兩下才會執行，避免小朋友誤觸
+  function confirmTap(btn, askText, fn) {
+    if (btn.dataset.armed === '1') { fn(); return; }
+    const old = btn.innerHTML;
+    btn.dataset.armed = '1';
+    btn.textContent = askText;
+    playSfx('tap');
+    setTimeout(() => { if (btn.isConnected) { btn.dataset.armed = ''; btn.innerHTML = old; } }, 2600);
+  }
+  const poor = cost => (state.cash >= cost ? '' : 'poor');
+
+  // 🐷 小豬銀行
+  function openBankModal() {
+    const interest = getDailyInterest();
+    const base = Math.max(state.debtBase, state.debt, 1);
+    const clearedPct = clamp(Math.round((1 - state.debt / base) * 100), 0, 100);
+    const repayBtn = (val, text) => `<button data-repay="${val}" class="btn c-green" style="flex:1" ${state.debt <= 0 ? 'disabled' : ''}>${text}</button>`;
+    openModal('🐷 小豬銀行', `
+      <div class="tiles">
+        <div class="tile"><div class="k">🐷 還欠銀行</div><div class="n minus">${money(state.debt)}</div></div>
+        <div class="tile"><div class="k">💰 你有的錢</div><div class="n plus">${money(state.cash)}</div></div>
+      </div>
+      <div class="note">
+        ${state.debt > 0
+          ? `開店的錢是跟銀行借的，要慢慢還喔！<br>還沒還完之前，每天要多付 <b class="minus">${money(interest)}</b> 利息。<b>欠越少，利息越少！</b>`
+          : '🎉 太棒了！你已經把錢全部還清，不用再付利息了！'}
+      </div>
+      <div>
+        <div class="sec" style="display:flex;justify-content:space-between;margin-bottom:6px"><span>還錢進度</span><span>${clearedPct}%</span></div>
+        <div class="bar"><i style="width:${clearedPct}%"></i></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${repayBtn(1000, '還 $1,000')}
+        ${repayBtn(5000, '還 $5,000')}
+        ${repayBtn('all', '全部還清')}
+      </div>
+      <button id="btn-loan-more" class="btn c-gray">🆘 錢不夠用？再借 $10,000（要記得還喔）</button>
+    `);
+    qsa('[data-repay]').forEach(btn => {
+      btn.onclick = () => {
+        const val = btn.getAttribute('data-repay');
+        const amt = val === 'all' ? Math.min(state.cash, state.debt) : Math.min(Number(val), state.debt);
+        if (state.debt <= 0) return;
+        if (amt <= 0 || state.cash < amt) { showToast('💰 錢不夠還這麼多喔', 'bad'); playSfx('sad'); return; }
+        state.cash -= amt; state.debt -= amt;
+        state.stats.repaid += amt;
+        playSfx('coin');
+        if (state.debt === 0 && !state.initialDebtCleared) {
+          state.initialDebtCleared = true;
+          playSfx('goal');
+          spawnConfetti(80);
+          showToast('🎉 恭喜！借的錢全部還清了！', 'good');
+        } else showToast(`🐷 還了 ${money(amt)}，好棒！`, 'good');
+        checkGoals(); saveGame(true); updateHUD(); openBankModal();
+      };
+    });
+    $('btn-loan-more').onclick = e => confirmTap(e.currentTarget, '確定要再借 $10,000 嗎？再點一次', () => {
+      state.cash += 10000; state.debt += 10000;
+      state.debtBase = Math.max(state.debtBase, state.debt);
+      playSfx('pop'); showToast('🐷 借到 $10,000，要記得還喔！', 'info');
+      saveGame(true); updateHUD(); openBankModal();
+    });
+  }
+
+  // 📣 宣傳
+  function openMarketingModal() {
+    const camps = Array.isArray(state.activeCampaigns) ? state.activeCampaigns : [];
+    const totalBonus = Math.round((getMarketingMult() - 1) * 100);
+    const listHtml = MARKETING_CAMPAIGNS.map(m => {
+      const running = camps.find(c => c.id === m.id);
+      return `
+        <div class="row ${running ? 'on' : ''}">
+          <div class="big">${m.icon}</div>
+          <div class="grow">
+            <div class="t">${m.name} <span class="tag">客人 +${Math.round(m.mult * 100)}%</span></div>
+            <div class="s">${m.desc}</div>
+            <div class="s">${running ? `<b style="color:#1c8a55">宣傳中，還有 ${running.daysLeft} 天</b>` : `可以用 ${m.days} 天`}</div>
+          </div>
+          <button data-buy-mkt="${m.id}" class="btn c-pink ${running ? '' : poor(m.cost)}" ${running ? 'disabled' : ''}>${running ? '宣傳中' : money(m.cost)}</button>
+        </div>`;
+    }).join('');
+    openModal('📣 宣傳，讓更多人來吃', `
+      <div class="note" style="text-align:center">現在客人多了 <b class="plus" style="font-size:22px">+${totalBonus}%</b><br>宣傳越多，來排隊的客人越多！記得桌子也要夠喔。</div>
+      ${listHtml}
+    `);
+    qsa('[data-buy-mkt]').forEach(btn => {
+      btn.onclick = () => {
+        const m = MARKETING_CAMPAIGNS.find(x => x.id === btn.getAttribute('data-buy-mkt'));
+        if (!m || state.activeCampaigns.some(c => c.id === m.id) || !canPay(m.cost)) return;
+        state.cash -= m.cost;
+        state.activeCampaigns.push({ id: m.id, icon: m.icon, name: m.name, mult: m.mult, daysLeft: m.days });
+        playSfx('fanfare'); showToast(`📣 開始「${m.name}」！`, 'good');
+        saveGame(true); updateHUD(); openMarketingModal();
+      };
+    });
+  }
+
+  // 🍜 菜單
+  const newDish = { emoji: EMOJI_CHOICES[0], tier: 'main' };
+  function openMenuModal() {
+    const rows = state.dishes.map(d => {
+      const stars = getDishStars(d);
+      return `
+        <div class="row ${d.active ? 'on' : ''}">
+          <div class="big">${esc(d.emoji)}</div>
+          <div class="grow">
+            <div class="t">${esc(d.name)} <span style="color:#e08a00">${'★'.repeat(stars)}</span></div>
+            <div class="s">一份賣 <b>${money(getDishPrice(d))}</b>　⏱️ 煮 ${d.cookTime} 秒　賣出 ${d.sold || 0} 份</div>
+          </div>
+          <div class="btns">
+            ${d.custom ? `<button data-del-dish="${esc(d.id)}" class="btn sm c-gray" aria-label="刪除">🗑️</button>` : ''}
+            <button data-toggle-dish="${esc(d.id)}" class="btn ${d.active ? 'c-green' : 'c-gray'}">${d.active ? '✅ 有賣' : '💤 休息'}</button>
+          </div>
+        </div>`;
+    }).join('');
+    const canAdd = state.dishes.length < 12;
+    openModal('🍜 我的菜單', `
+      <div class="note">⭐ 一道菜賣得越多就越有名，價錢會自動變高喔！</div>
+      ${rows}
+      <div class="sec">✨ 發明一道自己的菜</div>
+      ${canAdd ? `
+        <input id="new-dish-name" class="inp" maxlength="6" placeholder="幫你的菜取名字（例如：牛肉麵）" autocomplete="off" />
+        <div class="emoji-grid">${EMOJI_CHOICES.map(em => `<button data-emo="${em}" class="emo ${em === newDish.emoji ? 'on' : ''}">${em}</button>`).join('')}</div>
+        <div class="seg">${DISH_TIERS.map(t => `<button data-tier="${t.id}" class="${t.id === newDish.tier ? 'on' : ''}">${t.icon} ${t.name}<small>賣 $${t.price}・${t.desc}</small></button>`).join('')}</div>
+        <button id="btn-add-dish" class="btn block c-orange ${poor(NEW_DISH_COST)}">🍳 發明新菜（${money(NEW_DISH_COST)}）</button>
+      ` : '<div class="note">菜單已經滿了（最多 12 道）。可以先刪掉一道自己發明的菜。</div>'}
+    `);
+    qsa('[data-toggle-dish]').forEach(btn => {
+      btn.onclick = () => {
+        const d = state.dishes.find(x => x.id === btn.getAttribute('data-toggle-dish'));
+        if (!d) return;
+        if (d.active && state.dishes.filter(x => x.active).length <= 1) { showToast('至少要賣一道菜喔！', 'bad'); return; }
+        d.active = !d.active;
+        playSfx('pop'); saveGame(true); openMenuModal();
+      };
+    });
+    qsa('[data-del-dish]').forEach(btn => {
+      btn.onclick = () => confirmTap(btn, '確定？', () => {
+        const id = btn.getAttribute('data-del-dish');
+        const inUse = state.customers.some(c => c.dishId === id);
+        if (inUse) { showToast('有客人正在點這道菜，打烊後再刪喔', 'bad'); return; }
+        state.dishes = state.dishes.filter(x => x.id !== id);
+        if (!state.dishes.some(x => x.active)) state.dishes[0].active = true;
+        saveGame(true); openMenuModal();
+      });
+    });
+    qsa('[data-emo]').forEach(btn => {
+      btn.onclick = () => {
+        newDish.emoji = btn.getAttribute('data-emo');
+        qsa('[data-emo]').forEach(b => b.classList.toggle('on', b === btn));
+        playSfx('tap');
+      };
+    });
+    qsa('[data-tier]').forEach(btn => {
+      btn.onclick = () => {
+        newDish.tier = btn.getAttribute('data-tier');
+        qsa('[data-tier]').forEach(b => b.classList.toggle('on', b === btn));
+        playSfx('tap');
+      };
+    });
+    const addBtn = $('btn-add-dish');
+    if (addBtn) addBtn.onclick = () => {
+      const name = ($('new-dish-name').value || '').trim().slice(0, 6);
+      if (!name) { showToast('✏️ 先幫你的菜取個名字吧！', 'bad'); $('new-dish-name').focus(); return; }
+      if (!canPay(NEW_DISH_COST)) return;
+      const tier = DISH_TIERS.find(t => t.id === newDish.tier) || DISH_TIERS[1];
+      state.cash -= NEW_DISH_COST;
+      state.dishes.push({ id: `custom_${state.nextId++}`, name, emoji: newDish.emoji, price: tier.price, cost: tier.cost, cookTime: tier.cookTime, active: true, sold: 0, custom: true });
+      playSfx('fanfare'); showToast(`🎉 新菜「${name}」上市了！`, 'good');
+      checkGoals(); saveGame(true); updateHUD(); openMenuModal();
+    };
+  }
+
+  // 🧑‍🍳 幫手
+  function openStaffModal() {
+    if (!state.applicants.length) generateApplicants();
+    const roleDesc = r => (r === 'chef' ? '會幫忙煮菜' : '會自己送餐、擦桌子、打掃');
+    const curStaff = [
+      ...state.chefs.map(c => ({ ...c, role: 'chef' })),
+      ...state.waiters.map(w => ({ ...w, role: 'waiter' }))
+    ];
+    const hiredHtml = curStaff.length
+      ? curStaff.map(s => `
+          <div class="row">
+            <div class="big">${s.role === 'chef' ? '👨‍🍳' : '🧑‍💼'}</div>
+            <div class="grow">
+              <div class="t">${esc(s.name)} <span class="tag warm">${s.role === 'chef' ? '廚師' : '服務員'}</span></div>
+              <div class="s">速度 ${speedStars(s.speed)}　每天薪水 ${money(s.wage)}　${s.stamina < 30 ? '😫 好累' : `💪 體力 ${Math.round(s.stamina)}%`}</div>
+            </div>
+            <div class="btns">
+              <button data-boba="${s.role}:${s.id}" class="btn sm c-orange">🧋 請喝珍奶 $50</button>
+              <button data-fire="${s.role}:${s.id}" class="btn sm c-gray">說再見</button>
+            </div>
+          </div>`).join('')
+      : '<div class="note">現在只有老闆一個人在忙。請幫手來，就不用什麼都自己點囉！</div>';
+    const appHtml = state.applicants.length
+      ? state.applicants.map(a => `
+          <div class="row">
+            <div class="big">${a.role === 'chef' ? '👨‍🍳' : '🧑‍💼'}</div>
+            <div class="grow">
+              <div class="t">${esc(a.name)} <span class="tag warm">${a.role === 'chef' ? '廚師' : '服務員'}</span> <span class="tag">${a.trait}</span></div>
+              <div class="s">${roleDesc(a.role)}　速度 ${speedStars(a.speed)}</div>
+              <div class="s">每天薪水 ${money(a.wage)}</div>
+            </div>
+            <button data-hire="${a.id}" class="btn c-green ${poor(a.fee)}">請他來<br>${money(a.fee)}</button>
+          </div>`).join('')
+      : '<div class="note">今天想來上班的人都請完了，明天會有新的人來！</div>';
+
+    openModal('🧑‍🍳 請幫手', `
+      <div class="sec">我的幫手（廚師 ${state.chefs.length}/3、服務員 ${state.waiters.length}/4）</div>
+      ${hiredHtml}
+      <div class="sec" style="display:flex;justify-content:space-between;align-items:center">
+        <span>今天想來上班的人</span>
+        <button id="btn-refresh-app" class="btn sm c-blue ${poor(100)}">🔄 換一批 $100</button>
+      </div>
+      ${appHtml}
+      <div class="note">💡 幫手每天都要領薪水，打烊的時候會自動付錢喔。</div>
+    `);
+    qsa('[data-hire]').forEach(btn => {
+      btn.onclick = () => {
+        const a = state.applicants.find(x => x.id === Number(btn.getAttribute('data-hire')));
+        if (!a) return;
+        if (a.role === 'chef' && state.chefs.length >= 3) { showToast('廚師最多 3 位喔', 'bad'); return; }
+        if (a.role === 'waiter' && state.waiters.length >= 4) { showToast('服務員最多 4 位喔', 'bad'); return; }
+        if (!canPay(a.fee)) return;
+        state.cash -= a.fee;
+        const unit = { id: a.id, name: a.name, trait: a.trait, speed: a.speed, wage: a.wage, stamina: 100, shirt: a.shirt, bob: 0 };
+        if (a.role === 'chef') state.chefs.push({ ...unit, x: COOK_X[state.chefs.length + 1] || COOK_X[3], y: COOK_Y, cooking: null });
+        else state.waiters.push({ ...unit, x: 110, y: 400, task: null, carrying: null });
+        state.applicants = state.applicants.filter(x => x.id !== a.id);
+        playSfx('fanfare'); showToast(`🎉 ${a.name} 來上班了！`, 'good');
+        checkGoals(); saveGame(true); updateHUD(); openStaffModal();
+      };
+    });
+    qsa('[data-boba]').forEach(btn => {
+      btn.onclick = () => {
+        const [role, id] = btn.getAttribute('data-boba').split(':');
+        const unit = (role === 'chef' ? state.chefs : state.waiters).find(x => x.id === Number(id));
+        if (!unit) return;
+        if (unit.stamina >= 100) { showToast(`${unit.name} 現在精神很好，不用喝喔！`, 'info'); return; }
+        if (!canPay(50)) return;
+        state.cash -= 50; unit.stamina = 100;
+        playSfx('pop'); showToast(`🧋 ${unit.name} 喝了珍奶，活力滿滿！`, 'good');
+        updateHUD(); openStaffModal();
+      };
+    });
+    qsa('[data-fire]').forEach(btn => {
+      btn.onclick = () => confirmTap(btn, '確定嗎？', () => {
+        const [role, id] = btn.getAttribute('data-fire').split(':');
+        if (role === 'chef') state.chefs = state.chefs.filter(x => x.id !== Number(id));
+        else state.waiters = state.waiters.filter(x => x.id !== Number(id));
+        saveGame(true); openStaffModal();
+      });
+    });
+    $('btn-refresh-app').onclick = () => {
+      if (!canPay(100)) return;
+      state.cash -= 100; generateApplicants(); playSfx('pop'); updateHUD(); openStaffModal();
+    };
+  }
+
+  // 🛠️ 升級
+  function upgradeCost(key) {
+    const base = { stoveLv: [3500, 1.75], fanLv: [2800, 1.7], toiletLv: [3200, 1.7] }[key];
+    return Math.round(base[0] * Math.pow(base[1], state.upgrades[key] - 1));
+  }
+  function tableUpgradeCost(t) {
+    return t.cap === 2 ? 3500 : 4500;
+  }
+  function openShopModal() {
+    const ups = [
+      { key: 'stoveLv', icon: '🔥', name: '快速爐子', desc: '煮菜變更快' },
+      { key: 'fanLv', icon: '🌬️', name: '涼涼電風扇', desc: '客人比較願意等' },
+      { key: 'toiletLv', icon: '🚽', name: '高級洗手間', desc: '比較不容易髒' }
+    ];
+    const upHtml = ups.map(u => {
+      const lv = state.upgrades[u.key];
+      const cost = upgradeCost(u.key);
+      const max = lv >= 10;
+      return `
+        <div class="row">
+          <div class="big">${u.icon}</div>
+          <div class="grow"><div class="t">${u.name} <span class="tag warm">Lv.${lv}</span></div><div class="s">${u.desc}</div></div>
+          <button data-up="${u.key}" class="btn c-green ${max ? '' : poor(cost)}" ${max ? 'disabled' : ''}>${max ? '最高級！' : `升級<br>${money(cost)}`}</button>
+        </div>`;
+    }).join('');
+    const full = state.tables.length >= 6;
+    const tableBtn = (cap, name) => `<button data-add-table="${cap}" class="btn c-orange ${full ? '' : poor(TABLE_PRICES[cap])}" style="flex:1" ${full ? 'disabled' : ''}>${name}<br>${money(TABLE_PRICES[cap])}</button>`;
+    const tablesHtml = state.tables.map(t => `
+      <div class="row">
+        <div class="big">🪑</div>
+        <div class="grow"><div class="t">${t.id} 號桌</div><div class="s">可以坐 ${t.cap} 個人</div></div>
+        ${t.cap < 6
+          ? `<button data-grow-table="${t.id}" class="btn sm c-blue ${poor(tableUpgradeCost(t))}">換成 ${t.cap + 2} 人桌<br>${money(tableUpgradeCost(t))}</button>`
+          : '<span class="tag">最大桌！</span>'}
+      </div>`).join('');
+    openModal('🛠️ 升級我的店', `
+      ${upHtml}
+      <div class="sec">🪑 買新桌子（現在 ${state.tables.length}/6 張）</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${tableBtn(2, '2 人小桌')}${tableBtn(4, '4 人桌')}${tableBtn(6, '6 人大桌')}
+      </div>
+      <div class="note">💡 桌子越大，一次可以來越多客人，賺越多！</div>
+      <div class="sec">把桌子換大一點</div>
+      ${tablesHtml}
+    `);
+    qsa('[data-up]').forEach(btn => {
+      btn.onclick = () => {
+        const key = btn.getAttribute('data-up');
+        if (state.upgrades[key] >= 10) return;
+        const cost = upgradeCost(key);
+        if (!canPay(cost)) return;
+        state.cash -= cost; state.upgrades[key] += 1;
+        playSfx('fanfare'); showToast('⬆️ 升級成功！', 'good');
+        checkGoals(); saveGame(true); updateHUD(); openShopModal();
+      };
+    });
+    qsa('[data-add-table]').forEach(btn => {
+      btn.onclick = () => {
+        const cap = Number(btn.getAttribute('data-add-table'));
+        const cost = TABLE_PRICES[cap];
+        if (state.tables.length >= 6) { showToast('桌子已經擺滿了！', 'bad'); return; }
+        if (!canPay(cost)) return;
+        state.cash -= cost;
+        state.tables.push(makeTable(state.tables.length, cap));
+        playSfx('fanfare'); showToast('🪑 新桌子擺好了！', 'good');
+        trySeatQueue(); checkGoals(); saveGame(true); updateHUD(); openShopModal();
+      };
+    });
+    qsa('[data-grow-table]').forEach(btn => {
+      btn.onclick = () => {
+        const t = tableById(Number(btn.getAttribute('data-grow-table')));
+        if (!t || t.cap >= 6) return;
+        if (t.occupantIds.length) { showToast('這桌有客人在坐，等他們吃完再換喔', 'bad'); return; }
+        const cost = tableUpgradeCost(t);
+        if (!canPay(cost)) return;
+        state.cash -= cost; t.cap += 2;
+        playSfx('fanfare'); showToast(`🪑 ${t.id} 號桌變大了！`, 'good');
+        trySeatQueue(); saveGame(true); updateHUD(); openShopModal();
+      };
+    });
+  }
+
+  // 🗺️ 地圖
+  function openMapModal() {
+    const html = CITIES.map(c => {
+      const unlocked = state.unlockedCities.includes(c.id);
+      const isCur = state.currentCityId === c.id;
+      const btn = isCur
+        ? '<span class="tag">📍 我在這裡</span>'
+        : unlocked
+          ? `<button data-city="${c.id}" class="btn c-blue">去這裡<br>開店</button>`
+          : `<button data-city="${c.id}" class="btn c-orange ${poor(c.unlockCost)}">開新店<br>${money(c.unlockCost)}</button>`;
+      return `
+        <div class="row ${isCur ? 'on' : ''}">
+          <div class="big">${unlocked ? c.icon : '🔒'}</div>
+          <div class="grow">
+            <div class="t">${c.name}</div>
+            <div class="s">${c.desc}</div>
+            <div class="s">🏠 房租每天 ${money(c.rent)}${c.passive ? `　🏪 不在這裡時每天幫你賺 ${money(c.passive)}` : ''}</div>
+          </div>
+          ${btn}
+        </div>`;
+    }).join('');
+    openModal('🗺️ 全台夜市地圖', `
+      <div class="note">開了新店以後，你不在的那些店也會每天自動幫你賺錢喔！</div>
+      ${html}
+    `);
+    qsa('[data-city]').forEach(btn => {
+      btn.onclick = () => {
+        const c = CITIES.find(x => x.id === btn.getAttribute('data-city'));
+        if (!c) return;
+        const owned = state.unlockedCities.includes(c.id);
+        if (!owned) {
+          if (!canPay(c.unlockCost)) return;
+          state.cash -= c.unlockCost;
+          state.unlockedCities.push(c.id);
+          playSfx('goal'); spawnConfetti(70);
+          showToast(`🎉 ${c.name} 的新店開張了！`, 'good');
+        }
+        if (state.inPrepPhase) {
+          state.currentCityId = c.id;
+          if (owned) { playSfx('pop'); showToast(`🚚 搬到 ${c.name} 囉！`, 'info'); }
+        } else {
+          showToast('🌙 要等今天打烊後，才能搬去別的夜市喔', 'info');
+        }
+        checkGoals(); saveGame(true); updateHUD(); openMapModal();
+      };
+    });
+  }
+
+  // ⚙️ 設定
+  function openSettingsModal() {
+    const toggle = (id, on) => `<button id="${id}" class="btn ${on ? 'c-green' : 'c-gray'}">${on ? '開' : '關'}</button>`;
+    openModal('⚙️ 設定', `
+      <div class="row"><div class="big">💡</div><div class="grow"><div class="t">小提示</div><div class="s">畫面下方告訴你現在可以做什麼</div></div>${toggle('s-hints', state.hints)}</div>
+      <div class="row"><div class="big">🪑</div><div class="grow"><div class="t">不認識的客人一起坐</div><div class="s">打開後，大桌子有空位就可以再坐別組客人</div></div>${toggle('s-share', state.shareTables)}</div>
+      <div class="row"><div class="big">🔊</div><div class="grow"><div class="t">聲音</div></div>${toggle('s-sound', !muted)}</div>
+      <div class="sec">❓ 怎麼玩</div>
+      <div class="note">
+        1. 按「🚀 開門做生意」，客人會來排隊、坐下、點餐。<br>
+        2. 老闆會自己煮菜。煮好後，<b>點一下桌子</b>把餐送過去。<br>
+        3. 客人吃完會付錢。<b>點一下髒桌子</b>擦乾淨，下一組客人才能坐。<br>
+        4. 賺到錢就去買桌子、請幫手、升級，讓店越來越大！<br>
+        5. 客人頭上的線變紅色，代表他快等不及了，要快一點喔！
+      </div>
+      <div class="sec">💾 遊戲進度（每天打烊會自動存）</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button id="m-save" class="btn c-green" style="flex:1">💾 馬上存檔</button>
+        <button id="m-reset" class="btn c-red" style="flex:1">🗑️ 全部重新開始</button>
+      </div>
+      <details>
+        <summary>給爸爸媽媽：把進度搬到別台裝置</summary>
+        <div>
+          <textarea id="save-code-box" class="inp" placeholder="按「產生存檔碼」複製到另一台裝置，貼上後按「讀取存檔碼」"></textarea>
+          <div style="display:flex;gap:8px">
+            <button id="m-export" class="btn sm c-orange" style="flex:1">產生存檔碼</button>
+            <button id="m-import" class="btn sm c-purple" style="flex:1">讀取存檔碼</button>
+          </div>
+        </div>
+      </details>
+    `);
+    $('s-hints').onclick = () => { state.hints = !state.hints; saveGame(true); updateHUD(); openSettingsModal(); };
+    $('s-share').onclick = () => { state.shareTables = !state.shareTables; trySeatQueue(); saveGame(true); openSettingsModal(); };
+    $('s-sound').onclick = () => { muted = !muted; if (!muted) playSfx('pop'); saveGame(true); updateHUD(); openSettingsModal(); };
+    $('m-save').onclick = () => saveGame(false);
+    $('m-reset').onclick = e => confirmTap(e.currentTarget, '真的要全部重來嗎？再點一次', () => {
+      try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
+      state = createInitialState();
+      shownCash = state.cash;
+      particles = []; floatingTexts = []; flyers = [];
+      generateApplicants();
+      setHidden('prep-overlay', false);
+      closeModal(); updateHUD();
+      showToast('🌱 重新開始囉！', 'info');
+    });
+    $('m-export').onclick = () => {
+      saveGame(true);
+      const box = $('save-code-box');
+      try {
+        box.value = localStorage.getItem(SAVE_KEY) || '';
+        box.select();
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(box.value).catch(() => {});
+        else document.execCommand('copy');
+        showToast('📋 存檔碼產生好了（已複製）', 'good');
+      } catch (_) {}
+    };
+    $('m-import').onclick = () => {
+      const txt = ($('save-code-box').value || '').trim();
+      if (!txt) { showToast('請先貼上存檔碼', 'bad'); return; }
+      try {
+        const obj = JSON.parse(txt);
+        if (!obj || typeof obj !== 'object' || typeof obj.day !== 'number') throw new Error('bad');
+        localStorage.setItem(SAVE_KEY, txt);
+        if (loadGame(false)) {
+          generateApplicants();
+          setHidden('prep-overlay', false);
+          closeModal(); updateHUD();
+        }
+      } catch (_) { showToast('存檔碼怪怪的，再檢查一下', 'bad'); }
+    };
+  }
+
+  // =========================================================================
+  // 13. 按鈕綁定
+  // =========================================================================
+  const bindOpen = (id, fn) => { $(id).onclick = () => { ensureAudio(); playSfx('tap'); fn(); }; };
+  $('btn-start-day').onclick = startDay;
+  bindOpen('btn-bank', openBankModal);
+  bindOpen('btn-debt', openBankModal);
+  bindOpen('btn-marketing', openMarketingModal);
+  bindOpen('btn-menu', openMenuModal);
+  bindOpen('btn-staff', openStaffModal);
+  bindOpen('btn-shop', openShopModal);
+  bindOpen('btn-map', openMapModal);
+  bindOpen('btn-settings', openSettingsModal);
+  $('btn-speed').onclick = () => {
+    const i = SPEEDS.findIndex(s => s.v === state.speed);
+    state.speed = SPEEDS[(i + 1) % SPEEDS.length].v;
+    playSfx('tap'); updateHUD();
+  };
+  function togglePause() {
+    if (state.inPrepPhase) { showToast('還沒開門喔，先按「開門做生意」！', 'info'); return; }
+    state.paused = !state.paused;
+    playSfx('tap'); updateHUD();
+  }
+  $('btn-pause').onclick = togglePause;
+  $('pause-veil').onclick = togglePause;
+  $('btn-mute').onclick = () => { muted = !muted; if (!muted) playSfx('pop'); saveGame(true); updateHUD(); };
+  $('btn-fix').onclick = fixEmergency;
+  $('rotate-ok').onclick = () => $('rotate-tip').classList.add('off');
+
+  document.addEventListener('keydown', e => {
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === 'Escape' && modalOpen) closeModal();
+    else if (e.key === ' ' && !modalOpen) { e.preventDefault(); if (state.inPrepPhase) startDay(); else togglePause(); }
+  });
+  // iPad / iPhone：避免兩指縮放或雙擊放大把畫面弄亂
+  ['gesturestart', 'gesturechange'].forEach(ev => document.addEventListener(ev, e => e.preventDefault()));
+  // 離開畫面時自動存檔
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveGame(true); });
+  window.addEventListener('pagehide', () => saveGame(true));
+
+  // =========================================================================
+  // 14. 啟動與動畫主迴圈
+  // =========================================================================
+  let lastTime = 0;
+  let hudAccum = 0;
+  function gameLoop(ts) {
+    const dt = lastTime ? Math.min(0.1, Math.max(0, (ts - lastTime) / 1000)) : 0.016;
+    lastTime = ts;
+    update(dt);
+    renderCanvas();
+    hudAccum += dt;
+    if (hudAccum >= 0.1) {
+      if (!state.inPrepPhase && !modalOpen) checkGoals();
+      updateHUD(hudAccum);
+      hudAccum = 0;
+    }
+    requestAnimationFrame(gameLoop);
+  }
+
+  function boot() {
+    loadGame(true);
+    generateApplicants();
+    resizeCanvas(true);
+    updateHUD();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => { emojiCache.clear(); buildBackground(); });
+    }
+    requestAnimationFrame(gameLoop);
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
