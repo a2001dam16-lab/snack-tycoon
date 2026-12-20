@@ -188,10 +188,57 @@
     #quiz-fb { min-height: 30px; margin-top: 8px; font-size: 21px; font-weight: 900; color: #17995a; }
     #quiz-fb.think { color: #2b78c2; }
     #quiz-next { margin-top: 6px; }
+    /* ---- 注音：字的右邊直排，跟課本一樣 ---- */
+    .z { display: inline-flex; align-items: center; white-space: nowrap; }
+    .z > i { display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; font-style: normal; font-size: .4em; line-height: 1; margin: 0 .55em 0 .06em; font-weight: 700; letter-spacing: 0; text-shadow: none; }
+    .z > i > u { display: block; height: 1em; text-decoration: none; }
+    .z > i > b { position: absolute; left: 100%; bottom: 0; height: 1em; margin-left: -.08em; font-weight: inherit; }
+    .z > i > s { position: absolute; left: 0; right: 0; bottom: 100%; height: .42em; line-height: .5; text-align: center; text-decoration: none; }
+    #quiz-q .q-word { font-size: 60px; line-height: 1.3; color: #3b2a1a; }
+    #quiz-q .q-zy { font-size: 46px; line-height: 1.2; color: #2b78c2; margin: 4px 0 6px; }
+    #quiz-q .q-zy .z > i { font-size: 1em; margin: 0 .75em 0 .35em; }
+    #quiz-q .q-one { font-size: 60px; line-height: 1.25; }
+    #quiz-q .q-sent { font-size: 32px; line-height: 1.6; color: #3b2a1a; }
+    #quiz-q .q-en { letter-spacing: 1px; }
+    .blank { display: inline-block; min-width: 1.3em; margin: 0 .12em; padding: 0 .1em; border-radius: .25em; background: #fff0c9; border: 3px dashed #ffb020; color: #e8503a; font-weight: 900; line-height: 1.25; text-align: center; vertical-align: middle; }
+    .cdot { display: inline-block; width: 1.1em; height: 1.1em; border-radius: 50%; border: 3px solid rgba(0, 0, 0, .18); vertical-align: middle; }
+    .qa.en { font-size: 28px; }
+    .qa.han { font-size: 42px; }
+    body.zy .quiz-card { max-width: 780px; }
+    body.zy #quiz-q { font-size: 30px; line-height: 1.6; }
+    body.zy #quiz-hint { font-size: 23px; line-height: 1.8; }
+    body.zy #quiz-fb { font-size: 24px; min-height: 40px; }
+    body.zy #quiz-tag { font-size: 18px; }
+    body.zy #hint-pill { font-size: 21px; max-width: 52%; }
+    body.zy #goal-pill { font-size: 19px; max-width: 46%; gap: 6px; padding: 6px 12px; }
+    body.zy #goal-pill .g-bar { flex-basis: 40px; }
+    body.zy #goal-pill .g-t { flex-shrink: 0; }
+    body.zy .toast { font-size: 20px; }
+    body.zy .card { max-width: 600px; }
+    body.zy .how div { font-size: 18px; line-height: 1.6; }
+    body.zy .where { font-size: 18px; }
+    body.zy #prep-learn-tip { font-size: 18px; line-height: 1.7; }
+    body.zy #prep-goal { font-size: 18px; line-height: 1.8; }
+    body.zy .tiny { font-size: 17px; }
+    body.zy .badge { font-size: 17px; }
+    body.zy .dock-btn { font-size: 18px; }
+    body.zy .sheet-head h2 { font-size: 24px; }
+    body.zy .row .t { font-size: 21px; }
+    body.zy .row .s { font-size: 17px; line-height: 1.7; }
+    body.zy .note { font-size: 18px; line-height: 1.8; }
+    body.zy .sec { font-size: 18px; }
+    body.zy .bonus { font-size: 20px; line-height: 1.7; }
+    body.zy .earn small { font-size: 20px; }
+    body.zy .btn.sm { font-size: 17px; }
+    body.zy .tile .k { font-size: 17px; line-height: 1.6; }
+    body.zy #pause-veil small { font-size: 20px; }
     @media (max-height: 560px) {
       .quiz-card { padding: 6px 12px 8px; } #quiz-q { font-size: 17px; } #quiz-q .q-big { font-size: 32px; } #quiz-q .q-emo { font-size: 26px; }
       #quiz-q ruby { font-size: 38px; } #quiz-q rt { font-size: 14px; } .qa { min-height: 54px; font-size: 26px; } .qa.emo { font-size: 32px; }
       #quiz-fb { min-height: 22px; margin-top: 4px; font-size: 16px; } #quiz-hint { font-size: 14px; } .qdot { width: 11px; height: 11px; }
+      #quiz-q .q-word { font-size: 38px; } #quiz-q .q-zy { font-size: 30px; } #quiz-q .q-one { font-size: 36px; } #quiz-q .q-sent { font-size: 22px; } .qa.en { font-size: 20px; } .qa.han { font-size: 28px; }
+      body.zy #quiz-q { font-size: 19px; line-height: 1.5; } body.zy #quiz-hint { font-size: 15px; line-height: 1.6; } body.zy #quiz-fb { font-size: 17px; min-height: 24px; }
+      body.zy #hint-pill { font-size: 15px; } body.zy #goal-pill { font-size: 14px; } body.zy .how div { font-size: 13px; } body.zy .dock-btn { font-size: 13px; }
     }
     .crowd { margin: 0 0 8px; font-size: 14px; color: #2b78c2; font-weight: 900; }
     @keyframes pop { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
@@ -341,15 +388,15 @@
             <div id="prep-shops" class="shops hidden"></div>
             <p id="prep-crowd" class="crowd"></p>
             <div id="prep-how" class="how">
-              <div><span class="em">🔥</span>一直點鍋子<br>煮更快</div>
-              <div><span class="em">🛎️</span>點餐點<br>送給客人</div>
-              <div><span class="em">💰</span>點桌子<br>收錢</div>
+              <div data-z><span class="em">🔥</span>一直點鍋子<br>煮更快</div>
+              <div data-z><span class="em">🛎️</span>點餐點<br>送給客人</div>
+              <div data-z><span class="em">💰</span>點桌子<br>收錢</div>
             </div>
             <div id="prep-mode" class="shops"></div>
-            <p id="prep-learn-tip" class="crowd hidden">🧮 收錢的時候會出小題目，答對有 🌟 和獎金！</p>
+            <p id="prep-learn-tip" class="crowd hidden" data-z>📚 收錢的時候會出小題目，答對有 🌟 和獎金！</p>
             <div id="prep-goal" class="note" style="text-align:center;margin-bottom:10px"></div>
-            <button id="btn-start-day" class="btn block c-orange bobble">🚀 開門做生意！</button>
-            <p id="prep-tip" class="tiny hidden">有 <b style="color:#ff4d4d">!</b> 的按鈕可以買新東西喔！</p>
+            <button id="btn-start-day" class="btn block c-orange bobble" data-z><span>🚀 開門做生意！</span></button>
+            <p id="prep-tip" class="tiny hidden" data-z>有 <b style="color:#ff4d4d">!</b> 的按鈕可以買新東西喔！</p>
           </div>
         </div>
 
@@ -360,19 +407,19 @@
             <div id="quiz-hint" class="hidden"></div>
             <div id="quiz-ans"></div>
             <div id="quiz-fb"></div>
-            <button id="quiz-next" class="btn block c-green hidden">繼續 ▶️</button>
+            <button id="quiz-next" class="btn block c-green hidden" data-z><span>繼續 ▶️</span></button>
           </div>
         </div>
 
         <button id="btn-fix" class="hidden">🔧 點我修理！</button>
-        <div id="pause-veil" class="hidden">⏸️ 休息一下<small>點一下繼續玩</small></div>
+        <div id="pause-veil" class="hidden" data-z>⏸️ 休息一下<small>點一下繼續玩</small></div>
       </div>
     </main>
 
     <nav class="dock">
       <button id="btn-menu" class="dock-btn c-orange"><span class="em">🍜</span>菜單</button>
-      <button id="btn-staff" class="dock-btn c-purple"><span class="em">🧑‍🍳</span>幫手</button>
-      <button id="btn-shop" class="dock-btn c-green"><span class="em">🛠️</span>升級</button>
+      <button id="btn-staff" class="dock-btn c-purple" data-z><span class="em">🧑‍🍳</span><span>幫手</span></button>
+      <button id="btn-shop" class="dock-btn c-green" data-z><span class="em">🛠️</span><span>升級</span></button>
       <button id="btn-marketing" class="dock-btn c-pink"><span class="em">📣</span>宣傳</button>
       <button id="btn-map" class="dock-btn c-blue"><span class="em">🗺️</span>地圖</button>
       <button id="btn-bank" class="dock-btn c-teal"><span class="em">🐷</span>銀行</button>
@@ -546,7 +593,7 @@
       currentCityId: 'taichung',
       unlockedCities: ['taichung'],
       shops: {},                 // 其他分店（現在這家店的資料直接放在 state 裡）
-      learn: { on: true, grade: 1, stars: 0, level: 0, streak: 0, miss: 0, today: 0, todayAsked: 0, stats: {} },   // 國小學習模式
+      learn: { on: true, zy: true, grade: 1, stars: 0, level: 0, streak: 0, miss: 0, today: 0, todayAsked: 0, stats: {} },   // 國小學習模式
       inPrepPhase: true,
       paused: false,
       speed: 1,
@@ -585,7 +632,7 @@
   let T = 0;               // 動畫用時間（秒）
   let shownCash = state.cash;
   let catHappy = 0;
-  let quizOpen = false, quiz = null, learnTaps = 0, learnSince = 0;
+  let quizOpen = false, quiz = null, learnTaps = 0, learnSince = 0, zyApplied = null;
   let banner = null;       // 畫面中間的大字慶祝
   // 一天的長度（秒）：第一天最短，讓小朋友很快看到打烊的星星
   // 幫手做越久越熟練：上班滿 1、3、6、10 天升到 Lv.2～5，每升一級動作快 10%
@@ -713,7 +760,7 @@
     while (container.children.length >= 3) container.firstChild.remove();
     const el = document.createElement('div');
     el.className = `toast ${kind}`;
-    el.textContent = msg;
+    if (zyOn()) el.innerHTML = zyHtml(esc(msg)); else el.textContent = msg;
     container.appendChild(el);
     setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(-10px)'; setTimeout(() => el.remove(), 300); }, 2600);
   }
@@ -866,7 +913,7 @@
             const v = L.stats[k];
             if (Array.isArray(v)) stats[String(k).slice(0, 16)] = [Math.max(0, num(v[0], 0)), Math.max(0, num(v[1], 0))];
           });
-          return { on: L.on !== false, grade: clamp(Math.round(num(L.grade, 1)), 1, 3), stars: Math.max(0, num(L.stars, 0)), level: clamp(Math.round(num(L.level, 0)), 0, 8),
+          return { on: L.on !== false, zy: L.zy !== false, grade: clamp(Math.round(num(L.grade, 1)), 1, 3), stars: Math.max(0, num(L.stars, 0)), level: clamp(Math.round(num(L.level, 0)), 0, 8),
             streak: 0, miss: 0, today: 0, todayAsked: 0, stats };
         })(),
         upgrades: {
@@ -1111,7 +1158,7 @@
     const [cur, max] = g.prog(state);
     const pct = Math.round(clamp(cur / max, 0, 1) * 100);
     const showNum = max > 1 && max <= 200;
-    return `<span class="g-t">🎯 ${esc(g.text)}</span><span class="g-bar"><i style="width:${pct}%"></i></span>` +
+    return `<span class="g-t">🎯 ${zyHtml(esc(g.text))}</span><span class="g-bar"><i style="width:${pct}%"></i></span>` +
       (showNum ? `<span class="g-n">${Math.min(cur, max)}/${max}</span>` : '') +
       `<span class="g-g">🎁${g.gift ? GIFT_INFO[g.gift].icon : ''}</span>`;
   }
@@ -1489,20 +1536,81 @@
     return true;
   }
 
+  // 注音字典（教育部審訂音、課本的標法；輕聲寫在最後）。有爭議的字不放。
+  const ZY_CHARS = `一ㄧ 的ㄉㄜ˙ 人ㄖㄣˊ 了ㄌㄜ˙ 天ㄊㄧㄢ 多ㄉㄨㄛ 錢ㄑㄧㄢˊ 客ㄎㄜˋ 桌ㄓㄨㄛ 點ㄉㄧㄢˇ 手ㄕㄡˇ 有ㄧㄡˇ 小ㄒㄧㄠˇ 來ㄌㄞˊ 店ㄉㄧㄢˋ 子ㄗ˙ 少ㄕㄠˇ 還ㄏㄞˊ 大ㄉㄚˋ 幫ㄅㄤ 個ㄍㄜ˙ 菜ㄘㄞˋ 要ㄧㄠˋ 吃ㄔ 你ㄋㄧˇ 開ㄎㄞ 喔ㄛ 上ㄕㄤˋ 不ㄅㄨˋ 台ㄊㄞˊ 快ㄎㄨㄞˋ 會ㄏㄨㄟˋ 再ㄗㄞˋ 新ㄒㄧㄣ 數ㄕㄨˋ 好ㄏㄠˇ 是ㄕˋ 在ㄗㄞˋ 位ㄨㄟˋ 下ㄒㄧㄚˋ 全ㄑㄩㄢˊ 今ㄐㄧㄣ 市ㄕˋ 越ㄩㄝˋ 加ㄐㄧㄚ 夜ㄧㄝˋ 以ㄧˇ 自ㄗˋ 賣ㄇㄞˋ 煮ㄓㄨˇ 餐ㄘㄢ 到ㄉㄠˋ 等ㄉㄥˇ 給ㄍㄟˇ 級ㄐㄧˊ 比ㄅㄧˇ 每ㄇㄟˇ 打ㄉㄚˇ 可ㄎㄜˇ 買ㄇㄞˇ 最ㄗㄨㄟˋ 沒ㄇㄟˊ 請ㄑㄧㄥˇ 存ㄘㄨㄣˊ 囉ㄌㄨㄛ˙ 己ㄐㄧˇ 銀ㄧㄣˊ 行ㄒㄧㄥˊ 收ㄕㄡ 先ㄒㄧㄢ 減ㄐㄧㄢˇ 找ㄓㄠˇ 法ㄈㄚˇ 答ㄉㄚˊ 題ㄊㄧˊ 第ㄉㄧˋ 時ㄕˊ 生ㄕㄥ 按ㄢˋ 東ㄉㄨㄥ 西ㄒㄧ 算ㄙㄨㄢˋ 看ㄎㄢˋ 較ㄐㄧㄠˋ 道ㄉㄠˋ 都ㄉㄡ 很ㄏㄣˇ 想ㄒㄧㄤˇ 廚ㄔㄨˊ 檔ㄉㄤˇ 烊ㄧㄤˊ 組ㄗㄨˇ 共ㄍㄨㄥˋ 中ㄓㄨㄥ 次ㄘˋ 升ㄕㄥ 高ㄍㄠ 師ㄕ 對ㄉㄨㄟˋ 目ㄇㄨˋ 張ㄓㄤ 出ㄔㄨ 和ㄏㄢˋ 做ㄗㄨㄛˋ 息ㄒㄧˊ 單ㄉㄢ 傳ㄔㄨㄢˊ 把ㄅㄚˇ 成ㄔㄥˊ 學ㄒㄩㄝˊ 貴ㄍㄨㄟˋ 房ㄈㄤˊ 變ㄅㄧㄢˋ 家ㄐㄧㄚ 明ㄇㄧㄥˊ 完ㄨㄢˊ 動ㄉㄨㄥˋ 滿ㄇㄢˇ 借ㄐㄧㄝˋ 部ㄅㄨˋ 賺ㄓㄨㄢˋ 水ㄕㄨㄟˇ 後ㄏㄡˋ 字ㄗˋ 用ㄩㄥˋ 元ㄩㄢˊ 經ㄐㄧㄥ 碼ㄇㄚˇ 亨ㄏㄥ 度ㄉㄨˋ 更ㄍㄥˋ 門ㄇㄣˊ 續ㄒㄩˋ 我ㄨㄛˇ 修ㄒㄧㄡ 午ㄨˇ 花ㄏㄨㄚ 招ㄓㄠ 發ㄈㄚ 進ㄐㄧㄣˋ 排ㄆㄞˊ 電ㄉㄧㄢˋ 間ㄐㄧㄢ 分ㄈㄣ 取ㄑㄩˇ 服ㄈㄨˊ 務ㄨˋ 太ㄊㄞˋ 得ㄉㄜ˙ 薪ㄒㄧㄣ 顆ㄎㄜ 模ㄇㄛˊ 式ㄕˋ 就ㄐㄧㄡˋ 已ㄧˇ 這ㄓㄜˋ 坐ㄗㄨㄛˋ 豬ㄓㄨ 定ㄉㄧㄥˋ 候ㄏㄡˋ 意ㄧˋ 理ㄌㄧˇ 玩ㄨㄢˊ 宣ㄒㄩㄢ 租ㄗㄨ 班ㄅㄢ 隊ㄉㄨㄟˋ 夠ㄍㄡˋ 員ㄩㄢˊ 待ㄉㄞˋ 利ㄌㄧˋ 去ㄑㄩˋ 付ㄈㄨˋ 認ㄖㄣˋ 幾ㄐㄧˇ 哪ㄋㄚˇ 麼ㄇㄜ˙ 習ㄒㄧˊ 他ㄊㄚ 現ㄒㄧㄢˋ 星ㄒㄧㄥ 速ㄙㄨˋ 準ㄓㄨㄣˇ 備ㄅㄟˋ 送ㄙㄨㄥˋ 獎ㄐㄧㄤˇ 金ㄐㄧㄣ 繼ㄐㄧˋ 地ㄉㄧˋ 標ㄅㄧㄠ 邊ㄅㄧㄢ 晚ㄨㄢˇ 美ㄇㄟˇ 價ㄐㄧㄚˋ 奶ㄋㄞˇ 久ㄐㄧㄡˇ 紅ㄏㄨㄥˊ 名ㄇㄧㄥˊ 洗ㄒㄧˇ 髒ㄗㄤ 讀ㄉㄨˊ 作ㄗㄨㄛˋ 清ㄑㄧㄥ 營ㄧㄥˊ 記ㄐㄧˋ 年ㄋㄧㄢˊ 零ㄌㄧㄥˊ 乘ㄔㄥˊ 九ㄐㄧㄡˇ 於ㄩˊ 始ㄕˇ 換ㄏㄨㄢˋ 重ㄓㄨㄥˋ 欠ㄑㄧㄢˋ 遊ㄧㄡˊ 停ㄊㄧㄥˊ 直ㄓˊ 鍋ㄍㄨㄛ 圖ㄊㄨˊ 關ㄍㄨㄢ 機ㄐㄧ 平ㄆㄧㄥˊ 面ㄇㄧㄢˋ 之ㄓ 早ㄗㄠˇ 超ㄔㄠ 忙ㄇㄤˊ 口ㄎㄡˇ 觀ㄍㄨㄢ 光ㄍㄨㄤ 起ㄑㄧˇ 才ㄘㄞˊ 肉ㄖㄡˋ 貢ㄍㄨㄥˋ 丸ㄨㄢˊ 珍ㄓㄣ 便ㄅㄧㄢˋ 宜ㄧˊ 豪ㄏㄠˊ 路ㄌㄨˋ 能ㄋㄥˊ 慢ㄇㄢˋ 老ㄌㄠˇ 力ㄌㄧˋ 厲ㄌㄧˋ 害ㄏㄞˋ 油ㄧㄡˊ 熟ㄕㄡˊ 練ㄌㄧㄢˋ 也ㄧㄝˇ 三ㄙㄢ 除ㄔㄨˊ 麵ㄇㄧㄢˋ 牛ㄋㄧㄡˊ 乾ㄍㄢ 剩ㄕㄥˋ 聽ㄊㄧㄥ 十ㄕˊ 確ㄑㄩㄝˋ 嗎ㄇㄚ˙ 刪ㄕㄢ 喝ㄏㄜ 別ㄅㄧㄝˊ 產ㄔㄢˇ 味ㄨㄟˋ 戲ㄒㄧˋ 普ㄆㄨˇ 通ㄊㄨㄥ 聲ㄕㄥ 音ㄧㄣ 設ㄕㄜˋ 逢ㄈㄥˊ 甲ㄐㄧㄚˇ 鈕ㄋㄧㄡˇ 唸ㄋㄧㄢˋ 休ㄒㄧㄡ 畫ㄏㄨㄚˋ 熱ㄖㄜˋ 鬧ㄋㄠˋ 合ㄏㄜˊ 南ㄋㄢˊ 食ㄕˊ 北ㄅㄟˇ 雄ㄒㄩㄥˊ 常ㄔㄤˊ 群ㄑㄩㄣˊ 蓮ㄌㄧㄢˊ 車ㄔㄜ 飯ㄈㄢˋ 腸ㄔㄤˊ 包ㄅㄠ 心ㄒㄧㄣ 剛ㄍㄤ 過ㄍㄨㄛˋ 告ㄍㄠˋ 讓ㄖㄤˋ 網ㄨㄤˇ 視ㄕˋ 本ㄅㄣˇ 馬ㄇㄚˇ 阿ㄚ 志ㄓˋ 宇ㄩˇ 失ㄕ 敗ㄅㄞˋ 功ㄍㄨㄥ 穩ㄨㄣˇ 咪ㄇㄧ 體ㄊㄧˇ 爐ㄌㄨˊ 禮ㄌㄧˇ 物ㄨˋ 達ㄉㄚˊ 走ㄗㄡˇ 掉ㄉㄧㄠˋ 帳ㄓㄤˋ 總ㄗㄨㄥˇ 業ㄧㄝˋ 香ㄒㄧㄤ 謝ㄒㄧㄝˋ 連ㄌㄧㄢˊ 晶ㄐㄧㄥ 內ㄋㄟˋ 詞ㄘˊ 語ㄩˇ 英ㄧㄥ 文ㄨㄣˊ 兩ㄌㄧㄤˇ 蛋ㄉㄢˋ 雞ㄐㄧ 果ㄍㄨㄛˇ 右ㄧㄡˋ 角ㄐㄧㄠˇ 喇ㄌㄚˇ 叭ㄅㄚ 從ㄘㄨㄥˊ 往ㄨㄤˇ 怎ㄗㄣˇ 紀ㄐㄧˋ 錄ㄌㄨˋ 淨ㄐㄧㄥˋ 正ㄓㄥˋ 色ㄙㄜˋ 掃ㄙㄠˇ 左ㄗㄨㄛˇ 棒ㄅㄤˋ 份ㄈㄣˋ 只ㄓˇ 闆ㄅㄢˇ 什ㄕㄣˊ 涼ㄌㄧㄤˊ 號ㄏㄠˋ 擺ㄅㄞˇ 爸ㄅㄚˋ 媽ㄇㄚ 裝ㄓㄨㄤ 置ㄓˋ 複ㄈㄨˋ 製ㄓˋ 貼ㄊㄧㄝ 怪ㄍㄨㄞˋ 暫ㄓㄢˋ 閉ㄅㄧˋ 或ㄏㄨㄛˋ 板ㄅㄢˇ 轉ㄓㄨㄢˇ 橫ㄏㄥˊ 知ㄓ 旁ㄆㄤˊ 適ㄕˋ 園ㄩㄢˊ 白ㄅㄞˊ 寧ㄋㄧㄥˊ 夏ㄒㄧㄚˋ 但ㄉㄢˋ 族ㄗㄨˊ 閒ㄒㄧㄢˊ 六ㄌㄧㄡˋ 港ㄍㄤˇ 團ㄊㄨㄢˊ 山ㄕㄢ 海ㄏㄞˇ 勝ㄕㄥˋ 火ㄏㄨㄛˇ 站ㄓㄢˋ 堆ㄉㄨㄟ 又ㄧㄡˋ 滷ㄌㄨˇ 湯ㄊㄤ 煎ㄐㄧㄢ 珠ㄓㄨ 茶ㄔㄚˊ 臭ㄔㄡˋ 豆ㄉㄡˋ 腐ㄈㄨˇ 牌ㄆㄞˊ 華ㄏㄨㄚˊ 廣ㄍㄨㄤˇ 附ㄈㄨˋ 近ㄐㄧㄣˋ 拍ㄆㄞ 影ㄧㄥˇ 片ㄆㄧㄢˋ 粉ㄈㄣˇ 絲ㄙ 跑ㄆㄠˇ 採ㄘㄞˇ 訪ㄈㄤˇ 灣ㄨㄢ 覽ㄌㄢˇ 慶ㄑㄧㄥˋ 典ㄉㄧㄢˇ 桶ㄊㄨㄥˇ 塞ㄙㄞ 住ㄓㄨˋ 雅ㄧㄚˇ 婷ㄊㄧㄥˊ 怡ㄧˊ 君ㄐㄩㄣ 建ㄐㄧㄢˋ 佳ㄐㄧㄚ 穎ㄧㄥˇ 承ㄔㄥˊ 翰ㄏㄢˋ 品ㄆㄧㄣˇ 妍ㄧㄢˊ 軒ㄒㄩㄢ 冠ㄍㄨㄢˋ 詩ㄕ 涵ㄏㄢˊ 春ㄔㄨㄣ 嬌ㄐㄧㄠ 俊ㄐㄩㄣˋ 傑ㄐㄧㄝˊ 安ㄢ 福ㄈㄨˊ 差ㄔㄚ 炒ㄔㄠˇ 傅ㄈㄨˋ 徒ㄊㄨˊ 笑ㄒㄧㄠˋ 錯ㄘㄨㄛˋ 那ㄋㄚˋ 它ㄊㄚ 飽ㄅㄠˇ 費ㄈㄟˋ 亮ㄌㄧㄤˋ 二ㄦˋ 魚ㄩˊ 糖ㄊㄤˊ 瓜ㄍㄨㄚ 蕉ㄐㄧㄠ 蘋ㄆㄧㄥˊ 草ㄘㄠˇ 莓ㄇㄟˊ 玉ㄩˋ 米ㄇㄧˇ 糕ㄍㄠ 汁ㄓ 餅ㄅㄧㄥˇ 腿ㄊㄨㄟˇ 檸ㄋㄧㄥˊ 檬ㄇㄥˊ 鳳ㄈㄥˋ 梨ㄌㄧˊ 指ㄓˇ 著ㄓㄜ˙ 拿ㄋㄚˊ 所ㄙㄨㄛˇ 因ㄧㄣ 為ㄨㄟˋ 百ㄅㄞˇ 案ㄢˋ 回ㄏㄨㄟˊ 區ㄑㄩ 攤ㄊㄢ 喵ㄇㄧㄠ 跟ㄍㄣ 前ㄑㄧㄢˊ 恭ㄍㄨㄥ 喜ㄒㄧˇ 秒ㄇㄧㄠˇ 例ㄌㄧˋ 如ㄖㄨˊ 至ㄓˋ 吧ㄅㄚ˙ 擦ㄘㄚ 累ㄌㄟˋ 說ㄕㄨㄛ 見ㄐㄧㄢˋ 批ㄆㄧ 領ㄌㄧㄥˇ 精ㄐㄧㄥ 神ㄕㄣˊ 活ㄏㄨㄛˊ 風ㄈㄥ 扇ㄕㄢˋ 願ㄩㄢˋ 容ㄖㄨㄥˊ 易ㄧˋ 們ㄇㄣ˙ 約ㄩㄝ 裡ㄌㄧˇ 提ㄊㄧˊ 示ㄕˋ 方ㄈㄤ 訴ㄙㄨˋ 識ㄕˋ 空ㄎㄨㄥ 國ㄍㄨㄛˊ 留ㄌㄧㄡˊ 頭ㄊㄡˊ 線ㄒㄧㄢˋ 代ㄉㄞˋ 表ㄅㄧㄠˇ 及ㄐㄧˊ 搬ㄅㄢ 另ㄌㄧㄥˋ 真ㄓㄣ 檢ㄐㄧㄢˇ 查ㄔㄚˊ 相ㄒㄧㄤ 反ㄈㄢˇ 短ㄉㄨㄢˇ 冷ㄌㄥˇ 黑ㄏㄟ 哭ㄎㄨ 舊ㄐㄧㄡˋ 輕ㄑㄧㄥ 胖ㄆㄤˋ 瘦ㄕㄡˋ 濕ㄕ 深ㄕㄣ 淺ㄑㄧㄢˇ 遠ㄩㄢˇ 軟ㄖㄨㄢˇ 硬ㄧㄥˋ 甜ㄊㄧㄢˊ 苦ㄎㄨˇ 假ㄐㄧㄚˇ 強ㄑㄧㄤˊ 弱ㄖㄨㄛˋ 長ㄔㄤˊ 杯ㄅㄟ 碗ㄨㄢˇ 隻ㄓ 朵ㄉㄨㄛˇ 棵ㄎㄜ 條ㄊㄧㄠˊ 雙ㄕㄨㄤ 輛ㄌㄧㄤˋ 件ㄐㄧㄢˋ 枝ㄓ 塊ㄎㄨㄞˋ 匹ㄆㄧ 座ㄗㄨㄛˋ 首ㄕㄡˇ 封ㄈㄥ 狗ㄍㄡˇ 貓ㄇㄠ 鳥ㄋㄧㄠˇ 書ㄕㄨ 樹ㄕㄨˋ 紙ㄓˇ 筷ㄎㄨㄞˋ 鞋ㄒㄧㄝˊ 衣ㄧ 雨ㄩˇ 傘ㄙㄢˇ 筆ㄅㄧˇ 歌ㄍㄜ 信ㄒㄧㄣˋ 葉ㄧㄝˋ 填ㄊㄧㄢˊ 拼ㄆㄧㄣ 注ㄓㄨˋ 寫ㄒㄧㄝˇ 母ㄇㄨˇ 顏ㄧㄢˊ 選ㄒㄩㄢˇ 缺ㄑㄩㄝ 抱ㄅㄠˋ 晴ㄑㄧㄥˊ 情ㄑㄧㄥˊ 問ㄨㄣˋ 圓ㄩㄢˊ 公ㄍㄨㄥ 月ㄩㄝˋ 課ㄎㄜˋ 輸ㄕㄨ 賽ㄙㄞˋ 氣ㄑㄧˋ 四ㄙˋ 五ㄨˇ 七ㄑㄧ 八ㄅㄚ 形ㄒㄧㄥˊ 灰ㄏㄨㄟ 場ㄔㄤˇ 刻ㄎㄜˋ 鳴ㄇㄧㄥˊ 量ㄌㄧㄤˋ 級ㄐㄧˊ 念ㄋㄧㄢˋ 試ㄕˋ 像ㄒㄧㄤˋ 樣ㄧㄤˋ 句ㄐㄩˋ 思ㄙ 考ㄎㄠˇ 棒ㄅㄤˋ 讚ㄗㄢˋ 加ㄐㄧㄚ 誰ㄕㄟˊ 呢ㄋㄜ˙ 放ㄈㄤˋ 叫ㄐㄧㄠˋ 飛ㄈㄟ 雲ㄩㄣˊ 順ㄕㄨㄣˋ 玩ㄨㄢˊ`;
+  // 破音字：整個詞一起標
+  const ZY_PHRASES = `數數看=ㄕㄨˇ,ㄕㄨˇ,ㄎㄢˋ 數一數=ㄕㄨˇ,ㄧ,ㄕㄨˇ 著數=ㄓㄜ˙,ㄕㄨˇ 上數=ㄕㄤˋ,ㄕㄨˇ 數到=ㄕㄨˇ,ㄉㄠˋ 數看=ㄕㄨˇ,ㄎㄢˋ 銀行=ㄧㄣˊ,ㄏㄤˊ 東西=ㄉㄨㄥ,ㄒㄧ˙ 便宜=ㄆㄧㄢˊ,ㄧ˙ 生意=ㄕㄥ,ㄧ˙ 時候=ㄕˊ,ㄏㄡ˙ 休息=ㄒㄧㄡ,ㄒㄧ˙ 厲害=ㄌㄧˋ,ㄏㄞ˙ 喇叭=ㄌㄚˇ,ㄅㄚ˙ 衣服=ㄧ,ㄈㄨ˙ 豆腐=ㄉㄡˋ,ㄈㄨ˙ 師傅=ㄕ,ㄈㄨ˙ 爸爸=ㄅㄚˋ,ㄅㄚ˙ 媽媽=ㄇㄚ,ㄇㄚ˙ 個位=ㄍㄜˋ,ㄨㄟˋ 重新=ㄔㄨㄥˊ,ㄒㄧㄣ 重來=ㄔㄨㄥˊ,ㄌㄞˊ 還錢=ㄏㄨㄢˊ,ㄑㄧㄢˊ 還清=ㄏㄨㄢˊ,ㄑㄧㄥ 空位=ㄎㄨㄥˋ,ㄨㄟˋ 有空=ㄧㄡˇ,ㄎㄨㄥˋ 部分=ㄅㄨˋ,ㄈㄣˋ 得到=ㄉㄜˊ,ㄉㄠˋ 成為=ㄔㄥˊ,ㄨㄟˊ 認為=ㄖㄣˋ,ㄨㄟˊ 還差=ㄏㄞˊ,ㄔㄚˋ 之都=ㄓ,ㄉㄨ 告訴=ㄍㄠˋ,ㄙㄨ˙ 認識=ㄖㄣˋ,ㄕ˙ 要還=ㄧㄠˋ,ㄏㄨㄢˊ 慢慢還=ㄇㄢˋ,ㄇㄢˋ,ㄏㄨㄢˊ 記得還=ㄐㄧˋ,ㄉㄜ˙,ㄏㄨㄢˊ 還完=ㄏㄨㄢˊ,ㄨㄢˊ 還了=ㄏㄨㄢˊ,ㄌㄜ˙ 夠還=ㄍㄡˋ,ㄏㄨㄢˊ 還小豬=ㄏㄨㄢˊ,ㄒㄧㄠˇ,ㄓㄨ`;
   // =========================================================================
-  // 國小學習模式：收錢時出小題目（數學、認字、英文單字）
+  // 注音：把國字包成「字＋右邊直排注音」（跟課本一樣）
+  // =========================================================================
+  const ZY = new Map(), ZY_PH = [];
+  (() => {
+    const re = /([\u4e00-\u9fff])([ㄅ-ㄩ]+[ˊˇˋ˙]?)/g;
+    let m;
+    while ((m = re.exec(ZY_CHARS))) ZY.set(m[1], m[2]);
+    ZY_PHRASES.trim().split(/\s+/).forEach(t => { const [p, r] = t.split('='); if (p && r) ZY_PH.push([p, r.split(',')]); });
+    ZY_PH.sort((a, b) => b[0].length - a[0].length);
+  })();
+  const zyOn = () => !!(state.learn.on && state.learn.zy);
+  function zyBox(ch, r) {
+    const m = /^([ㄅ-ㄩ]+)([ˊˇˋ˙]?)$/.exec(r || '');
+    if (!m) return ch;
+    const tone = m[2] === '˙' ? '<s>˙</s>' : m[2] ? `<b>${m[2]}</b>` : '';
+    return `<span class="z">${ch}<i>${Array.from(m[1]).map(c => `<u>${c}</u>`).join('')}${tone}</i></span>`;
+  }
+  function zyText(t) {
+    let out = '';
+    for (let i = 0; i < t.length;) {
+      const ch = t[i];
+      if (ch < '\u4e00' || ch > '\u9fff') { out += ch; i++; continue; }
+      let hit = null;
+      for (let k = 0; k < ZY_PH.length; k++) if (t.startsWith(ZY_PH[k][0], i)) { hit = ZY_PH[k]; break; }
+      if (hit) { for (let k = 0; k < hit[0].length; k++) out += zyBox(hit[0][k], hit[1][k]); i += hit[0].length; continue; }
+      const r = ZY.get(ch);
+      out += r ? zyBox(ch, r) : ch; i++;
+    }
+    return out;
+  }
+  // 只處理標籤外面的文字；已經包過的字（前一個標籤是 <span class="z">）不再包一次
+  function zyHtml(html, force) {
+    if (!force && !zyOn()) return html;
+    const parts = String(html).split(/(<[^>]*>)/);
+    for (let i = 0; i < parts.length; i += 2) {
+      if (parts[i] && parts[i - 1] !== '<span class="z">') parts[i] = zyText(parts[i]);
+    }
+    return parts.join('');
+  }
+  const setZy = (id, txt) => {
+    const key = (zyOn() ? '\u0001' : '') + txt;
+    if (textCache.get(id) === key) return;
+    textCache.set(id, key);
+    const el = $(id); if (!el) return;
+    if (zyOn()) el.innerHTML = zyHtml(esc(txt)); else el.textContent = txt;
+  };
+
+  // =========================================================================
+  // 國小學習模式：收錢時出小題目（數學、國語、英文混著出）
   // =========================================================================
   const GRADE_NAMES = ['一年級', '二年級', '三年級'];
-  const GRADE_DESC = ['數數、10 和 20 以內的加減、比大小、認字', '100 以內的加減、找零錢、2/5/10 的乘法、認詞語', '九九乘法、除法、三位數加減、找零錢、英文單字'];
+  const GRADE_DESC = [
+    '數學：數數、20 以內加減、比大小｜國語：認字、注音拼讀、看圖選字｜英文：字母、單字、數字',
+    '數學：100 以內加減、找零錢、乘法｜國語：認詞語、量詞、相反詞｜英文：單字、看圖選英文、顏色',
+    '數學：九九乘法、除法、三位數加減｜國語：相反詞、量詞、填字｜英文：單字、看圖選英文、拼字'
+  ];
   const LEARN_TYPES = {
-    count: '🔢 數數', add: '➕ 加法', sub: '➖ 減法', compare: '⚖️ 比大小', word: '📖 認字',
-    add2: '➕ 兩位數加法', sub2: '➖ 兩位數減法', change: '💰 找零錢', times: '✖️ 乘法', word2: '📖 認詞語',
-    times9: '✖️ 九九乘法', divide: '➗ 除法', add3: '➕➖ 三位數加減', change3: '💰 找零錢（大數字）', english: '🔤 英文單字'
+    count: '🔢 數一數', add: '➕ 加法', sub: '➖ 減法', compare: '⚖️ 比大小',
+    add2: '➕ 兩位數加法', sub2: '➖ 兩位數減法', change: '💰 找零錢', times: '✖️ 乘法',
+    times9: '✖️ 九九乘法', divide: '➗ 除法', add3: '➕➖ 三位數加減', change3: '💰 找零錢（大數字）',
+    word: '📖 認字', zhuyin: '🔡 注音拼讀', pic2word: '🖼️ 看圖選字', word2: '📖 認詞語', measure: '📏 量詞', opposite: '🔁 相反詞', fill: '✏️ 填字',
+    abc: '🔤 英文字母', english: '🔤 英文單字', engnum: '🔢 英文數字', pic2eng: '🖼️ 看圖選英文', color: '🎨 英文顏色', spell: '🔤 英文拼字'
   };
+  const LEARN_SUBJ = { word: 'c', zhuyin: 'c', pic2word: 'c', word2: 'c', measure: 'c', opposite: 'c', fill: 'c', abc: 'e', english: 'e', engnum: 'e', pic2eng: 'e', color: 'e', spell: 'e' };
+  const SUBJ_NAMES = { m: '🧮 數學', c: '📖 國語', e: '🔤 英文' };
+  // 每個年級：數學 4 種、國語 3 種、英文 3 種，隨機輪流出
   const LEARN_BY_GRADE = [
-    ['count', 'add', 'add', 'sub', 'compare', 'word'],
-    ['add2', 'sub2', 'change', 'times', 'times', 'word2'],
-    ['times9', 'times9', 'divide', 'add3', 'change3', 'english']
+    ['count', 'add', 'sub', 'compare', 'word', 'zhuyin', 'pic2word', 'abc', 'english', 'engnum'],
+    ['add2', 'sub2', 'change', 'times', 'word2', 'measure', 'opposite', 'english', 'pic2eng', 'color'],
+    ['times9', 'divide', 'add3', 'change3', 'opposite', 'measure', 'fill', 'english', 'pic2eng', 'spell']
   ];
   const QUIZ_FOODS = ['🍚', '🥣', '🍳', '🧋', '🍢', '🌭', '🍜', '🥟', '🍡', '🍙'];
   // 注音只放讀音沒有爭議的字
@@ -1510,7 +1618,10 @@
     { w: [['飯', 'ㄈㄢˋ']], em: '🍚' }, { w: [['麵', 'ㄇㄧㄢˋ']], em: '🍜' }, { w: [['蛋', 'ㄉㄢˋ']], em: '🥚' },
     { w: [['魚', 'ㄩˊ']], em: '🐟' }, { w: [['肉', 'ㄖㄡˋ']], em: '🍖' }, { w: [['菜', 'ㄘㄞˋ']], em: '🥬' },
     { w: [['水', 'ㄕㄨㄟˇ']], em: '💧' }, { w: [['糖', 'ㄊㄤˊ']], em: '🍬' }, { w: [['雞', 'ㄐㄧ']], em: '🐔' },
-    { w: [['牛', 'ㄋㄧㄡˊ']], em: '🐮' }, { w: [['豬', 'ㄓㄨ']], em: '🐷' }
+    { w: [['牛', 'ㄋㄧㄡˊ']], em: '🐮' }, { w: [['豬', 'ㄓㄨ']], em: '🐷' }, { w: [['狗', 'ㄍㄡˇ']], em: '🐶' },
+    { w: [['貓', 'ㄇㄠ']], em: '🐱' }, { w: [['鳥', 'ㄋㄧㄠˇ']], em: '🐦' }, { w: [['花', 'ㄏㄨㄚ']], em: '🌸' },
+    { w: [['樹', 'ㄕㄨˋ']], em: '🌳' }, { w: [['書', 'ㄕㄨ']], em: '📖' }, { w: [['車', 'ㄔㄜ']], em: '🚗' },
+    { w: [['山', 'ㄕㄢ']], em: '⛰️' }, { w: [['火', 'ㄏㄨㄛˇ']], em: '🔥' }
   ];
   const WORDS2 = [
     { w: [['牛', 'ㄋㄧㄡˊ'], ['奶', 'ㄋㄞˇ']], em: '🥛' }, { w: [['西', 'ㄒㄧ'], ['瓜', 'ㄍㄨㄚ']], em: '🍉' },
@@ -1519,13 +1630,54 @@
     { w: [['蛋', 'ㄉㄢˋ'], ['糕', 'ㄍㄠ']], em: '🍰' }, { w: [['麵', 'ㄇㄧㄢˋ'], ['包', 'ㄅㄠ']], em: '🍞' },
     { w: [['果', 'ㄍㄨㄛˇ'], ['汁', 'ㄓ']], em: '🧃' }, { w: [['餅', 'ㄅㄧㄥˇ'], ['乾', 'ㄍㄢ']], em: '🍪' },
     { w: [['雞', 'ㄐㄧ'], ['腿', 'ㄊㄨㄟˇ']], em: '🍗' }, { w: [['檸', 'ㄋㄧㄥˊ'], ['檬', 'ㄇㄥˊ']], em: '🍋' },
-    { w: [['鳳', 'ㄈㄥˋ'], ['梨', 'ㄌㄧˊ']], em: '🍍' }
+    { w: [['鳳', 'ㄈㄥˋ'], ['梨', 'ㄌㄧˊ']], em: '🍍' }, { w: [['雨', 'ㄩˇ'], ['傘', 'ㄙㄢˇ']], em: '☂️' },
+    { w: [['火', 'ㄏㄨㄛˇ'], ['車', 'ㄔㄜ']], em: '🚂' }, { w: [['飛', 'ㄈㄟ'], ['機', 'ㄐㄧ']], em: '✈️' }
   ];
-  const ENGLISH = [
-    ['apple', '🍎'], ['banana', '🍌'], ['egg', '🥚'], ['fish', '🐟'], ['milk', '🥛'], ['rice', '🍚'], ['candy', '🍬'], ['cake', '🍰'],
-    ['water', '💧'], ['bread', '🍞'], ['noodles', '🍜'], ['juice', '🧃'], ['ice cream', '🍦'], ['pizza', '🍕'], ['hot dog', '🌭'],
-    ['corn', '🌽'], ['cookie', '🍪'], ['lemon', '🍋'], ['chicken', '🍗']
+  // 量詞：x 是「其實也說得通」的字，不會拿來當錯誤答案
+  const MEASURES = [
+    { n: '牛奶', em: '🥛', a: '杯', x: '碗' }, { n: '飯', em: '🍚', a: '碗', x: '杯' }, { n: '小狗', em: '🐶', a: '隻', x: '條' },
+    { n: '書', em: '📖', a: '本', x: '張' }, { n: '花', em: '🌸', a: '朵', x: '棵枝' }, { n: '樹', em: '🌳', a: '棵', x: '枝' },
+    { n: '魚', em: '🐟', a: '條', x: '隻' }, { n: '桌子', em: '🪑', a: '張', x: '' }, { n: '小貓', em: '🐱', a: '隻', x: '條' },
+    { n: '果汁', em: '🧃', a: '杯', x: '碗' }, { n: '麵', em: '🍜', a: '碗', x: '杯條' }, { n: '小鳥', em: '🐦', a: '隻', x: '' },
+    { n: '紙', em: '📄', a: '張', x: '本條' }, { n: '車子', em: '🚗', a: '輛', x: '' }, { n: '筷子', em: '🥢', a: '雙', x: '枝' },
+    { n: '鞋子', em: '👟', a: '雙', x: '隻' }, { n: '衣服', em: '👕', a: '件', x: '' }, { n: '雨傘', em: '☂️', a: '把', x: '枝' },
+    { n: '蛋糕', em: '🍰', a: '塊', x: '杯' }, { n: '筆', em: '✏️', a: '枝', x: '條' }, { n: '馬', em: '🐴', a: '匹', x: '隻' },
+    { n: '山', em: '⛰️', a: '座', x: '' }, { n: '歌', em: '🎵', a: '首', x: '' }, { n: '信', em: '✉️', a: '封', x: '張本' }
   ];
+  const MEASURE_POOL = ['隻', '本', '杯', '朵', '棵', '輛', '碗', '張', '條'];
+  const OPPOSITES = [
+    ['大', '小'], ['多', '少'], ['長', '短'], ['快', '慢'], ['冷', '熱'], ['上', '下'], ['左', '右'], ['前', '後'], ['開', '關'], ['來', '去'],
+    ['黑', '白'], ['早', '晚'], ['哭', '笑'], ['買', '賣'], ['進', '出'],
+    ['新', '舊'], ['輕', '重'], ['胖', '瘦'], ['對', '錯'], ['乾', '濕'], ['深', '淺'], ['遠', '近'], ['軟', '硬'], ['甜', '苦'], ['真', '假'], ['強', '弱']
+  ];
+  // 填字：聲音很像、容易寫錯的字
+  const FILLS = [
+    { s: '＿玩一天', a: '再', d: ['在', '才'] }, { s: '我＿店裡吃飯', a: '在', d: ['再', '才'] },
+    { s: '開＿做生意', a: '門', d: ['們', '問'] }, { s: '我＿一起吃飯', a: '們', d: ['門', '問'] }, { s: '請＿你要吃什麼？', a: '問', d: ['門', '們'] },
+    { s: '客人吃得很＿', a: '飽', d: ['跑', '抱'] }, { s: '小狗＿得很快', a: '跑', d: ['飽', '抱'] }, { s: '媽媽＿著小貓', a: '抱', d: ['跑', '飽'] },
+    { s: '今天是＿天', a: '晴', d: ['請', '情'] }, { s: '＿你喝茶', a: '請', d: ['晴', '情'] }, { s: '我今天心＿很好', a: '情', d: ['晴', '請'] },
+    { s: '公＿裡有很多樹', a: '園', d: ['圓', '元'] }, { s: '＿形的餅乾', a: '圓', d: ['園', '元'] },
+    { s: '下課了，我要＿家', a: '回', d: ['會', '灰'] }, { s: '我＿寫字了', a: '會', d: ['回', '灰'] },
+    { s: '我的＿包', a: '書', d: ['輸', '樹'] }, { s: '這場比賽我們＿了', a: '輸', d: ['書', '樹'] },
+    { s: '老闆很＿氣', a: '客', d: ['刻', '課'] }, { s: '我們去上＿', a: '課', d: ['客', '刻'] },
+    { s: '＿天要上學', a: '明', d: ['名', '鳴'] }, { s: '你叫什麼＿字？', a: '名', d: ['明', '鳴'] }
+  ];
+  const ENG1 = [
+    ['apple', '🍎'], ['banana', '🍌'], ['egg', '🥚'], ['fish', '🐟'], ['milk', '🥛'], ['cake', '🍰'], ['cat', '🐱'], ['dog', '🐶'],
+    ['pig', '🐷'], ['bird', '🐦'], ['sun', '☀️'], ['book', '📖'], ['ball', '⚽'], ['car', '🚗'], ['bus', '🚌'], ['star', '⭐'],
+    ['bee', '🐝'], ['duck', '🦆'], ['cow', '🐮'], ['tree', '🌳'], ['flower', '🌸'], ['moon', '🌙']
+  ];
+  const ENG2 = [
+    ['rice', '🍚'], ['candy', '🍬'], ['water', '💧'], ['bread', '🍞'], ['noodles', '🍜'], ['juice', '🧃'], ['ice cream', '🍦'], ['pizza', '🍕'],
+    ['hot dog', '🌭'], ['corn', '🌽'], ['cookie', '🍪'], ['lemon', '🍋'], ['chicken', '🍗'], ['cheese', '🧀'], ['orange', '🍊'], ['grapes', '🍇'],
+    ['carrot', '🥕'], ['rabbit', '🐰'], ['monkey', '🐵'], ['tiger', '🐯'], ['lion', '🦁'], ['panda', '🐼'], ['elephant', '🐘'], ['train', '🚆'],
+    ['bike', '🚲'], ['shoes', '👟'], ['clock', '⏰'], ['pencil', '✏️'], ['umbrella', '☂️'], ['rainbow', '🌈'], ['house', '🏠'], ['robot', '🤖']
+  ];
+  const NUM_WORDS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+  const COLORS = [['red', '#e53935'], ['yellow', '#fdd835'], ['blue', '#1e88e5'], ['green', '#43a047'], ['orange', '#fb8c00'], ['purple', '#8e24aa'], ['pink', '#f48fb1'], ['black', '#222222'], ['white', '#ffffff'], ['brown', '#795548']];
+  const ABC = 'abcdefghijklmnopqrstuvwxyz';
+  const ABC_SIM = { b: 'dpq', d: 'bpq', p: 'qbd', q: 'pbd', m: 'nw', n: 'mhu', u: 'nv', v: 'uw', w: 'vm', i: 'jt', l: 'tf', j: 'gy', t: 'fl', f: 't', a: 'eo', e: 'ac', c: 'eo', o: 'ca', g: 'qy', y: 'gv', h: 'nk', k: 'hx', x: 'kz', z: 'sx', s: 'zc', r: 'n' };
+
   const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
   function shuffle(arr) {
     for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
@@ -1540,20 +1692,29 @@
     for (let k = 3; set.size < 3; k++) set.add(ans + k);
     return shuffle([...set]).map(v => ({ label: fmt(v), ok: v === ans }));
   }
+  // 文字／圖案答案：一個正確加兩個錯的
+  const pickChoices = (ok, wrongs) => shuffle([{ label: ok, ok: true }, ...shuffle(wrongs.slice()).slice(0, 2).map(w => ({ label: w, ok: false }))]);
   function dots(n, cls = '') {
     let out = '';
     for (let i = 0; i < Math.min(n, 40); i++) out += (i > 0 && i % 5 === 0 ? '<span class="dgap"></span>' : '') + `<i class="qdot ${cls}"></i>`;
     return out;
   }
-  const rubyHtml = w => w.map(([ch, zy]) => `<ruby>${ch}<rt>${zy}</rt></ruby>`).join('');
+  const wordBox = w => w.map(([ch, zy]) => zyBox(ch, zy)).join('');
   const wordText = w => w.map(x => x[0]).join('');
+  const SPEAKER_HINT = '🔊 按右上角的喇叭，再聽一次';
+  let lastQuizType = '';
 
   function makeQuestion(forceType) {
     const L = state.learn, lv = L.level;
-    const type = forceType || pick(LEARN_BY_GRADE[L.grade - 1] || LEARN_BY_GRADE[0]);
+    const list = LEARN_BY_GRADE[L.grade - 1] || LEARN_BY_GRADE[0];
+    const type = forceType || pick(list.filter(t => t !== lastQuizType));
+    if (!forceType) lastQuizType = type;
     const e1 = pick(QUIZ_FOODS), e2 = pick(QUIZ_FOODS.filter(e => e !== e1));
     const big = t => `<div class="q-big">${t}</div>`;
+    const en = t => `<div class="q-big q-en">${t}</div>`;
+    const emo = t => `<div class="q-emo q-one">${t}</div>`;
     switch (type) {
+      // ---------------- 數學 ----------------
       case 'count': {
         const nn = ri(2, lv < 2 ? 5 : 10);
         return { type, ans: nn, html: `<div class="q-emo">${Array(nn).fill(e1).join('')}</div>數數看，有幾個 ${e1}？`, say: '數數看，有幾個？',
@@ -1578,13 +1739,6 @@
         const okA = more ? a > b : a < b;
         return { type, ans: okA ? a : b, html: q, say: q, choices: [{ label: `${e1} $${a}`, ok: okA }, { label: `${e2} $${b}`, ok: !okA }],
           hint: '', explain: `$${Math.max(a, b)} 比 $${Math.min(a, b)} 多，所以 ${okA ? e1 : e2} 比較${more ? '貴' : '便宜'}` };
-      }
-      case 'word': case 'word2': {
-        const pool = type === 'word' ? (lv < 3 ? WORDS1 : WORDS1.concat(WORDS2.slice(0, 6))) : WORDS2;
-        const it = pick(pool);
-        const others = shuffle(pool.filter(x => x.em !== it.em)).slice(0, 2);
-        return { type, ans: it.em, html: `${rubyHtml(it.w)}<br>是哪一個？`, say: `${wordText(it.w)}，是哪一個？`, emo: true,
-          choices: shuffle([{ label: it.em, ok: true }, ...others.map(o => ({ label: o.em, ok: false }))]), hint: '🔊 按右上角的喇叭，再聽一次', explain: `${wordText(it.w)} 是 ${it.em}` };
       }
       case 'add2': {
         let a, b;
@@ -1636,11 +1790,92 @@
         return { type, ans: pay - price, html: `客人買了 $${price} 的東西，給你 $${pay}，要找多少錢？${big(`${pay} － ${price} ＝ ？`)}`, say: `東西是 ${price} 元，客人給你 ${pay} 元，要找多少錢？`,
           choices: numChoices(pay - price, []), hint: `從 ${price} 往上數到 ${pay}，要加多少？`, explain: `${pay} － ${price} ＝ ${pay - price}` };
       }
+      // ---------------- 國語 ----------------
+      case 'word': case 'word2': {
+        const pool = type === 'word' ? (lv < 3 ? WORDS1 : WORDS1.concat(WORDS2.slice(0, 6))) : WORDS2;
+        const it = pick(pool);
+        return { type, ans: it.em, html: `<div class="q-word">${wordBox(it.w)}</div>是哪一個？`, say: `${wordText(it.w)}，是哪一個？`, cls: 'emo',
+          choices: pickChoices(it.em, pool.filter(x => x.em !== it.em).map(x => x.em)), hint: SPEAKER_HINT, explain: `${wordText(it.w)} 是 ${it.em}` };
+      }
+      case 'zhuyin': {
+        const pool = lv < 3 ? WORDS1 : WORDS1.concat(WORDS2);
+        const it = pick(pool);
+        return { type, ans: it.em, html: `<div class="q-zy">${it.w.map(x => zyBox('', x[1])).join('')}</div>拼拼看，是哪一個？`, say: '拼拼看，是哪一個？', cls: 'emo',
+          choices: pickChoices(it.em, pool.filter(x => x.em !== it.em).map(x => x.em)), hint: '🔊 聽聽看', sayHint: wordText(it.w), explain: `${wordBox(it.w)} ${it.em}` };
+      }
+      case 'pic2word': {
+        const pool = lv < 3 ? WORDS1 : WORDS1.concat(WORDS2);
+        const it = pick(pool);
+        const same = pool.filter(x => x.em !== it.em && x.w.length === it.w.length).map(x => wordText(x.w));
+        return { type, ans: wordText(it.w), html: `${emo(it.em)}是哪一個字？`, say: '是哪一個字？', cls: 'han',
+          choices: pickChoices(wordText(it.w), same), hint: '看看旁邊的注音，拼拼看', after: [wordText(it.w), 'zh-TW'], explain: `${it.em} 是 ${wordText(it.w)}` };
+      }
+      case 'measure': {
+        const pool = L.grade < 3 && lv < 5 ? MEASURES.slice(0, 14) : MEASURES;
+        const it = pick(pool);
+        const wrongs = MEASURE_POOL.filter(c => c !== it.a && !it.x.includes(c));
+        return { type, ans: it.a, html: `${emo(it.em)}一<b class="blank">？</b>${it.n}<br>要填哪一個字？`, say: `一，什麼，${it.n}？要填哪一個字？`, cls: 'han',
+          choices: pickChoices(it.a, wrongs), hint: '每一個都唸唸看，哪一個最好聽？', after: [`一${it.a}${it.n}`, 'zh-TW'], explain: `一${it.a}${it.n}` };
+      }
+      case 'opposite': {
+        const pool = L.grade < 3 && lv < 5 ? OPPOSITES.slice(0, 15) : OPPOSITES;
+        const pair = pick(pool), flip = Math.random() < 0.5;
+        const a = flip ? pair[1] : pair[0], b = flip ? pair[0] : pair[1];
+        const wrongs = [].concat(...pool.filter(p => p !== pair));
+        return { type, ans: b, html: `<div class="q-word">${a}</div>的相反是什麼？`, say: `${a}，的相反是什麼？`, cls: 'han',
+          choices: pickChoices(b, wrongs), hint: `想一想：不是「${a}」，那是什麼？`, explain: `「${a}」的相反是「${b}」` };
+      }
+      case 'fill': {
+        const it = pick(FILLS);
+        return { type, ans: it.a, html: `<div class="q-sent">${it.s.replace('＿', '<b class="blank">？</b>')}</div>要填哪一個字？`, say: '要填哪一個字？', cls: 'han',
+          choices: pickChoices(it.a, it.d), hint: '把每一個字放進去唸唸看', after: [it.s.replace('＿', it.a), 'zh-TW'], explain: it.s.replace('＿', `「${it.a}」`) };
+      }
+      // ---------------- 英文 ----------------
+      case 'abc': {
+        const ch = pick(Array.from(ABC));
+        const toUp = Math.random() < 0.5;
+        const sim = lv >= 3 ? Array.from(ABC_SIM[ch] || '') : [];
+        const rest = shuffle(Array.from(ABC).filter(c => c !== ch && !sim.includes(c) && !(ch === 'i' && c === 'l') && !(ch === 'l' && c === 'i')));
+        const wrongs = shuffle(sim).concat(rest).slice(0, 2);
+        const f = c => toUp ? c.toUpperCase() : c;
+        return { type, ans: f(ch), html: `${en(toUp ? ch : ch.toUpperCase())}哪一個是它的${toUp ? '大' : '小'}寫？`, say: ch.toUpperCase(), lang: 'en-US', cls: 'en',
+          choices: shuffle([{ label: f(ch), ok: true }, ...wrongs.map(c => ({ label: f(c), ok: false }))]), hint: '🔊 按右上角的喇叭，聽聽看怎麼唸', explain: `${ch.toUpperCase()} 的小寫是 ${ch}` };
+      }
+      case 'engnum': {
+        const nn = ri(1, lv < 3 ? 5 : 10), w = NUM_WORDS[nn - 1];
+        return { type, ans: nn, html: `${en(w)}是多少？`, say: w, lang: 'en-US', choices: numChoices(nn, [], v => String(v)),
+          hint: '🔊 按右上角的喇叭，聽聽看怎麼唸', explain: `${w} 是 ${nn}` };
+      }
+      case 'pic2eng': {
+        const pool = lv < 3 ? ENG1 : ENG1.concat(ENG2);
+        const it = pick(pool);
+        return { type, ans: it[0], html: `${emo(it[1])}英文是哪一個？`, say: '英文是哪一個？', cls: 'en',
+          choices: pickChoices(it[0], pool.filter(x => x[0] !== it[0]).map(x => x[0])), hint: '每一個都唸唸看', after: [it[0], 'en-US'], explain: `${it[1]} 是 ${it[0]}` };
+      }
+      case 'color': {
+        const pool = lv < 3 ? COLORS.slice(0, 6) : COLORS;
+        const it = pick(pool);
+        const dot = c => `<i class="cdot" style="background:${c}"></i>`;
+        if (lv >= 4 && Math.random() < 0.5) {
+          return { type, ans: it[0], html: `<div class="q-emo q-one">${dot(it[1])}</div>這個顏色的英文是哪一個？`, say: '這個顏色的英文是哪一個？', cls: 'en',
+            choices: pickChoices(it[0], pool.filter(x => x !== it).map(x => x[0])), hint: '每一個都唸唸看', after: [it[0], 'en-US'], explain: `${dot(it[1])} 是 ${it[0]}` };
+        }
+        return { type, ans: it[0], html: `${en(it[0])}是哪一個顏色？`, say: it[0], lang: 'en-US', cls: 'emo',
+          choices: pickChoices(dot(it[1]), pool.filter(x => x !== it).map(x => dot(x[1]))), hint: '🔊 按右上角的喇叭，聽聽看怎麼唸', explain: `${it[0]} 是 ${dot(it[1])}` };
+      }
+      case 'spell': {
+        const pool = (lv < 3 ? ENG1 : ENG1.concat(ENG2)).filter(x => !x[0].includes(' ') && x[0].length >= 3);
+        const it = pick(pool), w = it[0], i = ri(0, w.length - 1), ans = w[i];
+        const vowels = 'aeiou';
+        const cand = shuffle(Array.from(vowels.includes(ans) ? vowels : ABC).filter(c => c !== ans && !(ans === 'i' && c === 'l') && !(ans === 'l' && c === 'i')));
+        return { type, ans, html: `${emo(it[1])}${en(`${w.slice(0, i)}<b class="blank">？</b>${w.slice(i + 1)}`)}少了哪一個字母？`, say: w, lang: 'en-US', cls: 'en',
+          choices: pickChoices(ans, cand), hint: '🔊 按右上角的喇叭，聽聽看怎麼唸', after: [w, 'en-US'], explain: `${it[1]} 是 ${w}` };
+      }
       default: {
-        const it = pick(ENGLISH);
-        const others = shuffle(ENGLISH.filter(x => x[1] !== it[1])).slice(0, 2);
-        return { type: 'english', ans: it[1], html: `<div class="q-big" style="letter-spacing:1px">${it[0]}</div>是哪一個？`, say: it[0], lang: 'en-US', emo: true,
-          choices: shuffle([{ label: it[1], ok: true }, ...others.map(o => ({ label: o[1], ok: false }))]), hint: '🔊 按右上角的喇叭，聽聽看怎麼唸', explain: `${it[0]} 是 ${it[1]}` };
+        const pool = L.grade === 1 ? ENG1 : lv < 3 ? ENG1.concat(ENG2.slice(0, 13)) : ENG1.concat(ENG2);
+        const it = pick(pool);
+        return { type: 'english', ans: it[1], html: `${en(it[0])}是哪一個？`, say: it[0], lang: 'en-US', cls: 'emo',
+          choices: pickChoices(it[1], pool.filter(x => x[1] !== it[1]).map(x => x[1])), hint: '🔊 按右上角的喇叭，聽聽看怎麼唸', explain: `${it[0]} 是 ${it[1]}` };
       }
     }
   }
@@ -1667,11 +1902,11 @@
     quiz = makeQuestion();
     quiz.wrong = 0; quiz.done = false;
     quizOpen = true; learnTaps = 0; learnSince = 0;
-    $('quiz-tag').textContent = LEARN_TYPES[quiz.type] || '🧮 算算看';
-    $('quiz-q').innerHTML = quiz.html;
-    $('quiz-hint').innerHTML = quiz.hint || '';
+    $('quiz-tag').innerHTML = zyHtml(LEARN_TYPES[quiz.type] || '🧮 算算看');
+    $('quiz-q').innerHTML = zyHtml(quiz.html);
+    $('quiz-hint').innerHTML = zyHtml(quiz.hint || '');
     setHidden('quiz-hint', true);
-    $('quiz-ans').innerHTML = quiz.choices.map((c, i) => `<button data-a="${i}" class="qa ${quiz.emo ? 'emo' : ''}">${c.label}</button>`).join('');
+    $('quiz-ans').innerHTML = quiz.choices.map((c, i) => `<button data-a="${i}" class="qa ${quiz.cls || ''}">${zyHtml(c.label)}</button>`).join('');
     const fb = $('quiz-fb'); fb.textContent = ''; fb.className = '';
     setHidden('quiz-next', true);
     setHidden('quiz', false);
@@ -1710,28 +1945,31 @@
       const bonus = first ? 30 * state.learn.grade : 10;
       state.cash += bonus; cashBump();
       fb.className = '';
-      fb.textContent = first ? `🎉 答對了！🌟 +1　💰 +${money(bonus)}` : `👍 答對了！💰 +${money(bonus)}`;
+      fb.innerHTML = zyHtml(first ? `🎉 答對了！🌟 +1　💰 +${money(bonus)}` : `👍 答對了！💰 +${money(bonus)}`);
       playSfx(first ? 'goal' : 'coin');
+      if (quiz.after) speak(quiz.after[0], quiz.after[1]);
       const milestone = first && state.learn.stars % 10 === 0;
       setTimeout(() => {
         closeQuiz();
         if (milestone) { state.cash += 500; spawnConfetti(70); playSfx('fanfare'); showBanner(`🏅 答對 ${state.learn.stars} 題了！`, '好厲害！獎金 +$500'); }
-      }, first ? 1000 : 1300);
+      }, quiz.after ? 1700 : first ? 1000 : 1300);
     } else {
       quiz.wrong++;
       btn.classList.add('no'); btn.disabled = true;
       playSfx('tap');
       if (quiz.wrong === 1 && quiz.choices.length > 2) {
-        fb.className = 'think'; fb.textContent = '💭 再想想看！';
+        fb.className = 'think'; fb.innerHTML = zyHtml('💭 再想想看！');
         if (quiz.hint) setHidden('quiz-hint', false);
+        if (quiz.sayHint) speak(quiz.sayHint, 'zh-TW');
       } else {
         quiz.done = true;
         recordLearn(quiz.type, false);
         const okIdx = quiz.choices.findIndex(x => x.ok);
         const okBtn = $('quiz-ans').querySelector(`[data-a="${okIdx}"]`);
         if (okBtn) okBtn.classList.add('ok');
-        fb.className = 'think'; fb.textContent = `答案是：${quiz.explain}`;
+        fb.className = 'think'; fb.innerHTML = zyHtml(`答案是：${quiz.explain}`);
         if (quiz.hint) setHidden('quiz-hint', false);
+        if (quiz.after) speak(quiz.after[0], quiz.after[1]);
         setHidden('quiz-next', false);
       }
     }
@@ -1748,13 +1986,25 @@
     state.learn.grade = clamp(Math.round(g) || 1, 1, 3);
     state.learn.level = 0; state.learn.streak = 0; state.learn.miss = 0;
     playSfx('pop');
-    showToast(`📚 ${GRADE_NAMES[state.learn.grade - 1]}：${GRADE_DESC[state.learn.grade - 1]}`, 'info');
+    showToast(`📚 ${GRADE_NAMES[state.learn.grade - 1]}：數學、國語、英文都會出題喔`, 'info');
     saveGame(true); updateHUD();
   }
+  function setLearnZy(on) {
+    state.learn.zy = !!on;
+    playSfx('pop');
+    saveGame(true); updateHUD();
+    showToast(on ? '注音打開了' : '注音關掉了', 'info');
+  }
   function learnStatsHtml() {
-    const keys = Object.keys(LEARN_TYPES).filter(k => state.learn.stats[k]);
+    const S = state.learn.stats;
+    const keys = Object.keys(LEARN_TYPES).filter(k => S[k]);
     if (!keys.length) return '還沒有作答紀錄，玩一天就會有囉！';
-    return keys.map(k => { const [c, t] = state.learn.stats[k]; return `${LEARN_TYPES[k]}　${c}／${t}`; }).join('<br>');
+    return ['m', 'c', 'e'].map(sj => {
+      const ks = keys.filter(k => (LEARN_SUBJ[k] || 'm') === sj);
+      if (!ks.length) return '';
+      const c = ks.reduce((a, k) => a + S[k][0], 0), t = ks.reduce((a, k) => a + S[k][1], 0);
+      return `<b>${SUBJ_NAMES[sj]}　${c}／${t}</b><br>` + ks.map(k => `　${LEARN_TYPES[k]}　${S[k][0]}／${S[k][1]}`).join('<br>');
+    }).filter(Boolean).join('<br>');
   }
 
   // 點鍋子：火變大、煮更快
@@ -3114,6 +3364,14 @@
     setHidden('goal-pill', state.inPrepPhase);
     setHidden('btn-debt', state.debt <= 0);
     if (document.body.classList.contains('kid') !== !!state.learn.on) document.body.classList.toggle('kid', !!state.learn.on);
+    if (zyApplied !== zyOn()) {
+      zyApplied = zyOn();
+      document.body.classList.toggle('zy', zyApplied);
+      document.querySelectorAll('[data-z]').forEach(el => {
+        if (el._zsrc == null) el._zsrc = el.innerHTML;
+        el.innerHTML = zyApplied ? zyHtml(el._zsrc, true) : el._zsrc;
+      });
+    }
     setText('hud-learn', String(state.learn.stars));
 
     const period = getDayPeriod(state.clockMinutes);
@@ -3135,7 +3393,7 @@
 
     setHidden('pause-veil', !(state.paused && !state.inPrepPhase));
     const hint = computeHint();
-    setText('hint-pill', hint);
+    setZy('hint-pill', hint);
     setHidden('hint-pill', !hint);
 
     const broken = !!(state.activeEvent && state.activeEvent.broken && !state.inPrepPhase);
@@ -3143,14 +3401,15 @@
     if (broken) setText('btn-fix', `🔧 ${state.activeEvent.name.replace(/^\S+\s/, '')}！點我修理`);
 
     if (state.inPrepPhase) {
-      setText('prep-badge', `☀️ 第 ${state.day} 天・準備開店`);
-      setText('prep-city', getCurrentCity().name);
+      setZy('prep-badge', `☀️ 第 ${state.day} 天・準備開店`);
+      setZy('prep-city', getCurrentCity().name);
       setText('prep-crowd', getCurrentCity().crowd);
-      const modeKey = `${state.learn.on}|${state.learn.grade}`;
+      const modeKey = `${state.learn.on}|${state.learn.grade}|${state.learn.zy}`;
       if (textCache.get('prep-mode') !== modeKey) {
         textCache.set('prep-mode', modeKey);
         $('prep-mode').innerHTML = `<button data-mode="learn" class="chip ${state.learn.on ? 'on' : ''}">🎒 學習模式</button><button data-mode="biz" class="chip ${state.learn.on ? '' : 'on'}">💼 經營模式</button>` +
-          (state.learn.on ? GRADE_NAMES.map((g, i) => `<button data-grade="${i + 1}" class="chip ${state.learn.grade === i + 1 ? 'on' : ''}">${g}</button>`).join('') : '');
+          (state.learn.on ? GRADE_NAMES.map((g, i) => `<button data-grade="${i + 1}" class="chip ${state.learn.grade === i + 1 ? 'on' : ''}">${g}</button>`).join('') +
+            `<button data-zyt="1" class="chip ${state.learn.zy ? 'on' : ''}">ㄅ 注音</button>` : '');
       }
       setHidden('prep-learn-tip', !state.learn.on);
       setHidden('prep-crowd', state.learn.on);
@@ -3161,8 +3420,8 @@
           .map(c => `<button data-go="${c.id}" class="chip ${c.id === state.currentCityId ? 'on' : ''}">${c.icon} ${c.short}店</button>`).join('');
       }
       setHidden('prep-shops', state.unlockedCities.length < 2);
-      setText('prep-seats', `${state.tables.length} 張桌子`);
-      setText('prep-goal', `🎯 目標：${goalLabel()}`);
+      setZy('prep-seats', `${state.tables.length} 張桌子`);
+      setZy('prep-goal', `🎯 目標：${goalLabel()}`);
       setHidden('prep-how', state.day > 2);
       setHidden('prep-tip', state.day < 2);
     }
@@ -3172,11 +3431,12 @@
   // 12. 彈出視窗系統
   // =========================================================================
   function openModal(title, html) {
-    setText('modal-title', title);
+    const useZy = zyOn() && !/設定/.test(title);
+    $('modal-title').innerHTML = useZy ? zyHtml(esc(title)) : esc(title);
     const body = $('modal-body');
     const keepScroll = modalOpen && textCache.get('modal-last') === title ? body.scrollTop : 0;
     textCache.set('modal-last', title);
-    body.innerHTML = html;
+    body.innerHTML = useZy ? zyHtml(html) : html;
     body.scrollTop = keepScroll;
     $('modal-root').classList.remove('hidden');
     modalOpen = true;
@@ -3599,7 +3859,8 @@
       <div class="row"><div class="big">🔊</div><div class="grow"><div class="t">聲音</div></div>${toggle('s-sound', !muted)}</div>
       <div class="sec">🎒 國小學習模式</div>
       <div class="row"><div class="big">🎒</div><div class="grow"><div class="t">學習模式</div><div class="s">收錢時會出小題目；不用付房租、薪水、利息，銀行和地圖先收起來</div></div>${toggle('s-learn', state.learn.on)}</div>
-      <div class="row"><div class="big">📚</div><div class="grow"><div class="t">年級</div><div class="s">${GRADE_DESC[state.learn.grade - 1]}</div></div>
+      <div class="row"><div class="big">ㄅ</div><div class="grow"><div class="t">注音</div><div class="s">題目和畫面上的國字旁邊加上注音（學習模式才有）</div></div>${toggle('s-zy', state.learn.zy)}</div>
+      <div class="row"><div class="big">📚</div><div class="grow"><div class="t">年級</div><div class="s">${GRADE_DESC[state.learn.grade - 1].split('｜').join('<br>')}</div></div>
         <div class="btns">${GRADE_NAMES.map((g, i) => `<button data-sgrade="${i + 1}" class="btn sm ${state.learn.grade === i + 1 ? 'c-orange' : 'c-gray'}">${g}</button>`).join('')}</div></div>
       <div class="note">📊 學習紀錄（第一次就答對／總題數）　🌟 一共 ${state.learn.stars} 顆<br>${learnStatsHtml()}</div>
       <div class="sec">❓ 怎麼玩</div>
@@ -3629,6 +3890,7 @@
     `);
     $('s-hints').onclick = () => { state.hints = !state.hints; saveGame(true); updateHUD(); openSettingsModal(); };
     $('s-learn').onclick = () => { setLearnMode(!state.learn.on); openSettingsModal(); };
+    $('s-zy').onclick = () => { setLearnZy(!state.learn.zy); openSettingsModal(); };
     qsa('[data-sgrade]').forEach(b => { b.onclick = () => { setLearnGrade(Number(b.getAttribute('data-sgrade'))); openSettingsModal(); }; });
     $('s-share').onclick = () => { state.shareTables = !state.shareTables; trySeatQueue(); saveGame(true); openSettingsModal(); };
     $('s-sound').onclick = () => { muted = !muted; if (!muted) playSfx('pop'); saveGame(true); updateHUD(); openSettingsModal(); };
@@ -3682,6 +3944,7 @@
     if (!b) return;
     if (b.hasAttribute('data-mode')) setLearnMode(b.getAttribute('data-mode') === 'learn');
     else if (b.hasAttribute('data-grade')) setLearnGrade(Number(b.getAttribute('data-grade')));
+    else if (b.hasAttribute('data-zyt')) setLearnZy(!state.learn.zy);
   };
   $('quiz-ans').onclick = e => {
     const b = e.target.closest ? e.target.closest('[data-a]') : null;
