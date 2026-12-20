@@ -113,6 +113,11 @@
     #hint-pill { left: 8px; font-size: 18px; border-color: #ffb86b; }
     #goal-pill { right: 8px; border-color: #b9e6a8; display: flex; align-items: center; gap: 8px; max-width: 54%; }
     #goal-pill.hidden { display: none; }
+    #shop-bar { position: absolute; top: 8px; right: 8px; z-index: 6; display: flex; flex-direction: column; gap: 5px; align-items: flex-end; }
+    #shop-bar.hidden { display: none; }
+    #shop-bar button { display: flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: rgba(255, 255, 255, .95); border: 3px solid var(--line); font-size: 16px; font-weight: 900; box-shadow: 0 3px 0 var(--shadow); touch-action: manipulation; }
+    #shop-bar button.on { background: #fff0c9; border-color: #ffb020; }
+    #shop-bar button b { color: #17995a; font-variant-numeric: tabular-nums; }
     #goal-pill .g-t { overflow: hidden; text-overflow: ellipsis; }
     #goal-pill .g-bar { flex: 0 0 70px; height: 12px; border-radius: 999px; background: #e6f3dc; overflow: hidden; }
     #goal-pill .g-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #6fd36f, #2fb86a); transition: width .3s; }
@@ -162,7 +167,7 @@
     #pill-learn { display: none; border-color: #9ad0ff; }
     #pill-learn b { color: #2b78c2; }
     body.kid #pill-learn { display: flex; }
-    body.kid #btn-menu, body.kid #btn-marketing, body.kid #btn-map, body.kid #btn-bank, body.kid #btn-debt, body.kid .pill-today, body.kid details.more { display: none !important; }
+    body.kid #btn-menu, body.kid #btn-marketing, body.kid #btn-bank, body.kid #btn-debt, body.kid .pill-today, body.kid details.more { display: none !important; }
     #quiz { position: absolute; inset: 0; z-index: 11; border-radius: 22px; background: rgba(255, 248, 234, .86); display: flex; align-items: center; justify-content: center; padding: 8px; }
     #quiz.hidden { display: none; }
     .quiz-card { width: 100%; max-width: 560px; max-height: 100%; overflow-y: auto; background: #fffdf6; border: 5px solid #fff; border-radius: 28px; padding: 12px 16px 14px; text-align: center;
@@ -379,6 +384,7 @@
         <div id="toasts"></div>
         <div id="hint-pill" class="hidden"></div>
         <div id="goal-pill" class="hidden"></div>
+        <div id="shop-bar" class="hidden"></div>
 
         <div id="prep-overlay" class="overlay">
           <div class="card">
@@ -421,7 +427,7 @@
       <button id="btn-staff" class="dock-btn c-purple" data-z><span class="em">🧑‍🍳</span><span>幫手</span></button>
       <button id="btn-shop" class="dock-btn c-green" data-z><span class="em">🛠️</span><span>升級</span></button>
       <button id="btn-marketing" class="dock-btn c-pink"><span class="em">📣</span>宣傳</button>
-      <button id="btn-map" class="dock-btn c-blue"><span class="em">🗺️</span>地圖</button>
+      <button id="btn-map" class="dock-btn c-blue" data-z><span class="em">🗺️</span><span>地圖</span></button>
       <button id="btn-bank" class="dock-btn c-teal"><span class="em">🐷</span>銀行</button>
     </nav>
   </div>
@@ -593,6 +599,7 @@
       currentCityId: 'taichung',
       unlockedCities: ['taichung'],
       shops: {},                 // 其他分店（現在這家店的資料直接放在 state 裡）
+      shopRev: {},               // 每家店上一次營業賣了多少
       learn: { on: true, zy: true, grade: 1, stars: 0, level: 0, streak: 0, miss: 0, today: 0, todayAsked: 0, stats: {} },   // 國小學習模式
       inPrepPhase: true,
       paused: false,
@@ -633,6 +640,9 @@
   let shownCash = state.cash;
   let catHappy = 0;
   let quizOpen = false, quiz = null, learnTaps = 0, learnSince = 0, zyApplied = null;
+  let bgLive = {};         // 其他正在營業的分店（你現在沒在看的）
+  let bgSim = false;       // 正在算別家店：不出聲音、不出特效
+  let specialT = 30, buzzT = 0, shopTipCount = 0;
   let banner = null;       // 畫面中間的大字慶祝
   // 一天的長度（秒）：第一天最短，讓小朋友很快看到打烊的星星
   // 幫手做越久越熟練：上班滿 1、3、6、10 天升到 Lv.2～5，每升一級動作快 10%
@@ -672,6 +682,7 @@
   }
 
   function playSfx(type = 'pop') {
+    if (bgSim) return;
     if (muted) return;
     try {
       ensureAudio();
@@ -756,7 +767,7 @@
 
   function showToast(msg, kind = '') {
     const container = $('toasts');
-    if (!container) return;
+    if (!container || bgSim) return;
     while (container.children.length >= 3) container.firstChild.remove();
     const el = document.createElement('div');
     el.className = `toast ${kind}`;
@@ -766,10 +777,12 @@
   }
 
   function spawnFloatingText(x, y, text, color = '#ff8a1f', size = 20) {
+    if (bgSim) return;
     floatingTexts.push({ x, y, vy: -46, text, color, size, life: 1.3, maxLife: 1.3 });
   }
 
   function spawnParticles(x, y, color = '#ffc533', count = 8, shape = 'dot') {
+    if (bgSim) return;
     for (let i = 0; i < count; i++) {
       const ang = Math.random() * TAU;
       const spd = 50 + Math.random() * 110;
@@ -817,6 +830,7 @@
         currentCityId: state.currentCityId,
         unlockedCities: state.unlockedCities,
         shops: state.shops,
+        shopRev: state.shopRev || {},
         learn: state.learn,
         upgrades: state.upgrades,
         tables: state.tables.map(t => ({ id: t.id, cap: t.cap })),
@@ -906,6 +920,7 @@
         currentCityId: cityOk(p.currentCityId) && unlocked.includes(p.currentCityId) ? p.currentCityId : 'taichung',
         unlockedCities: unlocked,
         shops,
+        shopRev: (() => { const o = {}; if (p.shopRev && typeof p.shopRev === 'object') unlocked.forEach(id => { o[id] = Math.max(0, num(p.shopRev[id], 0)); }); return o; })(),
         learn: (() => {
           const L = p.learn && typeof p.learn === 'object' ? p.learn : {};
           const stats = {};
@@ -974,9 +989,24 @@
     state.toilet = { dirt: sh.toiletDirt || 0 };
     state.activeCampaigns = sh.campaigns || [];
   }
-  // 換到另一家店（只能在開門前）
+  // 換到另一家店：開門前換的是整家店的資料；營業中換的是「正在營業的現場」
   function switchShop(cityId) {
     if (cityId === state.currentCityId || !state.unlockedCities.includes(cityId)) return false;
+    if (!state.inPrepPhase) {
+      const next = bgLive[cityId];
+      if (!next) return false;
+      const prev = state.currentCityId;
+      state.shops[prev] = packShop();
+      const mine = grabLive(); mine.autoT = 1.2;
+      bgLive[prev] = mine;
+      putLive(next);
+      delete bgLive[cityId];
+      delete state.shops[cityId];
+      particles.length = 0; floatingTexts.length = 0; flyers.length = 0; steamParticles.length = 0; ripples.length = 0; passersby.length = 0;
+      buildBackground();
+      textCache.delete('prep-shops'); textCache.delete('shop-bar');
+      return true;
+    }
     state.shops[state.currentCityId] = packShop();
     const sh = state.shops[cityId] || freshShop();
     delete state.shops[cityId];
@@ -989,20 +1019,64 @@
     textCache.delete('prep-shops');
     return true;
   }
-  // 老闆不在的分店：要有幫手才會自己營業
-  function branchIncome(sh, city) {
-    const staff = sh.chefs.length + sh.waiters.length;
-    const seats = sh.tables.reduce((sum, t) => sum + t.cap, 0);
-    const wages = [...sh.chefs, ...sh.waiters].reduce((sum, u) => sum + (u.wage || 0), 0);
-    if (!staff) return { net: 0, closed: true, staff, seats };
-    const gross = Math.round(seats * 250 * city.priceMult * city.trafficMult * Math.min(1, 0.4 + 0.2 * staff) * (sh.rating / 5) / 10) * 10;
-    return { net: Math.max(0, gross - wages - city.rent), closed: false, staff, seats };
+
+  // ---- 所有分店同時營業：你在的那家店自己點，其他店由店長和幫手照顧 ----
+  const LIVE_KEYS = ['currentCityId', 'tables', 'boss', 'chefs', 'waiters', 'upgrades', 'rating', 'toilet', 'activeCampaigns', 'customers', 'spawnTimer',
+    'todayRevenue', 'todayFoodCost', 'servedToday', 'lostToday', 'combo', 'comboTimer', 'activeEvent'];
+  function putLive(o) { for (let i = 0; i < LIVE_KEYS.length; i++) state[LIVE_KEYS[i]] = o[LIVE_KEYS[i]]; }
+  function grabLive(into = {}) { for (let i = 0; i < LIVE_KEYS.length; i++) into[LIVE_KEYS[i]] = state[LIVE_KEYS[i]]; return into; }
+  // 暫時把 state 換成另一家店，做完再換回來（那家店的音效和特效都不出現）
+  function withShop(o, fn) {
+    const mine = grabLive();
+    const wasBg = bgSim;
+    const nF = flyers.length, nP = particles.length, nT = floatingTexts.length, nS = steamParticles.length, nR = ripples.length;
+    putLive(o); bgSim = true;
+    try { return fn(); }
+    finally {
+      grabLive(o); putLive(mine); bgSim = wasBg;
+      if (flyers.length > nF) flyers.length = nF;
+      if (particles.length > nP) particles.length = nP;
+      if (floatingTexts.length > nT) floatingTexts.length = nT;
+      if (steamParticles.length > nS) steamParticles.length = nS;
+      if (ripples.length > nR) ripples.length = nR;
+    }
   }
-  function branchResults() {
-    return Object.keys(state.shops)
-      .filter(id => state.unlockedCities.includes(id) && id !== state.currentCityId)
-      .map(id => { const city = CITIES.find(c => c.id === id); return city ? { city, ...branchIncome(state.shops[id], city) } : null; })
-      .filter(Boolean);
+  function openBranchLive(id) {
+    const sh = state.shops[id];
+    if (!sh || id === state.currentCityId) return;
+    const mine = grabLive();
+    state.currentCityId = id;
+    applyShop(sh);
+    state.boss = { x: COOK_X[0], y: COOK_Y, cooking: null, bob: 0 };
+    state.customers = []; state.spawnTimer = rand(0.3, 2.5);
+    state.todayRevenue = 0; state.todayFoodCost = 0; state.servedToday = 0; state.lostToday = 0;
+    state.combo = 0; state.comboTimer = 0; state.activeEvent = null;
+    const o = grabLive(); o.autoT = 1.2;
+    putLive(mine);
+    bgLive[id] = o;
+  }
+  function openBranches() {
+    bgLive = {};
+    state.unlockedCities.forEach(id => openBranchLive(id));
+  }
+  // 你不在的店：店長一次做一件事（送餐、收桌子、掃廁所），有幫手就更快
+  function autoManager(o, sdt) {
+    o.autoT = (o.autoT || 0) - sdt;
+    if (o.autoT > 0) return;
+    const ready = state.customers
+      .filter(c => c.status === 'waiting_food' && c.cooked && c.seated && !c.picked)
+      .sort((a, b) => a.patience - b.patience)[0];
+    if (ready) { serveCustomer(ready, true); o.autoT = 1.4; return; }
+    const dirty = state.tables.find(t => t.dirty);
+    if (dirty) { cleanTable(dirty); o.autoT = 1.4; return; }
+    if (state.toilet.dirt > 70) { cleanToilet(); o.autoT = 2; return; }
+    o.autoT = 0.3;
+  }
+  function simBranches(sdt, dt) {
+    for (const id in bgLive) {
+      const o = bgLive[id];
+      withShop(o, () => { stepShop(sdt, dt); autoManager(o, sdt); });
+    }
   }
 
   function getDailyInterest() {
@@ -1232,6 +1306,9 @@
     // 每日隨機小事件（第 3 天起）
     state.learn.today = 0; state.learn.todayAsked = 0;
     learnTaps = 0; learnSince = 0;
+    openBranches();
+    specialT = rand(16, 26); buzzT = 0;
+    if (Object.keys(bgLive).length && shopTipCount < 2) { shopTipCount++; showToast('🏪 每家店都開門囉！點右上角可以去看別家店', 'info'); }
     if (!state.learn.on && state.day >= 3 && Math.random() < 0.4) {
       state.activeEvent = { ...pick(DAY_EVENTS) };
       if (state.activeEvent.id === 'clog') state.toilet.dirt = 95;
@@ -1255,12 +1332,29 @@
     const wages = kid ? 0 : getDailyWages();
     const interest = kid ? 0 : getDailyInterest();
     const rent = kid ? 0 : city.rent;
-    const branches = branchResults();
-    const passive = branches.reduce((sum, b) => sum + b.net, 0);
-    const closedBranches = branches.filter(b => b.closed);
-    const totalExpense = state.todayFoodCost + wages + rent + interest;
-    const netProfit = state.todayRevenue + passive - totalExpense;
-    state.cash += passive - (wages + rent + interest);
+    // 其他分店：把還在吃的客人結帳、桌上的錢收一收
+    const others = Object.keys(bgLive).map(id => {
+      const o = bgLive[id], c2 = CITIES.find(x => x.id === id) || city;
+      withShop(o, () => {
+        state.customers.filter(c => c.status === 'eating').forEach(c => completeMealAndPay(c, true));
+        state.tables.forEach(t => collectCoins(t, true));
+      });
+      const w = [...o.chefs, ...o.waiters].reduce((sum, u) => sum + (u.wage || 0), 0);
+      return { id, city: c2, o, rev: o.todayRevenue, food: o.todayFoodCost, wages: kid ? 0 : w, rent: kid ? 0 : c2.rent, served: o.servedToday, lost: o.lostToday, staff: o.chefs.length + o.waiters.length };
+    });
+    const sumOf = k => others.reduce((sum, b) => sum + b[k], 0);
+    const cur = { city, rev: state.todayRevenue };
+    const totalRev = state.todayRevenue + sumOf('rev');
+    const totalFood = state.todayFoodCost + sumOf('food');
+    const totalWages = wages + sumOf('wages');
+    const totalRent = rent + sumOf('rent');
+    const totalStaff = state.chefs.length + state.waiters.length + sumOf('staff');
+    const totalExpense = totalFood + totalWages + totalRent + interest;
+    const netProfit = totalRev - totalExpense;
+    state.cash -= totalWages + totalRent + interest;
+    state.shopRev = state.shopRev || {};
+    state.shopRev[state.currentCityId] = Math.round(state.todayRevenue);
+    others.forEach(b => { state.shopRev[b.id] = Math.round(b.rev); });
 
     // 錢不夠付帳時，小豬銀行先幫忙墊（不會破產，但要記得還）
     let autoLoan = 0;
@@ -1270,12 +1364,21 @@
       state.debt += autoLoan;
       state.debtBase = Math.max(state.debtBase, state.debt);
     }
-    state.stats.bestDayRev = Math.max(state.stats.bestDayRev, state.todayRevenue);
+    state.stats.bestDayRev = Math.max(state.stats.bestDayRev, totalRev);
 
     state.customers = [];
     state.tables.forEach(t => { t.occupantIds = []; t.dirty = false; });
     state.boss.cooking = null;
     const levelUps = [];
+    // 其他分店打烊：把今天的狀態存回去
+    others.forEach(b => {
+      state.shops[b.id] = withShop(b.o, () => {
+        state.toilet.dirt = Math.min(state.toilet.dirt, 30);
+        if (Array.isArray(state.activeCampaigns)) state.activeCampaigns = state.activeCampaigns.map(c => ({ ...c, daysLeft: c.daysLeft - 1 })).filter(c => c.daysLeft > 0);
+        return packShop();
+      });
+    });
+    bgLive = {};
     Object.values(state.shops).forEach(sh => [...sh.chefs, ...sh.waiters].forEach(u => { u.days = (u.days || 0) + 1; }));
     [...state.chefs, ...state.waiters].forEach(u => {
       const before = staffLv(u);
@@ -1295,7 +1398,7 @@
     }
 
     const finishedDay = state.day;
-    const served = state.servedToday, lost = state.lostToday;
+    const served = state.servedToday + sumOf('served'), lost = state.lostToday + sumOf('lost');
     const happy = served + lost > 0 ? served / (served + lost) : 0;
     const stars = served === 0 ? 0 : happy >= 0.85 ? 3 : happy >= 0.6 ? 2 : 1;
     const starBonus = stars * 100;
@@ -1317,6 +1420,7 @@
       <div class="stars">${[1, 2, 3].map(i => `<span class="${i <= stars ? '' : 'off'}">⭐</span>`).join('')}</div>
       <div class="cheer">${cheer}</div>
       <div class="earn ${netProfit >= 0 ? 'plus' : 'minus'}"><small>今天${netProfit >= 0 ? '賺了' : '少了'}</small>${money(Math.abs(netProfit))}</div>
+      ${others.length ? `<div class="bonus" style="color:#17995a">${[cur, ...others].map(b => `${b.city.icon} ${b.city.short}店賣了 ${money(b.rev)}`).join('　＋　')}</div>` : ''}
       ${starBonus > 0 ? `<div class="bonus">⭐ 星星獎金 +${money(starBonus)}</div>` : ''}
       ${kid && state.learn.todayAsked > 0 ? `<div class="bonus" style="color:#2b78c2">🌟 今天答對 ${state.learn.today} 題（一共 ${state.learn.todayAsked} 題）</div>` : ''}
       ${levelUps.length ? `<div class="bonus" style="color:#7a5cff">🎓 幫手變熟練了！${esc(levelUps.join('、'))}</div>` : ''}
@@ -1326,16 +1430,16 @@
       </div>
       <details class="more"><summary>🧾 看今天的帳本</summary>
       <div class="ledger">
-        ${line('🧾 今天賣出', `+${money(state.todayRevenue)}`, 'plus')}
-        ${branches.map(b => b.closed ? line(`🏪 ${b.city.short}店（沒有幫手，沒開）`, '$0', '') : line(`🏪 ${b.city.short}店自己賺的`, `+${money(b.net)}`, 'plus')).join('')}
-        ${line('🥬 買菜的錢', `-${money(state.todayFoodCost)}`, 'minus')}
-        ${wages > 0 ? line(`🧑‍🍳 幫手的薪水（${state.chefs.length + state.waiters.length} 人）`, `-${money(wages)}`, 'minus') : ''}
-        ${line('🏠 店面房租', `-${money(rent)}`, 'minus')}
+        ${others.length ? [cur, ...others].map(b => line(`🏪 ${b.city.short}店賣出`, `+${money(b.rev)}`, 'plus')).join('') : line('🧾 今天賣出', `+${money(state.todayRevenue)}`, 'plus')}
+
+        ${line('🥬 買菜的錢', `-${money(totalFood)}`, 'minus')}
+        ${totalWages > 0 ? line(`🧑‍🍳 幫手的薪水（${totalStaff} 人）`, `-${money(totalWages)}`, 'minus') : ''}
+        ${line('🏠 店面房租', `-${money(totalRent)}`, 'minus')}
         ${interest > 0 ? line('🐷 銀行利息', `-${money(interest)}`, 'minus') : ''}
         <div class="sum"><span>今天總共${netProfit >= 0 ? '賺了' : '少了'}</span><span class="${netProfit >= 0 ? 'plus' : 'minus'}">${money(Math.abs(netProfit))}</span></div>
       </div>
       </details>
-      ${closedBranches.length ? `<div class="note">🏪 ${closedBranches.map(b => b.city.short + '店').join('、')}沒有幫手，今天沒有營業。去那家店請幫手，你不在的時候它也會自己賺錢！</div>` : ''}
+
       ${autoLoan > 0 ? `<div class="note">🐷 錢不夠付帳，小豬銀行先借你 <b>${money(autoLoan)}</b>。記得之後要還喔！</div>` : ''}
       <div class="note" style="text-align:center">🎯 下一個目標：${esc(goalLabel())}</div>
       <button id="btn-next-day" class="btn block c-orange bobble">▶️ 再玩一天！（第 ${state.day} 天）</button>
@@ -1345,6 +1449,41 @@
     if (btnClose) btnClose.onclick = closeModal;
     const btnNext = $('btn-next-day');
     if (btnNext) btnNext.onclick = () => { closeModal(); startDay(); };
+  }
+
+  // ---- 特別的客人：神秘客、大富翁、網紅 ----
+  const SPECIALS = {
+    critic: { icon: '🕵️', hello: '🕵️ 神秘客來了！快點招待他，他會幫你的店打分數', win: '神秘客給你滿分！' },
+    rich: { icon: '🤑', hello: '🤑 大富翁來了！他會給很多小費', win: '大富翁給了好多小費！' },
+    star: { icon: '🤳', hello: '🤳 網紅來了！招待好他，會有很多人跟著來', win: '網紅幫你宣傳！' }
+  };
+  function specialReward(c, t) {
+    const sp = SPECIALS[c.special];
+    if (!sp) return;
+    let sub = '';
+    if (c.special === 'critic') {
+      state.rating = clamp(state.rating + 0.5, 1.0, 5.0);
+      state.cash += 300;
+      sub = '⭐ 星星 +0.5　💰 獎金 +$300';
+    } else if (c.special === 'rich') {
+      const extra = Math.min(1500, 300 + state.day * 30);
+      if (t) { t.coins = (t.coins || 0) + extra; t.coinsRev = (t.coinsRev || 0) + extra; } else state.cash += extra;
+      state.todayRevenue += extra; state.totalRevenue += extra;
+      sub = `💰 小費 +${money(extra)}`;
+    } else {
+      buzzT = 25;
+      sub = '好多人跑來排隊！';
+    }
+    if (!bgSim) { showBanner(`${sp.icon} ${sp.win}`, sub); spawnConfetti(50); playSfx('fanfare'); }
+  }
+  function drawSpecialMark(c, x, y) {
+    const sp = SPECIALS[c.special];
+    if (!sp) return;
+    const yy = y - 80 + Math.sin(T * 4 + c.id) * 3;
+    ctx.fillStyle = 'rgba(255,255,255,0.96)';
+    circle(x, yy, 20); ctx.fill();
+    ctx.strokeStyle = '#ffb020'; ctx.lineWidth = 3; ctx.stroke();
+    drawEmoji(sp.icon, x, yy, 25);
   }
 
   function spawnCustomerGroup(fromPasserby = null) {
@@ -1364,6 +1503,14 @@
       const bigTables = state.tables.filter(t => t.cap >= partySize).length;
       const bigWaiting = state.customers.filter(c => c.status === 'queued' && c.partySize > 2).length;
       if (bigWaiting >= Math.min(bigTables, 2)) partySize = 1 + (Math.random() < 0.6 ? 1 : 0);
+    }
+
+    // 特別的客人（第 2 天起，一次只會有一位）
+    let special = '';
+    if (!bgSim && state.day >= 2 && specialT <= 0 && !state.customers.some(x => x.special)) {
+      special = pick(['critic', 'critic', 'rich', 'star']);
+      partySize = 1;
+      specialT = rand(30, 46);
     }
 
     const dish = pick(activeDishes);
@@ -1399,8 +1546,10 @@
       skin: fromPasserby ? fromPasserby.skin : pick(SKIN_COLORS),
       style: fromPasserby ? fromPasserby.style : id % 4,
       bob: Math.random() * TAU,
-      wantsToilet: Math.random() < 0.25
+      wantsToilet: Math.random() < 0.25,
+      special
     };
+    if (special) { c.patience = c.maxPatience = maxPatience + 12; showToast(SPECIALS[special].hello, 'info'); playSfx('goal'); }
     if (fromPasserby) spawnFloatingText(c.x + 30, c.y - 46, Math.random() < 0.5 ? '🤤 好香喔！' : '😋 想吃！', '#ff8a1f', 17);
     state.customers.push(c);
     trySeatQueue();
@@ -1487,6 +1636,7 @@
     state.servedToday += 1;
     state.stats.served += 1;
     state.rating = clamp(state.rating + 0.03, 1.0, 5.0);
+    if (c.special) specialReward(c, t);
 
     const px = t ? t.x : c.x, py = t ? t.y : c.y;
     if (!quiet) {
@@ -1537,9 +1687,9 @@
   }
 
   // 注音字典（教育部審訂音、課本的標法；輕聲寫在最後）。有爭議的字不放。
-  const ZY_CHARS = `一ㄧ 的ㄉㄜ˙ 人ㄖㄣˊ 了ㄌㄜ˙ 天ㄊㄧㄢ 多ㄉㄨㄛ 錢ㄑㄧㄢˊ 客ㄎㄜˋ 桌ㄓㄨㄛ 點ㄉㄧㄢˇ 手ㄕㄡˇ 有ㄧㄡˇ 小ㄒㄧㄠˇ 來ㄌㄞˊ 店ㄉㄧㄢˋ 子ㄗ˙ 少ㄕㄠˇ 還ㄏㄞˊ 大ㄉㄚˋ 幫ㄅㄤ 個ㄍㄜ˙ 菜ㄘㄞˋ 要ㄧㄠˋ 吃ㄔ 你ㄋㄧˇ 開ㄎㄞ 喔ㄛ 上ㄕㄤˋ 不ㄅㄨˋ 台ㄊㄞˊ 快ㄎㄨㄞˋ 會ㄏㄨㄟˋ 再ㄗㄞˋ 新ㄒㄧㄣ 數ㄕㄨˋ 好ㄏㄠˇ 是ㄕˋ 在ㄗㄞˋ 位ㄨㄟˋ 下ㄒㄧㄚˋ 全ㄑㄩㄢˊ 今ㄐㄧㄣ 市ㄕˋ 越ㄩㄝˋ 加ㄐㄧㄚ 夜ㄧㄝˋ 以ㄧˇ 自ㄗˋ 賣ㄇㄞˋ 煮ㄓㄨˇ 餐ㄘㄢ 到ㄉㄠˋ 等ㄉㄥˇ 給ㄍㄟˇ 級ㄐㄧˊ 比ㄅㄧˇ 每ㄇㄟˇ 打ㄉㄚˇ 可ㄎㄜˇ 買ㄇㄞˇ 最ㄗㄨㄟˋ 沒ㄇㄟˊ 請ㄑㄧㄥˇ 存ㄘㄨㄣˊ 囉ㄌㄨㄛ˙ 己ㄐㄧˇ 銀ㄧㄣˊ 行ㄒㄧㄥˊ 收ㄕㄡ 先ㄒㄧㄢ 減ㄐㄧㄢˇ 找ㄓㄠˇ 法ㄈㄚˇ 答ㄉㄚˊ 題ㄊㄧˊ 第ㄉㄧˋ 時ㄕˊ 生ㄕㄥ 按ㄢˋ 東ㄉㄨㄥ 西ㄒㄧ 算ㄙㄨㄢˋ 看ㄎㄢˋ 較ㄐㄧㄠˋ 道ㄉㄠˋ 都ㄉㄡ 很ㄏㄣˇ 想ㄒㄧㄤˇ 廚ㄔㄨˊ 檔ㄉㄤˇ 烊ㄧㄤˊ 組ㄗㄨˇ 共ㄍㄨㄥˋ 中ㄓㄨㄥ 次ㄘˋ 升ㄕㄥ 高ㄍㄠ 師ㄕ 對ㄉㄨㄟˋ 目ㄇㄨˋ 張ㄓㄤ 出ㄔㄨ 和ㄏㄢˋ 做ㄗㄨㄛˋ 息ㄒㄧˊ 單ㄉㄢ 傳ㄔㄨㄢˊ 把ㄅㄚˇ 成ㄔㄥˊ 學ㄒㄩㄝˊ 貴ㄍㄨㄟˋ 房ㄈㄤˊ 變ㄅㄧㄢˋ 家ㄐㄧㄚ 明ㄇㄧㄥˊ 完ㄨㄢˊ 動ㄉㄨㄥˋ 滿ㄇㄢˇ 借ㄐㄧㄝˋ 部ㄅㄨˋ 賺ㄓㄨㄢˋ 水ㄕㄨㄟˇ 後ㄏㄡˋ 字ㄗˋ 用ㄩㄥˋ 元ㄩㄢˊ 經ㄐㄧㄥ 碼ㄇㄚˇ 亨ㄏㄥ 度ㄉㄨˋ 更ㄍㄥˋ 門ㄇㄣˊ 續ㄒㄩˋ 我ㄨㄛˇ 修ㄒㄧㄡ 午ㄨˇ 花ㄏㄨㄚ 招ㄓㄠ 發ㄈㄚ 進ㄐㄧㄣˋ 排ㄆㄞˊ 電ㄉㄧㄢˋ 間ㄐㄧㄢ 分ㄈㄣ 取ㄑㄩˇ 服ㄈㄨˊ 務ㄨˋ 太ㄊㄞˋ 得ㄉㄜ˙ 薪ㄒㄧㄣ 顆ㄎㄜ 模ㄇㄛˊ 式ㄕˋ 就ㄐㄧㄡˋ 已ㄧˇ 這ㄓㄜˋ 坐ㄗㄨㄛˋ 豬ㄓㄨ 定ㄉㄧㄥˋ 候ㄏㄡˋ 意ㄧˋ 理ㄌㄧˇ 玩ㄨㄢˊ 宣ㄒㄩㄢ 租ㄗㄨ 班ㄅㄢ 隊ㄉㄨㄟˋ 夠ㄍㄡˋ 員ㄩㄢˊ 待ㄉㄞˋ 利ㄌㄧˋ 去ㄑㄩˋ 付ㄈㄨˋ 認ㄖㄣˋ 幾ㄐㄧˇ 哪ㄋㄚˇ 麼ㄇㄜ˙ 習ㄒㄧˊ 他ㄊㄚ 現ㄒㄧㄢˋ 星ㄒㄧㄥ 速ㄙㄨˋ 準ㄓㄨㄣˇ 備ㄅㄟˋ 送ㄙㄨㄥˋ 獎ㄐㄧㄤˇ 金ㄐㄧㄣ 繼ㄐㄧˋ 地ㄉㄧˋ 標ㄅㄧㄠ 邊ㄅㄧㄢ 晚ㄨㄢˇ 美ㄇㄟˇ 價ㄐㄧㄚˋ 奶ㄋㄞˇ 久ㄐㄧㄡˇ 紅ㄏㄨㄥˊ 名ㄇㄧㄥˊ 洗ㄒㄧˇ 髒ㄗㄤ 讀ㄉㄨˊ 作ㄗㄨㄛˋ 清ㄑㄧㄥ 營ㄧㄥˊ 記ㄐㄧˋ 年ㄋㄧㄢˊ 零ㄌㄧㄥˊ 乘ㄔㄥˊ 九ㄐㄧㄡˇ 於ㄩˊ 始ㄕˇ 換ㄏㄨㄢˋ 重ㄓㄨㄥˋ 欠ㄑㄧㄢˋ 遊ㄧㄡˊ 停ㄊㄧㄥˊ 直ㄓˊ 鍋ㄍㄨㄛ 圖ㄊㄨˊ 關ㄍㄨㄢ 機ㄐㄧ 平ㄆㄧㄥˊ 面ㄇㄧㄢˋ 之ㄓ 早ㄗㄠˇ 超ㄔㄠ 忙ㄇㄤˊ 口ㄎㄡˇ 觀ㄍㄨㄢ 光ㄍㄨㄤ 起ㄑㄧˇ 才ㄘㄞˊ 肉ㄖㄡˋ 貢ㄍㄨㄥˋ 丸ㄨㄢˊ 珍ㄓㄣ 便ㄅㄧㄢˋ 宜ㄧˊ 豪ㄏㄠˊ 路ㄌㄨˋ 能ㄋㄥˊ 慢ㄇㄢˋ 老ㄌㄠˇ 力ㄌㄧˋ 厲ㄌㄧˋ 害ㄏㄞˋ 油ㄧㄡˊ 熟ㄕㄡˊ 練ㄌㄧㄢˋ 也ㄧㄝˇ 三ㄙㄢ 除ㄔㄨˊ 麵ㄇㄧㄢˋ 牛ㄋㄧㄡˊ 乾ㄍㄢ 剩ㄕㄥˋ 聽ㄊㄧㄥ 十ㄕˊ 確ㄑㄩㄝˋ 嗎ㄇㄚ˙ 刪ㄕㄢ 喝ㄏㄜ 別ㄅㄧㄝˊ 產ㄔㄢˇ 味ㄨㄟˋ 戲ㄒㄧˋ 普ㄆㄨˇ 通ㄊㄨㄥ 聲ㄕㄥ 音ㄧㄣ 設ㄕㄜˋ 逢ㄈㄥˊ 甲ㄐㄧㄚˇ 鈕ㄋㄧㄡˇ 唸ㄋㄧㄢˋ 休ㄒㄧㄡ 畫ㄏㄨㄚˋ 熱ㄖㄜˋ 鬧ㄋㄠˋ 合ㄏㄜˊ 南ㄋㄢˊ 食ㄕˊ 北ㄅㄟˇ 雄ㄒㄩㄥˊ 常ㄔㄤˊ 群ㄑㄩㄣˊ 蓮ㄌㄧㄢˊ 車ㄔㄜ 飯ㄈㄢˋ 腸ㄔㄤˊ 包ㄅㄠ 心ㄒㄧㄣ 剛ㄍㄤ 過ㄍㄨㄛˋ 告ㄍㄠˋ 讓ㄖㄤˋ 網ㄨㄤˇ 視ㄕˋ 本ㄅㄣˇ 馬ㄇㄚˇ 阿ㄚ 志ㄓˋ 宇ㄩˇ 失ㄕ 敗ㄅㄞˋ 功ㄍㄨㄥ 穩ㄨㄣˇ 咪ㄇㄧ 體ㄊㄧˇ 爐ㄌㄨˊ 禮ㄌㄧˇ 物ㄨˋ 達ㄉㄚˊ 走ㄗㄡˇ 掉ㄉㄧㄠˋ 帳ㄓㄤˋ 總ㄗㄨㄥˇ 業ㄧㄝˋ 香ㄒㄧㄤ 謝ㄒㄧㄝˋ 連ㄌㄧㄢˊ 晶ㄐㄧㄥ 內ㄋㄟˋ 詞ㄘˊ 語ㄩˇ 英ㄧㄥ 文ㄨㄣˊ 兩ㄌㄧㄤˇ 蛋ㄉㄢˋ 雞ㄐㄧ 果ㄍㄨㄛˇ 右ㄧㄡˋ 角ㄐㄧㄠˇ 喇ㄌㄚˇ 叭ㄅㄚ 從ㄘㄨㄥˊ 往ㄨㄤˇ 怎ㄗㄣˇ 紀ㄐㄧˋ 錄ㄌㄨˋ 淨ㄐㄧㄥˋ 正ㄓㄥˋ 色ㄙㄜˋ 掃ㄙㄠˇ 左ㄗㄨㄛˇ 棒ㄅㄤˋ 份ㄈㄣˋ 只ㄓˇ 闆ㄅㄢˇ 什ㄕㄣˊ 涼ㄌㄧㄤˊ 號ㄏㄠˋ 擺ㄅㄞˇ 爸ㄅㄚˋ 媽ㄇㄚ 裝ㄓㄨㄤ 置ㄓˋ 複ㄈㄨˋ 製ㄓˋ 貼ㄊㄧㄝ 怪ㄍㄨㄞˋ 暫ㄓㄢˋ 閉ㄅㄧˋ 或ㄏㄨㄛˋ 板ㄅㄢˇ 轉ㄓㄨㄢˇ 橫ㄏㄥˊ 知ㄓ 旁ㄆㄤˊ 適ㄕˋ 園ㄩㄢˊ 白ㄅㄞˊ 寧ㄋㄧㄥˊ 夏ㄒㄧㄚˋ 但ㄉㄢˋ 族ㄗㄨˊ 閒ㄒㄧㄢˊ 六ㄌㄧㄡˋ 港ㄍㄤˇ 團ㄊㄨㄢˊ 山ㄕㄢ 海ㄏㄞˇ 勝ㄕㄥˋ 火ㄏㄨㄛˇ 站ㄓㄢˋ 堆ㄉㄨㄟ 又ㄧㄡˋ 滷ㄌㄨˇ 湯ㄊㄤ 煎ㄐㄧㄢ 珠ㄓㄨ 茶ㄔㄚˊ 臭ㄔㄡˋ 豆ㄉㄡˋ 腐ㄈㄨˇ 牌ㄆㄞˊ 華ㄏㄨㄚˊ 廣ㄍㄨㄤˇ 附ㄈㄨˋ 近ㄐㄧㄣˋ 拍ㄆㄞ 影ㄧㄥˇ 片ㄆㄧㄢˋ 粉ㄈㄣˇ 絲ㄙ 跑ㄆㄠˇ 採ㄘㄞˇ 訪ㄈㄤˇ 灣ㄨㄢ 覽ㄌㄢˇ 慶ㄑㄧㄥˋ 典ㄉㄧㄢˇ 桶ㄊㄨㄥˇ 塞ㄙㄞ 住ㄓㄨˋ 雅ㄧㄚˇ 婷ㄊㄧㄥˊ 怡ㄧˊ 君ㄐㄩㄣ 建ㄐㄧㄢˋ 佳ㄐㄧㄚ 穎ㄧㄥˇ 承ㄔㄥˊ 翰ㄏㄢˋ 品ㄆㄧㄣˇ 妍ㄧㄢˊ 軒ㄒㄩㄢ 冠ㄍㄨㄢˋ 詩ㄕ 涵ㄏㄢˊ 春ㄔㄨㄣ 嬌ㄐㄧㄠ 俊ㄐㄩㄣˋ 傑ㄐㄧㄝˊ 安ㄢ 福ㄈㄨˊ 差ㄔㄚ 炒ㄔㄠˇ 傅ㄈㄨˋ 徒ㄊㄨˊ 笑ㄒㄧㄠˋ 錯ㄘㄨㄛˋ 那ㄋㄚˋ 它ㄊㄚ 飽ㄅㄠˇ 費ㄈㄟˋ 亮ㄌㄧㄤˋ 二ㄦˋ 魚ㄩˊ 糖ㄊㄤˊ 瓜ㄍㄨㄚ 蕉ㄐㄧㄠ 蘋ㄆㄧㄥˊ 草ㄘㄠˇ 莓ㄇㄟˊ 玉ㄩˋ 米ㄇㄧˇ 糕ㄍㄠ 汁ㄓ 餅ㄅㄧㄥˇ 腿ㄊㄨㄟˇ 檸ㄋㄧㄥˊ 檬ㄇㄥˊ 鳳ㄈㄥˋ 梨ㄌㄧˊ 指ㄓˇ 著ㄓㄜ˙ 拿ㄋㄚˊ 所ㄙㄨㄛˇ 因ㄧㄣ 為ㄨㄟˋ 百ㄅㄞˇ 案ㄢˋ 回ㄏㄨㄟˊ 區ㄑㄩ 攤ㄊㄢ 喵ㄇㄧㄠ 跟ㄍㄣ 前ㄑㄧㄢˊ 恭ㄍㄨㄥ 喜ㄒㄧˇ 秒ㄇㄧㄠˇ 例ㄌㄧˋ 如ㄖㄨˊ 至ㄓˋ 吧ㄅㄚ˙ 擦ㄘㄚ 累ㄌㄟˋ 說ㄕㄨㄛ 見ㄐㄧㄢˋ 批ㄆㄧ 領ㄌㄧㄥˇ 精ㄐㄧㄥ 神ㄕㄣˊ 活ㄏㄨㄛˊ 風ㄈㄥ 扇ㄕㄢˋ 願ㄩㄢˋ 容ㄖㄨㄥˊ 易ㄧˋ 們ㄇㄣ˙ 約ㄩㄝ 裡ㄌㄧˇ 提ㄊㄧˊ 示ㄕˋ 方ㄈㄤ 訴ㄙㄨˋ 識ㄕˋ 空ㄎㄨㄥ 國ㄍㄨㄛˊ 留ㄌㄧㄡˊ 頭ㄊㄡˊ 線ㄒㄧㄢˋ 代ㄉㄞˋ 表ㄅㄧㄠˇ 及ㄐㄧˊ 搬ㄅㄢ 另ㄌㄧㄥˋ 真ㄓㄣ 檢ㄐㄧㄢˇ 查ㄔㄚˊ 相ㄒㄧㄤ 反ㄈㄢˇ 短ㄉㄨㄢˇ 冷ㄌㄥˇ 黑ㄏㄟ 哭ㄎㄨ 舊ㄐㄧㄡˋ 輕ㄑㄧㄥ 胖ㄆㄤˋ 瘦ㄕㄡˋ 濕ㄕ 深ㄕㄣ 淺ㄑㄧㄢˇ 遠ㄩㄢˇ 軟ㄖㄨㄢˇ 硬ㄧㄥˋ 甜ㄊㄧㄢˊ 苦ㄎㄨˇ 假ㄐㄧㄚˇ 強ㄑㄧㄤˊ 弱ㄖㄨㄛˋ 長ㄔㄤˊ 杯ㄅㄟ 碗ㄨㄢˇ 隻ㄓ 朵ㄉㄨㄛˇ 棵ㄎㄜ 條ㄊㄧㄠˊ 雙ㄕㄨㄤ 輛ㄌㄧㄤˋ 件ㄐㄧㄢˋ 枝ㄓ 塊ㄎㄨㄞˋ 匹ㄆㄧ 座ㄗㄨㄛˋ 首ㄕㄡˇ 封ㄈㄥ 狗ㄍㄡˇ 貓ㄇㄠ 鳥ㄋㄧㄠˇ 書ㄕㄨ 樹ㄕㄨˋ 紙ㄓˇ 筷ㄎㄨㄞˋ 鞋ㄒㄧㄝˊ 衣ㄧ 雨ㄩˇ 傘ㄙㄢˇ 筆ㄅㄧˇ 歌ㄍㄜ 信ㄒㄧㄣˋ 葉ㄧㄝˋ 填ㄊㄧㄢˊ 拼ㄆㄧㄣ 注ㄓㄨˋ 寫ㄒㄧㄝˇ 母ㄇㄨˇ 顏ㄧㄢˊ 選ㄒㄩㄢˇ 缺ㄑㄩㄝ 抱ㄅㄠˋ 晴ㄑㄧㄥˊ 情ㄑㄧㄥˊ 問ㄨㄣˋ 圓ㄩㄢˊ 公ㄍㄨㄥ 月ㄩㄝˋ 課ㄎㄜˋ 輸ㄕㄨ 賽ㄙㄞˋ 氣ㄑㄧˋ 四ㄙˋ 五ㄨˇ 七ㄑㄧ 八ㄅㄚ 形ㄒㄧㄥˊ 灰ㄏㄨㄟ 場ㄔㄤˇ 刻ㄎㄜˋ 鳴ㄇㄧㄥˊ 量ㄌㄧㄤˋ 級ㄐㄧˊ 念ㄋㄧㄢˋ 試ㄕˋ 像ㄒㄧㄤˋ 樣ㄧㄤˋ 句ㄐㄩˋ 思ㄙ 考ㄎㄠˇ 棒ㄅㄤˋ 讚ㄗㄢˋ 加ㄐㄧㄚ 誰ㄕㄟˊ 呢ㄋㄜ˙ 放ㄈㄤˋ 叫ㄐㄧㄠˋ 飛ㄈㄟ 雲ㄩㄣˊ 順ㄕㄨㄣˋ 玩ㄨㄢˊ`;
+  const ZY_CHARS = `一ㄧ 的ㄉㄜ˙ 人ㄖㄣˊ 了ㄌㄜ˙ 天ㄊㄧㄢ 多ㄉㄨㄛ 錢ㄑㄧㄢˊ 客ㄎㄜˋ 桌ㄓㄨㄛ 點ㄉㄧㄢˇ 手ㄕㄡˇ 有ㄧㄡˇ 小ㄒㄧㄠˇ 來ㄌㄞˊ 店ㄉㄧㄢˋ 子ㄗ˙ 少ㄕㄠˇ 還ㄏㄞˊ 大ㄉㄚˋ 幫ㄅㄤ 個ㄍㄜ˙ 菜ㄘㄞˋ 要ㄧㄠˋ 吃ㄔ 你ㄋㄧˇ 開ㄎㄞ 喔ㄛ 上ㄕㄤˋ 不ㄅㄨˋ 台ㄊㄞˊ 快ㄎㄨㄞˋ 會ㄏㄨㄟˋ 再ㄗㄞˋ 新ㄒㄧㄣ 數ㄕㄨˋ 好ㄏㄠˇ 是ㄕˋ 在ㄗㄞˋ 位ㄨㄟˋ 下ㄒㄧㄚˋ 全ㄑㄩㄢˊ 今ㄐㄧㄣ 市ㄕˋ 越ㄩㄝˋ 加ㄐㄧㄚ 夜ㄧㄝˋ 以ㄧˇ 自ㄗˋ 賣ㄇㄞˋ 煮ㄓㄨˇ 餐ㄘㄢ 到ㄉㄠˋ 等ㄉㄥˇ 給ㄍㄟˇ 級ㄐㄧˊ 比ㄅㄧˇ 每ㄇㄟˇ 打ㄉㄚˇ 可ㄎㄜˇ 買ㄇㄞˇ 最ㄗㄨㄟˋ 沒ㄇㄟˊ 請ㄑㄧㄥˇ 存ㄘㄨㄣˊ 囉ㄌㄨㄛ˙ 己ㄐㄧˇ 銀ㄧㄣˊ 行ㄒㄧㄥˊ 收ㄕㄡ 先ㄒㄧㄢ 減ㄐㄧㄢˇ 找ㄓㄠˇ 法ㄈㄚˇ 答ㄉㄚˊ 題ㄊㄧˊ 第ㄉㄧˋ 時ㄕˊ 生ㄕㄥ 按ㄢˋ 東ㄉㄨㄥ 西ㄒㄧ 算ㄙㄨㄢˋ 看ㄎㄢˋ 較ㄐㄧㄠˋ 道ㄉㄠˋ 都ㄉㄡ 很ㄏㄣˇ 想ㄒㄧㄤˇ 廚ㄔㄨˊ 檔ㄉㄤˇ 烊ㄧㄤˊ 組ㄗㄨˇ 共ㄍㄨㄥˋ 中ㄓㄨㄥ 次ㄘˋ 升ㄕㄥ 高ㄍㄠ 師ㄕ 對ㄉㄨㄟˋ 目ㄇㄨˋ 張ㄓㄤ 出ㄔㄨ 和ㄏㄢˋ 做ㄗㄨㄛˋ 息ㄒㄧˊ 單ㄉㄢ 傳ㄔㄨㄢˊ 把ㄅㄚˇ 成ㄔㄥˊ 學ㄒㄩㄝˊ 貴ㄍㄨㄟˋ 房ㄈㄤˊ 變ㄅㄧㄢˋ 家ㄐㄧㄚ 明ㄇㄧㄥˊ 完ㄨㄢˊ 動ㄉㄨㄥˋ 滿ㄇㄢˇ 借ㄐㄧㄝˋ 部ㄅㄨˋ 賺ㄓㄨㄢˋ 水ㄕㄨㄟˇ 後ㄏㄡˋ 字ㄗˋ 用ㄩㄥˋ 元ㄩㄢˊ 經ㄐㄧㄥ 碼ㄇㄚˇ 亨ㄏㄥ 度ㄉㄨˋ 更ㄍㄥˋ 門ㄇㄣˊ 續ㄒㄩˋ 我ㄨㄛˇ 修ㄒㄧㄡ 午ㄨˇ 花ㄏㄨㄚ 招ㄓㄠ 發ㄈㄚ 進ㄐㄧㄣˋ 排ㄆㄞˊ 電ㄉㄧㄢˋ 間ㄐㄧㄢ 分ㄈㄣ 取ㄑㄩˇ 服ㄈㄨˊ 務ㄨˋ 太ㄊㄞˋ 得ㄉㄜ˙ 薪ㄒㄧㄣ 顆ㄎㄜ 模ㄇㄛˊ 式ㄕˋ 就ㄐㄧㄡˋ 已ㄧˇ 這ㄓㄜˋ 坐ㄗㄨㄛˋ 豬ㄓㄨ 定ㄉㄧㄥˋ 候ㄏㄡˋ 意ㄧˋ 理ㄌㄧˇ 玩ㄨㄢˊ 宣ㄒㄩㄢ 租ㄗㄨ 班ㄅㄢ 隊ㄉㄨㄟˋ 夠ㄍㄡˋ 員ㄩㄢˊ 待ㄉㄞˋ 利ㄌㄧˋ 去ㄑㄩˋ 付ㄈㄨˋ 認ㄖㄣˋ 幾ㄐㄧˇ 哪ㄋㄚˇ 麼ㄇㄜ˙ 習ㄒㄧˊ 他ㄊㄚ 現ㄒㄧㄢˋ 星ㄒㄧㄥ 速ㄙㄨˋ 準ㄓㄨㄣˇ 備ㄅㄟˋ 送ㄙㄨㄥˋ 獎ㄐㄧㄤˇ 金ㄐㄧㄣ 繼ㄐㄧˋ 地ㄉㄧˋ 標ㄅㄧㄠ 邊ㄅㄧㄢ 晚ㄨㄢˇ 美ㄇㄟˇ 價ㄐㄧㄚˋ 奶ㄋㄞˇ 久ㄐㄧㄡˇ 紅ㄏㄨㄥˊ 名ㄇㄧㄥˊ 洗ㄒㄧˇ 髒ㄗㄤ 讀ㄉㄨˊ 作ㄗㄨㄛˋ 清ㄑㄧㄥ 營ㄧㄥˊ 記ㄐㄧˋ 年ㄋㄧㄢˊ 零ㄌㄧㄥˊ 乘ㄔㄥˊ 九ㄐㄧㄡˇ 於ㄩˊ 始ㄕˇ 換ㄏㄨㄢˋ 重ㄓㄨㄥˋ 欠ㄑㄧㄢˋ 遊ㄧㄡˊ 停ㄊㄧㄥˊ 直ㄓˊ 鍋ㄍㄨㄛ 圖ㄊㄨˊ 關ㄍㄨㄢ 機ㄐㄧ 平ㄆㄧㄥˊ 面ㄇㄧㄢˋ 之ㄓ 早ㄗㄠˇ 超ㄔㄠ 忙ㄇㄤˊ 口ㄎㄡˇ 觀ㄍㄨㄢ 光ㄍㄨㄤ 起ㄑㄧˇ 才ㄘㄞˊ 肉ㄖㄡˋ 貢ㄍㄨㄥˋ 丸ㄨㄢˊ 珍ㄓㄣ 便ㄅㄧㄢˋ 宜ㄧˊ 豪ㄏㄠˊ 路ㄌㄨˋ 能ㄋㄥˊ 慢ㄇㄢˋ 老ㄌㄠˇ 力ㄌㄧˋ 厲ㄌㄧˋ 害ㄏㄞˋ 油ㄧㄡˊ 熟ㄕㄡˊ 練ㄌㄧㄢˋ 也ㄧㄝˇ 三ㄙㄢ 除ㄔㄨˊ 麵ㄇㄧㄢˋ 牛ㄋㄧㄡˊ 乾ㄍㄢ 剩ㄕㄥˋ 聽ㄊㄧㄥ 十ㄕˊ 確ㄑㄩㄝˋ 嗎ㄇㄚ˙ 刪ㄕㄢ 喝ㄏㄜ 別ㄅㄧㄝˊ 產ㄔㄢˇ 味ㄨㄟˋ 戲ㄒㄧˋ 普ㄆㄨˇ 通ㄊㄨㄥ 聲ㄕㄥ 音ㄧㄣ 設ㄕㄜˋ 逢ㄈㄥˊ 甲ㄐㄧㄚˇ 鈕ㄋㄧㄡˇ 唸ㄋㄧㄢˋ 休ㄒㄧㄡ 畫ㄏㄨㄚˋ 熱ㄖㄜˋ 鬧ㄋㄠˋ 合ㄏㄜˊ 南ㄋㄢˊ 食ㄕˊ 北ㄅㄟˇ 雄ㄒㄩㄥˊ 常ㄔㄤˊ 群ㄑㄩㄣˊ 蓮ㄌㄧㄢˊ 車ㄔㄜ 飯ㄈㄢˋ 腸ㄔㄤˊ 包ㄅㄠ 心ㄒㄧㄣ 剛ㄍㄤ 過ㄍㄨㄛˋ 告ㄍㄠˋ 讓ㄖㄤˋ 網ㄨㄤˇ 視ㄕˋ 本ㄅㄣˇ 馬ㄇㄚˇ 阿ㄚ 志ㄓˋ 宇ㄩˇ 失ㄕ 敗ㄅㄞˋ 功ㄍㄨㄥ 穩ㄨㄣˇ 咪ㄇㄧ 體ㄊㄧˇ 爐ㄌㄨˊ 禮ㄌㄧˇ 物ㄨˋ 達ㄉㄚˊ 走ㄗㄡˇ 掉ㄉㄧㄠˋ 帳ㄓㄤˋ 總ㄗㄨㄥˇ 業ㄧㄝˋ 香ㄒㄧㄤ 謝ㄒㄧㄝˋ 連ㄌㄧㄢˊ 晶ㄐㄧㄥ 內ㄋㄟˋ 詞ㄘˊ 語ㄩˇ 英ㄧㄥ 文ㄨㄣˊ 兩ㄌㄧㄤˇ 蛋ㄉㄢˋ 雞ㄐㄧ 果ㄍㄨㄛˇ 右ㄧㄡˋ 角ㄐㄧㄠˇ 喇ㄌㄚˇ 叭ㄅㄚ 從ㄘㄨㄥˊ 往ㄨㄤˇ 怎ㄗㄣˇ 紀ㄐㄧˋ 錄ㄌㄨˋ 淨ㄐㄧㄥˋ 正ㄓㄥˋ 色ㄙㄜˋ 掃ㄙㄠˇ 左ㄗㄨㄛˇ 棒ㄅㄤˋ 份ㄈㄣˋ 只ㄓˇ 闆ㄅㄢˇ 什ㄕㄣˊ 涼ㄌㄧㄤˊ 號ㄏㄠˋ 擺ㄅㄞˇ 爸ㄅㄚˋ 媽ㄇㄚ 裝ㄓㄨㄤ 置ㄓˋ 複ㄈㄨˋ 製ㄓˋ 貼ㄊㄧㄝ 怪ㄍㄨㄞˋ 暫ㄓㄢˋ 閉ㄅㄧˋ 或ㄏㄨㄛˋ 板ㄅㄢˇ 轉ㄓㄨㄢˇ 橫ㄏㄥˊ 知ㄓ 旁ㄆㄤˊ 適ㄕˋ 園ㄩㄢˊ 白ㄅㄞˊ 寧ㄋㄧㄥˊ 夏ㄒㄧㄚˋ 但ㄉㄢˋ 族ㄗㄨˊ 閒ㄒㄧㄢˊ 六ㄌㄧㄡˋ 港ㄍㄤˇ 團ㄊㄨㄢˊ 山ㄕㄢ 海ㄏㄞˇ 勝ㄕㄥˋ 火ㄏㄨㄛˇ 站ㄓㄢˋ 堆ㄉㄨㄟ 又ㄧㄡˋ 滷ㄌㄨˇ 湯ㄊㄤ 煎ㄐㄧㄢ 珠ㄓㄨ 茶ㄔㄚˊ 臭ㄔㄡˋ 豆ㄉㄡˋ 腐ㄈㄨˇ 牌ㄆㄞˊ 華ㄏㄨㄚˊ 廣ㄍㄨㄤˇ 附ㄈㄨˋ 近ㄐㄧㄣˋ 拍ㄆㄞ 影ㄧㄥˇ 片ㄆㄧㄢˋ 粉ㄈㄣˇ 絲ㄙ 跑ㄆㄠˇ 採ㄘㄞˇ 訪ㄈㄤˇ 灣ㄨㄢ 覽ㄌㄢˇ 慶ㄑㄧㄥˋ 典ㄉㄧㄢˇ 桶ㄊㄨㄥˇ 塞ㄙㄞ 住ㄓㄨˋ 雅ㄧㄚˇ 婷ㄊㄧㄥˊ 怡ㄧˊ 君ㄐㄩㄣ 建ㄐㄧㄢˋ 佳ㄐㄧㄚ 穎ㄧㄥˇ 承ㄔㄥˊ 翰ㄏㄢˋ 品ㄆㄧㄣˇ 妍ㄧㄢˊ 軒ㄒㄩㄢ 冠ㄍㄨㄢˋ 詩ㄕ 涵ㄏㄢˊ 春ㄔㄨㄣ 嬌ㄐㄧㄠ 俊ㄐㄩㄣˋ 傑ㄐㄧㄝˊ 安ㄢ 福ㄈㄨˊ 差ㄔㄚ 炒ㄔㄠˇ 傅ㄈㄨˋ 徒ㄊㄨˊ 笑ㄒㄧㄠˋ 錯ㄘㄨㄛˋ 那ㄋㄚˋ 它ㄊㄚ 飽ㄅㄠˇ 費ㄈㄟˋ 亮ㄌㄧㄤˋ 二ㄦˋ 魚ㄩˊ 糖ㄊㄤˊ 瓜ㄍㄨㄚ 蕉ㄐㄧㄠ 蘋ㄆㄧㄥˊ 草ㄘㄠˇ 莓ㄇㄟˊ 玉ㄩˋ 米ㄇㄧˇ 糕ㄍㄠ 汁ㄓ 餅ㄅㄧㄥˇ 腿ㄊㄨㄟˇ 檸ㄋㄧㄥˊ 檬ㄇㄥˊ 鳳ㄈㄥˋ 梨ㄌㄧˊ 指ㄓˇ 著ㄓㄜ˙ 拿ㄋㄚˊ 所ㄙㄨㄛˇ 因ㄧㄣ 為ㄨㄟˋ 百ㄅㄞˇ 案ㄢˋ 回ㄏㄨㄟˊ 區ㄑㄩ 攤ㄊㄢ 喵ㄇㄧㄠ 跟ㄍㄣ 前ㄑㄧㄢˊ 恭ㄍㄨㄥ 喜ㄒㄧˇ 秒ㄇㄧㄠˇ 例ㄌㄧˋ 如ㄖㄨˊ 至ㄓˋ 吧ㄅㄚ˙ 擦ㄘㄚ 累ㄌㄟˋ 說ㄕㄨㄛ 見ㄐㄧㄢˋ 批ㄆㄧ 領ㄌㄧㄥˇ 精ㄐㄧㄥ 神ㄕㄣˊ 活ㄏㄨㄛˊ 風ㄈㄥ 扇ㄕㄢˋ 願ㄩㄢˋ 容ㄖㄨㄥˊ 易ㄧˋ 們ㄇㄣ˙ 約ㄩㄝ 裡ㄌㄧˇ 提ㄊㄧˊ 示ㄕˋ 方ㄈㄤ 訴ㄙㄨˋ 識ㄕˋ 空ㄎㄨㄥ 國ㄍㄨㄛˊ 留ㄌㄧㄡˊ 頭ㄊㄡˊ 線ㄒㄧㄢˋ 代ㄉㄞˋ 表ㄅㄧㄠˇ 及ㄐㄧˊ 搬ㄅㄢ 另ㄌㄧㄥˋ 真ㄓㄣ 檢ㄐㄧㄢˇ 查ㄔㄚˊ 相ㄒㄧㄤ 反ㄈㄢˇ 短ㄉㄨㄢˇ 冷ㄌㄥˇ 黑ㄏㄟ 哭ㄎㄨ 舊ㄐㄧㄡˋ 輕ㄑㄧㄥ 胖ㄆㄤˋ 瘦ㄕㄡˋ 濕ㄕ 深ㄕㄣ 淺ㄑㄧㄢˇ 遠ㄩㄢˇ 軟ㄖㄨㄢˇ 硬ㄧㄥˋ 甜ㄊㄧㄢˊ 苦ㄎㄨˇ 假ㄐㄧㄚˇ 強ㄑㄧㄤˊ 弱ㄖㄨㄛˋ 長ㄔㄤˊ 杯ㄅㄟ 碗ㄨㄢˇ 隻ㄓ 朵ㄉㄨㄛˇ 棵ㄎㄜ 條ㄊㄧㄠˊ 雙ㄕㄨㄤ 輛ㄌㄧㄤˋ 件ㄐㄧㄢˋ 枝ㄓ 塊ㄎㄨㄞˋ 匹ㄆㄧ 座ㄗㄨㄛˋ 首ㄕㄡˇ 封ㄈㄥ 狗ㄍㄡˇ 貓ㄇㄠ 鳥ㄋㄧㄠˇ 書ㄕㄨ 樹ㄕㄨˋ 紙ㄓˇ 筷ㄎㄨㄞˋ 鞋ㄒㄧㄝˊ 衣ㄧ 雨ㄩˇ 傘ㄙㄢˇ 筆ㄅㄧˇ 歌ㄍㄜ 信ㄒㄧㄣˋ 葉ㄧㄝˋ 填ㄊㄧㄢˊ 拼ㄆㄧㄣ 注ㄓㄨˋ 寫ㄒㄧㄝˇ 母ㄇㄨˇ 顏ㄧㄢˊ 選ㄒㄩㄢˇ 缺ㄑㄩㄝ 抱ㄅㄠˋ 晴ㄑㄧㄥˊ 情ㄑㄧㄥˊ 問ㄨㄣˋ 圓ㄩㄢˊ 公ㄍㄨㄥ 月ㄩㄝˋ 課ㄎㄜˋ 輸ㄕㄨ 賽ㄙㄞˋ 氣ㄑㄧˋ 四ㄙˋ 五ㄨˇ 七ㄑㄧ 八ㄅㄚ 形ㄒㄧㄥˊ 灰ㄏㄨㄟ 場ㄔㄤˇ 刻ㄎㄜˋ 鳴ㄇㄧㄥˊ 量ㄌㄧㄤˋ 級ㄐㄧˊ 念ㄋㄧㄢˋ 試ㄕˋ 像ㄒㄧㄤˋ 樣ㄧㄤˋ 句ㄐㄩˋ 思ㄙ 考ㄎㄠˇ 棒ㄅㄤˋ 讚ㄗㄢˋ 加ㄐㄧㄚ 誰ㄕㄟˊ 呢ㄋㄜ˙ 放ㄈㄤˋ 叫ㄐㄧㄠˋ 飛ㄈㄟ 雲ㄩㄣˊ 順ㄕㄨㄣˋ 秘ㄇㄧˋ 富ㄈㄨˋ 翁ㄨㄥ 顧ㄍㄨˋ`;
   // 破音字：整個詞一起標
-  const ZY_PHRASES = `數數看=ㄕㄨˇ,ㄕㄨˇ,ㄎㄢˋ 數一數=ㄕㄨˇ,ㄧ,ㄕㄨˇ 著數=ㄓㄜ˙,ㄕㄨˇ 上數=ㄕㄤˋ,ㄕㄨˇ 數到=ㄕㄨˇ,ㄉㄠˋ 數看=ㄕㄨˇ,ㄎㄢˋ 銀行=ㄧㄣˊ,ㄏㄤˊ 東西=ㄉㄨㄥ,ㄒㄧ˙ 便宜=ㄆㄧㄢˊ,ㄧ˙ 生意=ㄕㄥ,ㄧ˙ 時候=ㄕˊ,ㄏㄡ˙ 休息=ㄒㄧㄡ,ㄒㄧ˙ 厲害=ㄌㄧˋ,ㄏㄞ˙ 喇叭=ㄌㄚˇ,ㄅㄚ˙ 衣服=ㄧ,ㄈㄨ˙ 豆腐=ㄉㄡˋ,ㄈㄨ˙ 師傅=ㄕ,ㄈㄨ˙ 爸爸=ㄅㄚˋ,ㄅㄚ˙ 媽媽=ㄇㄚ,ㄇㄚ˙ 個位=ㄍㄜˋ,ㄨㄟˋ 重新=ㄔㄨㄥˊ,ㄒㄧㄣ 重來=ㄔㄨㄥˊ,ㄌㄞˊ 還錢=ㄏㄨㄢˊ,ㄑㄧㄢˊ 還清=ㄏㄨㄢˊ,ㄑㄧㄥ 空位=ㄎㄨㄥˋ,ㄨㄟˋ 有空=ㄧㄡˇ,ㄎㄨㄥˋ 部分=ㄅㄨˋ,ㄈㄣˋ 得到=ㄉㄜˊ,ㄉㄠˋ 成為=ㄔㄥˊ,ㄨㄟˊ 認為=ㄖㄣˋ,ㄨㄟˊ 還差=ㄏㄞˊ,ㄔㄚˋ 之都=ㄓ,ㄉㄨ 告訴=ㄍㄠˋ,ㄙㄨ˙ 認識=ㄖㄣˋ,ㄕ˙ 要還=ㄧㄠˋ,ㄏㄨㄢˊ 慢慢還=ㄇㄢˋ,ㄇㄢˋ,ㄏㄨㄢˊ 記得還=ㄐㄧˋ,ㄉㄜ˙,ㄏㄨㄢˊ 還完=ㄏㄨㄢˊ,ㄨㄢˊ 還了=ㄏㄨㄢˊ,ㄌㄜ˙ 夠還=ㄍㄡˋ,ㄏㄨㄢˊ 還小豬=ㄏㄨㄢˊ,ㄒㄧㄠˇ,ㄓㄨ`;
+  const ZY_PHRASES = `數數看=ㄕㄨˇ,ㄕㄨˇ,ㄎㄢˋ 數一數=ㄕㄨˇ,ㄧ,ㄕㄨˇ 著數=ㄓㄜ˙,ㄕㄨˇ 上數=ㄕㄤˋ,ㄕㄨˇ 數到=ㄕㄨˇ,ㄉㄠˋ 數看=ㄕㄨˇ,ㄎㄢˋ 銀行=ㄧㄣˊ,ㄏㄤˊ 東西=ㄉㄨㄥ,ㄒㄧ˙ 便宜=ㄆㄧㄢˊ,ㄧ˙ 生意=ㄕㄥ,ㄧ˙ 時候=ㄕˊ,ㄏㄡ˙ 休息=ㄒㄧㄡ,ㄒㄧ˙ 厲害=ㄌㄧˋ,ㄏㄞ˙ 喇叭=ㄌㄚˇ,ㄅㄚ˙ 衣服=ㄧ,ㄈㄨ˙ 豆腐=ㄉㄡˋ,ㄈㄨ˙ 師傅=ㄕ,ㄈㄨ˙ 爸爸=ㄅㄚˋ,ㄅㄚ˙ 媽媽=ㄇㄚ,ㄇㄚ˙ 個位=ㄍㄜˋ,ㄨㄟˋ 重新=ㄔㄨㄥˊ,ㄒㄧㄣ 重來=ㄔㄨㄥˊ,ㄌㄞˊ 還錢=ㄏㄨㄢˊ,ㄑㄧㄢˊ 還清=ㄏㄨㄢˊ,ㄑㄧㄥ 空位=ㄎㄨㄥˋ,ㄨㄟˋ 有空=ㄧㄡˇ,ㄎㄨㄥˋ 部分=ㄅㄨˋ,ㄈㄣˋ 得到=ㄉㄜˊ,ㄉㄠˋ 成為=ㄔㄥˊ,ㄨㄟˊ 認為=ㄖㄣˋ,ㄨㄟˊ 還差=ㄏㄞˊ,ㄔㄚˋ 之都=ㄓ,ㄉㄨ 告訴=ㄍㄠˋ,ㄙㄨ˙ 認識=ㄖㄣˋ,ㄕ˙ 要還=ㄧㄠˋ,ㄏㄨㄢˊ 慢慢還=ㄇㄢˋ,ㄇㄢˋ,ㄏㄨㄢˊ 記得還=ㄐㄧˋ,ㄉㄜ˙,ㄏㄨㄢˊ 還完=ㄏㄨㄢˊ,ㄨㄢˊ 還了=ㄏㄨㄢˊ,ㄌㄜ˙ 夠還=ㄍㄡˋ,ㄏㄨㄢˊ 還小豬=ㄏㄨㄢˊ,ㄒㄧㄠˇ,ㄓㄨ 店長=ㄉㄧㄢˋ,ㄓㄤˇ`;
   // =========================================================================
   // 注音：把國字包成「字＋右邊直排注音」（跟課本一樣）
   // =========================================================================
@@ -2246,6 +2396,7 @@
           state.rating = clamp(state.rating - 0.1, 1.0, 5.0);
           spawnFloatingText(c.x, c.y - 54, '😢 等太久了…', '#e0527a', 18);
           playSfx('sad');
+          if (c.special === 'critic') { state.rating = clamp(state.rating - 0.3, 1.0, 5.0); showToast('🕵️ 神秘客等太久，生氣走掉了…', 'bad'); }
           if (c.tableId) {
             const t = tableById(c.tableId);
             if (t) t.occupantIds = t.occupantIds.filter(id => id !== c.id);
@@ -2292,7 +2443,7 @@
       // 時間到了也要等店裡的客人吃完、收完錢才關店
       state.clockMinutes = CLOSE_TIME;
       state.closingT = (state.closingT || 0) + sdt;
-      const busy = state.customers.some(c => c.status !== 'leaving');
+      const busy = state.customers.some(c => c.status !== 'leaving') || Object.keys(bgLive).some(id => bgLive[id].customers.some(c => c.status !== 'leaving'));
       if (!busy) state.closingIdleT = (state.closingIdleT || 0) + sdt;
       const coinsLeft = state.tables.some(t => t.coins > 0);
       if ((!busy && (!coinsLeft || state.closingIdleT > 4)) || state.closingT > 60) {
@@ -2301,6 +2452,14 @@
       }
     }
 
+    if (state.day >= 2) specialT -= sdt;
+    if (buzzT > 0) buzzT -= sdt;
+    stepShop(sdt, dt);
+    simBranches(sdt, dt);
+  }
+
+  // 一家店走一小步：客人進來、煮菜、送餐、吃完付錢
+  function stepShop(sdt, dt) {
     if (state.comboTimer > 0) {
       state.comboTimer -= sdt;
       if (state.comboTimer <= 0) state.combo = 0;
@@ -2314,10 +2473,10 @@
     const patMult = (city.pattern && city.pattern[period.key]) || (period.key === 'last' || period.key === 'closing' ? 0 : 1);
     // 一波一波的人潮：火車到站時很多人，其他時間很少
     const waveMult = city.wave ? (Math.sin((state.clockMinutes - 600) / 720 * TAU * 4.5) > 0.15 ? 2.3 : 0.25) : 1;
-    state.spawnTimer -= sdt * period.traffic * city.trafficMult * getMarketingMult() * ratingMult * eventMult * patMult * waveMult;
+    state.spawnTimer -= sdt * period.traffic * city.trafficMult * getMarketingMult() * ratingMult * eventMult * patMult * waveMult * (!bgSim && buzzT > 0 ? 2 : 1);
     if (state.spawnTimer <= 0) {
       if (state.clockMinutes < LAST_ORDER) {
-        const idx = passersby.findIndex(p => p.y > 240 && p.y < 560);
+        const idx = bgSim ? -1 : passersby.findIndex(p => p.y > 240 && p.y < 560);
         if (idx !== -1) spawnCustomerGroup(passersby.splice(idx, 1)[0]);
         else spawnCustomerGroup(null);
       }
@@ -2702,6 +2861,7 @@
     } else if (c.status === 'leaving' && c.happy) {
       drawEmoji('💕', c.x + 4, c.y - 60 - Math.sin(T * 5 + c.id) * 2, 16);
     }
+    if (c.special && c.status !== 'leaving') drawSpecialMark(c, c.x, c.y);
   }
 
   // ---- 桌子 ----
@@ -3116,6 +3276,7 @@
           const s = seats[si];
           if (!s) return;
           actors.push({ y: s.y, draw: () => drawActor(s.x, s.y, { ...memberLook(c, k), bob: c.bob + k * 1.3, mood }) });
+          if (k === 0 && c.special) actors.push({ y: s.y + 0.5, draw: () => drawSpecialMark(c, s.x, s.y + 8) });
         });
       } else {
         actors.push({ y: c.y, draw: () => drawGroup(c) });
@@ -3362,6 +3523,20 @@
     $('btn-shop').classList.toggle('dot', state.day > 1 && state.tables.length < 6 && state.cash >= TABLE_PRICES[2]);
     $('btn-staff').classList.toggle('dot', state.day > 1 && state.waiters.length === 0 && state.cash >= 1500);
     setHidden('goal-pill', state.inPrepPhase);
+    const showBar = !state.inPrepPhase && Object.keys(bgLive).length > 0;
+    if (showBar) {
+      const ids = state.unlockedCities.filter(id => id === state.currentCityId || bgLive[id]);
+      const revOf = id => Math.round(id === state.currentCityId ? state.todayRevenue : bgLive[id].todayRevenue);
+      const barKey = state.currentCityId + '|' + ids.map(id => id + ':' + revOf(id)).join('|');
+      if (textCache.get('shop-bar') !== barKey) {
+        textCache.set('shop-bar', barKey);
+        $('shop-bar').innerHTML = ids.map(id => {
+          const c = CITIES.find(x => x.id === id);
+          return c ? `<button data-go="${id}" class="${id === state.currentCityId ? 'on' : ''}">${c.icon} ${c.short}店 <b>${money(revOf(id))}</b></button>` : '';
+        }).join('');
+      }
+    }
+    setHidden('shop-bar', !showBar);
     setHidden('btn-debt', state.debt <= 0);
     if (document.body.classList.contains('kid') !== !!state.learn.on) document.body.classList.toggle('kid', !!state.learn.on);
     if (zyApplied !== zyOn()) {
@@ -3802,9 +3977,9 @@
       const sh = isCur ? packShop() : state.shops[c.id];
       let info = '';
       if (unlocked && sh) {
-        const b = branchIncome(sh, c);
-        info = `<div class="s">🪑 ${sh.tables.length} 張桌子　🧑‍🍳 ${b.staff} 位幫手　⭐ ${sh.rating.toFixed(1)}</div>` +
-          (isCur ? '' : `<div class="s">${b.closed ? '😴 這家店沒有幫手，你不在的時候不會營業' : `🏪 你不在的時候，每天大約自己賺 ${money(b.net)}`}</div>`);
+        const staffN = sh.chefs.length + sh.waiters.length, lastRev = (state.shopRev || {})[c.id];
+        info = `<div class="s">🪑 ${sh.tables.length} 張桌子　🧑‍🍳 ${staffN} 位幫手　⭐ ${sh.rating.toFixed(1)}</div>` +
+          (lastRev > 0 ? `<div class="s">🏪 上一次營業賣了 ${money(lastRev)}</div>` : '') + (isCur || staffN ? '' : `<div class="s">💡 這家店還沒有幫手，請了幫手會賣更多</div>`);
       }
       const btn = isCur
         ? '<span class="tag">📍 我在這裡</span>'
@@ -3824,7 +3999,7 @@
         </div>`;
     }).join('');
     openModal('🗺️ 全台夜市地圖', `
-      <div class="note">每家分店都是一家新的店：桌子、幫手、升級都要重新準備。<br>你不在的分店，只要有請幫手，每天也會自己賺錢！</div>
+      <div class="note">每家店會一起開門做生意，賺的錢都算你的！<br>你不在的店，店長和幫手會幫你顧。開門後點右上角，就能去看別家店。<br>新的店要重新買桌子、請幫手喔。</div>
       ${html}
     `);
     qsa('[data-city]').forEach(btn => {
@@ -3840,11 +4015,8 @@
           playSfx('goal'); spawnConfetti(70);
           showToast(`🎉 ${c.name} 的新店開張了！`, 'good');
         }
-        if (state.inPrepPhase) {
-          if (switchShop(c.id) && owned) { playSfx('pop'); showToast(`🚚 來到 ${c.name} 的店！`, 'info'); }
-        } else {
-          showToast('🌙 要等今天打烊後，才能去別家店喔', 'info');
-        }
+        if (!state.inPrepPhase && !bgLive[c.id]) openBranchLive(c.id);
+        if (switchShop(c.id) && owned) { playSfx('pop'); showToast(`🚚 來到 ${c.name} 的店！`, 'info'); }
         checkGoals(); saveGame(true); updateHUD(); openMapModal();
       };
     });
@@ -3899,7 +4071,7 @@
       try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
       state = createInitialState();
       shownCash = state.cash;
-      particles = []; floatingTexts = []; flyers = [];
+      particles = []; floatingTexts = []; flyers = []; bgLive = {};
       generateApplicants();
       buildBackground(); textCache.delete('prep-shops');
       setHidden('prep-overlay', false);
@@ -3952,6 +4124,14 @@
   };
   $('quiz-next').onclick = closeQuiz;
   $('quiz-say').onclick = () => { if (quiz) speak(quiz.say, quiz.lang, true); };
+  // 營業中：點右上角的分店，可以去看那家店（店長和幫手正在忙）
+  $('shop-bar').addEventListener('pointerdown', e => {
+    const b = e.target.closest ? e.target.closest('[data-go]') : null;
+    if (!b || state.inPrepPhase || modalOpen || quizOpen) return;
+    e.preventDefault();
+    const c = CITIES.find(x => x.id === b.getAttribute('data-go'));
+    if (c && switchShop(c.id)) { playSfx('pop'); showToast(`🚚 來到 ${c.short}店！`, 'info'); updateHUD(); }
+  });
   $('prep-shops').onclick = e => {
     const b = e.target.closest ? e.target.closest('[data-go]') : null;
     if (!b || !state.inPrepPhase) return;
