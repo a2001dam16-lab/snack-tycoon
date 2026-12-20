@@ -155,6 +155,10 @@
     .how div { background: #fff; border: 3px solid var(--line); border-radius: 16px; padding: 8px 4px; font-size: 14px; line-height: 1.3; }
     .how .em { display: block; font-size: 30px; line-height: 1.2; }
     .tiny { margin: 8px 0 0; font-size: 14px; color: var(--ink-soft); }
+    .shops { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 0 0 8px; }
+    .chip { padding: 6px 12px; border-radius: 999px; background: #fff; border: 3px solid var(--line); font-size: 15px; box-shadow: 0 3px 0 var(--shadow); }
+    .chip.on { background: #fff0c9; border-color: #ffb020; color: #a8690a; }
+    .crowd { margin: 0 0 8px; font-size: 14px; color: #2b78c2; font-weight: 900; }
     @keyframes pop { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
     @keyframes wiggle { 0%, 100% { transform: translate(-50%, -50%) rotate(-2deg); } 50% { transform: translate(-50%, -54%) rotate(2deg); } }
     @keyframes bobble { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
@@ -298,6 +302,8 @@
             <div id="prep-badge" class="badge">☀️ 第 1 天・準備開店</div>
             <h1>全台台味小吃大亨</h1>
             <p class="where">📍 <span id="prep-city">台中逢甲夜市</span>　🪑 <span id="prep-seats">2 張桌子</span></p>
+            <div id="prep-shops" class="shops hidden"></div>
+            <p id="prep-crowd" class="crowd"></p>
             <div id="prep-how" class="how">
               <div><span class="em">🔥</span>一直點鍋子<br>煮更快</div>
               <div><span class="em">🛎️</span>點餐點<br>送給客人</div>
@@ -354,13 +360,43 @@
   const DAILY_INTEREST_RATE = 0.005;
   const TAU = Math.PI * 2;
 
+  // pattern：一天五個時段的人潮倍率；big：大團客人多的機率；wave：人潮一波一波來
   const CITIES = [
-    { id: 'taichung', icon: '🎡', name: '台中逢甲夜市', rent: 400, priceMult: 1.0, trafficMult: 1.0, unlockCost: 0, passive: 0, desc: '大學旁邊的熱鬧夜市，最適合第一次開店！' },
-    { id: 'tainan', icon: '🌺', name: '台南花園夜市', rent: 700, priceMult: 1.15, trafficMult: 1.25, unlockCost: 45000, passive: 2200, desc: '美食之都！客人比較多，東西可以賣貴一點。' },
-    { id: 'taipei', icon: '🏙️', name: '台北寧夏夜市', rent: 1200, priceMult: 1.38, trafficMult: 1.35, unlockCost: 95000, passive: 4500, desc: '房租最貴，但是價錢可以賣最高。' },
-    { id: 'kaohsiung', icon: '⚓', name: '高雄六合夜市', rent: 900, priceMult: 1.25, trafficMult: 1.4, unlockCost: 130000, passive: 5800, desc: '港口邊的觀光夜市，常常有一大群客人。' },
-    { id: 'hualien', icon: '⛰️', name: '花蓮東大門夜市', rent: 800, priceMult: 1.3, trafficMult: 1.45, unlockCost: 180000, passive: 7500, desc: '有山有海的觀光勝地，客人超級多！' }
+    { id: 'taichung', icon: '🎡', name: '台中逢甲夜市', short: '台中', rent: 400, priceMult: 1.0, trafficMult: 1.0, unlockCost: 0,
+      pattern: { morning: 1, noon: 1, afternoon: 1, evening: 1, night: 1 }, big: 0, wave: false,
+      desc: '大學旁邊的熱鬧夜市，最適合第一次開店！', crowd: '👥 中午和晚上人最多' },
+    { id: 'tainan', icon: '🌺', name: '台南花園夜市', short: '台南', rent: 700, priceMult: 1.15, trafficMult: 1.25, unlockCost: 45000,
+      pattern: { morning: 0.45, noon: 0.7, afternoon: 0.9, evening: 1.3, night: 2.6 }, big: 0, wave: false,
+      desc: '美食之都！東西可以賣貴一點。', crowd: '🌙 白天人少，越晚人越多' },
+    { id: 'taipei', icon: '🏙️', name: '台北寧夏夜市', short: '台北', rent: 1200, priceMult: 1.38, trafficMult: 1.35, unlockCost: 95000,
+      pattern: { morning: 1.5, noon: 1.5, afternoon: 0.4, evening: 1.1, night: 0.9 }, big: 0, wave: false,
+      desc: '房租最貴，但是價錢可以賣最高。', crowd: '💼 上班族很多：早上和中午超忙，下午很閒' },
+    { id: 'kaohsiung', icon: '⚓', name: '高雄六合夜市', short: '高雄', rent: 900, priceMult: 1.25, trafficMult: 1.3, unlockCost: 130000,
+      pattern: { morning: 0.9, noon: 0.9, afternoon: 1.4, evening: 0.9, night: 1.1 }, big: 0.3, wave: false,
+      desc: '港口邊的觀光夜市。', crowd: '🚌 觀光團很多：常常一大群人一起來（要有大桌子）' },
+    { id: 'hualien', icon: '⛰️', name: '花蓮東大門夜市', short: '花蓮', rent: 800, priceMult: 1.3, trafficMult: 1.5, unlockCost: 180000,
+      pattern: { morning: 1, noon: 1, afternoon: 1, evening: 1, night: 1 }, big: 0.1, wave: true,
+      desc: '有山有海的觀光勝地。', crowd: '🚂 火車到站才有人：一下子來一大堆，一下子又沒人' }
   ];
+  // 每個夜市的畫風
+  const THEMES = {
+    taichung: { floor: 'check', floorA: '#ffeccb', floorB: '#ffe0ad', wall: '#dbf5ee', wallLine: 'rgba(255,255,255,0.85)', trim: '#9fdccb', counter: '#ff8a65',
+      walkA: '#cdd8e3', walkB: '#e4ebf2', curb: '#ff6b5e', awnTop: '#e8503a', awnA: '#ff6b5e', awnB: '#fff8ea', signA: '#ff8a65', signB: '#ff5a4e', signInk: '#c93f30',
+      lantern: '#ff5a4e', plantL: '🪴', plantR: '🪴', wallA: '🧺', wallB: '🥬', sky: ['🎡', '🎈'] },
+    tainan: { floor: 'brick', floorA: '#f3d2b0', floorB: '#e7b98d', wall: '#f8e7c6', wallLine: 'rgba(190,140,80,0.35)', trim: '#b5763c', counter: '#b5482e',
+      walkA: '#d9cbb8', walkB: '#eadfce', curb: '#b5482e', awnTop: '#8f2a1c', awnA: '#c63b2a', awnB: '#ffd76a', signA: '#e0a12c', signB: '#c2571f', signInk: '#7a2c12',
+      lantern: '#e23b2e', plantL: '🎋', plantR: '🌺', wallA: '🏮', wallB: '🧧', sky: ['⛩️', '🏯'] },
+    taipei: { floor: 'tile', floorA: '#e6eaf5', floorB: '#d3daec', wall: '#3d4a7c', wallLine: 'rgba(255,255,255,0.14)', trim: '#ff7fae', counter: '#7a5cff',
+      walkA: '#b9c0d4', walkB: '#d5dae8', curb: '#7a5cff', awnTop: '#4a36b8', awnA: '#7a5cff', awnB: '#ffd1e6', signA: '#4aa8ff', signB: '#7a5cff', signInk: '#2a2470',
+      lantern: '#ff7fae', plantL: '🚦', plantR: '🌆', wallA: '📺', wallB: '🧋', sky: ['🏙️', '🚇'] },
+    kaohsiung: { floor: 'plank', floorA: '#e6f5fb', floorB: '#cfeaf6', wall: '#f2faff', wallLine: 'rgba(74,168,255,0.28)', trim: '#2b78c2', counter: '#2b78c2',
+      walkA: '#c8dfe9', walkB: '#e2f1f7', curb: '#2b78c2', awnTop: '#1f5fa0', awnA: '#2b86d9', awnB: '#ffffff', signA: '#3fb6e8', signB: '#2b78c2', signInk: '#174a80',
+      lantern: '#ffb020', plantL: '🌴', plantR: '⚓', wallA: '🛟', wallB: '🐟', sky: ['🚢', '🌊'] },
+    hualien: { floor: 'plank', floorA: '#ecf3d6', floorB: '#dbe8b8', wall: '#ead6ae', wallLine: 'rgba(140,95,45,0.3)', trim: '#8a5a2b', counter: '#3f9e58',
+      walkA: '#cfd9c2', walkB: '#e3ead9', curb: '#3f9e58', awnTop: '#2d7a42', awnA: '#3fa35a', awnB: '#fff8ea', signA: '#58c06f', signB: '#2f8f4c', signInk: '#1d5a30',
+      lantern: '#ffc533', plantL: '🌲', plantR: '🌻', wallA: '🍠', wallB: '🌽', sky: ['⛰️', '🚂'] }
+  };
+  const theme = () => THEMES[state.currentCityId] || THEMES.taichung;
 
   const DEFAULT_DISHES = [
     { id: 'lurou', name: '滷肉飯', emoji: '🍚', price: 65, cost: 20, cookTime: 3.0, active: true, sold: 0, custom: false },
@@ -460,6 +496,7 @@
       hints: true,
       currentCityId: 'taichung',
       unlockedCities: ['taichung'],
+      shops: {},                 // 其他分店（現在這家店的資料直接放在 state 裡）
       inPrepPhase: true,
       paused: false,
       speed: 1,
@@ -680,6 +717,7 @@
         muted,
         currentCityId: state.currentCityId,
         unlockedCities: state.unlockedCities,
+        shops: state.shops,
         upgrades: state.upgrades,
         tables: state.tables.map(t => ({ id: t.id, cap: t.cap })),
         dishes: state.dishes,
@@ -729,6 +767,30 @@
       const unlocked = Array.isArray(p.unlockedCities) ? p.unlockedCities.filter(cityOk) : [];
       if (!unlocked.includes('taichung')) unlocked.unshift('taichung');
       const up = p.upgrades || {};
+      // 其他分店：每家店有自己的桌子、幫手、升級、評價
+      const curId = cityOk(p.currentCityId) && unlocked.includes(p.currentCityId) ? p.currentCityId : 'taichung';
+      const shopIn = sh => ({
+        tables: (Array.isArray(sh.tables) && sh.tables.length ? sh.tables.slice(0, 6) : [{ cap: 2 }, { cap: 2 }, { cap: 2 }]).map(t => ({ cap: [2, 4, 6].includes(t.cap) ? t.cap : 2 })),
+        chefs: Array.isArray(sh.chefs) ? sh.chefs.slice(0, 3).map(staffIn) : [],
+        waiters: Array.isArray(sh.waiters) ? sh.waiters.slice(0, 4).map(staffIn) : [],
+        upgrades: {
+          stoveLv: clamp(num(sh.upgrades && sh.upgrades.stoveLv, 1), 1, 10), fanLv: clamp(num(sh.upgrades && sh.upgrades.fanLv, 1), 1, 10),
+          toiletLv: clamp(num(sh.upgrades && sh.upgrades.toiletLv, 1), 1, 10)
+        },
+        rating: clamp(num(sh.rating, 4), 1, 5), toiletDirt: clamp(num(sh.toiletDirt, 0), 0, 100),
+        campaigns: Array.isArray(sh.campaigns) ? sh.campaigns.filter(c => c && c.daysLeft > 0) : []
+      });
+      const shops = {};
+      unlocked.forEach((id, i) => {
+        if (id === curId) return;
+        if (p.shops && p.shops[id] && typeof p.shops[id] === 'object') { shops[id] = shopIn(p.shops[id]); return; }
+        // 舊版存檔沒有分店資料：送一家已經有兩位幫手的小店，才不會突然沒有分店收入
+        const sh = freshShop();
+        sh.tables.push({ cap: 4 });
+        sh.chefs.push({ id: 9000 + i * 2, name: '分店廚師', trait: '', speed: 1, wage: 200, stamina: 100, shirt: '#ff9838', days: 0 });
+        sh.waiters.push({ id: 9001 + i * 2, name: '分店店員', trait: '', speed: 1, wage: 200, stamina: 100, shirt: '#4aa8ff', days: 0 });
+        shops[id] = sh;
+      });
       state = {
         ...base,
         day: Math.max(1, num(p.day, 1)),
@@ -743,6 +805,7 @@
         speed: SPEEDS.some(s => s.v === p.speed) ? p.speed : 1,
         currentCityId: cityOk(p.currentCityId) && unlocked.includes(p.currentCityId) ? p.currentCityId : 'taichung',
         unlockedCities: unlocked,
+        shops,
         upgrades: {
           stoveLv: clamp(num(up.stoveLv, 1), 1, 10), fanLv: clamp(num(up.fanLv, 1), 1, 10), toiletLv: clamp(num(up.toiletLv, 1), 1, 10)
         },
@@ -781,6 +844,57 @@
   function getCurrentCity() {
     return CITIES.find(c => c.id === state.currentCityId) || CITIES[0];
   }
+  // ---- 分店：每家店各自經營 ----
+  function freshShop() {
+    return { tables: [{ cap: 2 }, { cap: 2 }, { cap: 2 }], chefs: [], waiters: [], upgrades: { stoveLv: 1, fanLv: 1, toiletLv: 1 }, rating: 4.0, toiletDirt: 0, campaigns: [] };
+  }
+  function packShop() {
+    const st = u => ({ id: u.id, name: u.name, trait: u.trait, speed: u.speed, wage: u.wage, stamina: 100, shirt: u.shirt, days: u.days || 0 });
+    return {
+      tables: state.tables.map(t => ({ cap: t.cap })), chefs: state.chefs.map(st), waiters: state.waiters.map(st),
+      upgrades: { ...state.upgrades }, rating: state.rating, toiletDirt: state.toilet.dirt, campaigns: state.activeCampaigns || []
+    };
+  }
+  function applyShop(sh) {
+    state.tables = sh.tables.map((t, i) => makeTable(i, t.cap));
+    state.chefs = sh.chefs.map((c, i) => ({ ...c, x: COOK_X[i + 1] || COOK_X[3], y: COOK_Y, cooking: null, bob: i }));
+    state.waiters = sh.waiters.map((w, i) => ({ ...w, x: 250, y: 300 + i * 72, task: null, carrying: null, bob: i }));
+    state.upgrades = { ...sh.upgrades };
+    state.rating = sh.rating;
+    state.toilet = { dirt: sh.toiletDirt || 0 };
+    state.activeCampaigns = sh.campaigns || [];
+  }
+  // 換到另一家店（只能在開門前）
+  function switchShop(cityId) {
+    if (cityId === state.currentCityId || !state.unlockedCities.includes(cityId)) return false;
+    state.shops[state.currentCityId] = packShop();
+    const sh = state.shops[cityId] || freshShop();
+    delete state.shops[cityId];
+    state.currentCityId = cityId;
+    applyShop(sh);
+    state.customers = [];
+    state.boss.cooking = null;
+    generateApplicants();
+    buildBackground();
+    textCache.delete('prep-shops');
+    return true;
+  }
+  // 老闆不在的分店：要有幫手才會自己營業
+  function branchIncome(sh, city) {
+    const staff = sh.chefs.length + sh.waiters.length;
+    const seats = sh.tables.reduce((sum, t) => sum + t.cap, 0);
+    const wages = [...sh.chefs, ...sh.waiters].reduce((sum, u) => sum + (u.wage || 0), 0);
+    if (!staff) return { net: 0, closed: true, staff, seats };
+    const gross = Math.round(seats * 250 * city.priceMult * city.trafficMult * Math.min(1, 0.4 + 0.2 * staff) * (sh.rating / 5) / 10) * 10;
+    return { net: Math.max(0, gross - wages - city.rent), closed: false, staff, seats };
+  }
+  function branchResults() {
+    return Object.keys(state.shops)
+      .filter(id => state.unlockedCities.includes(id) && id !== state.currentCityId)
+      .map(id => { const city = CITIES.find(c => c.id === id); return city ? { city, ...branchIncome(state.shops[id], city) } : null; })
+      .filter(Boolean);
+  }
+
   function getDailyInterest() {
     return Math.round(state.debt * DAILY_INTEREST_RATE);
   }
@@ -1027,8 +1141,9 @@
     const city = getCurrentCity();
     const wages = getDailyWages();
     const interest = getDailyInterest();
-    const passive = CITIES.filter(c => c.id !== state.currentCityId && state.unlockedCities.includes(c.id))
-      .reduce((s, c) => s + c.passive, 0);
+    const branches = branchResults();
+    const passive = branches.reduce((sum, b) => sum + b.net, 0);
+    const closedBranches = branches.filter(b => b.closed);
     const totalExpense = state.todayFoodCost + wages + city.rent + interest;
     const netProfit = state.todayRevenue + passive - totalExpense;
     state.cash += passive - (wages + city.rent + interest);
@@ -1047,6 +1162,7 @@
     state.tables.forEach(t => { t.occupantIds = []; t.dirty = false; });
     state.boss.cooking = null;
     const levelUps = [];
+    Object.values(state.shops).forEach(sh => [...sh.chefs, ...sh.waiters].forEach(u => { u.days = (u.days || 0) + 1; }));
     [...state.chefs, ...state.waiters].forEach(u => {
       const before = staffLv(u);
       u.days = (u.days || 0) + 1;
@@ -1096,7 +1212,7 @@
       <details class="more"><summary>🧾 看今天的帳本</summary>
       <div class="ledger">
         ${line('🧾 今天賣出', `+${money(state.todayRevenue)}`, 'plus')}
-        ${passive > 0 ? line('🏪 其他夜市分店賺的', `+${money(passive)}`, 'plus') : ''}
+        ${branches.map(b => b.closed ? line(`🏪 ${b.city.short}店（沒有幫手，沒開）`, '$0', '') : line(`🏪 ${b.city.short}店自己賺的`, `+${money(b.net)}`, 'plus')).join('')}
         ${line('🥬 買菜的錢', `-${money(state.todayFoodCost)}`, 'minus')}
         ${wages > 0 ? line(`🧑‍🍳 幫手的薪水（${state.chefs.length + state.waiters.length} 人）`, `-${money(wages)}`, 'minus') : ''}
         ${line('🏠 店面房租', `-${money(city.rent)}`, 'minus')}
@@ -1104,6 +1220,7 @@
         <div class="sum"><span>今天總共${netProfit >= 0 ? '賺了' : '少了'}</span><span class="${netProfit >= 0 ? 'plus' : 'minus'}">${money(Math.abs(netProfit))}</span></div>
       </div>
       </details>
+      ${closedBranches.length ? `<div class="note">🏪 ${closedBranches.map(b => b.city.short + '店').join('、')}沒有幫手，今天沒有營業。去那家店請幫手，你不在的時候它也會自己賺錢！</div>` : ''}
       ${autoLoan > 0 ? `<div class="note">🐷 錢不夠付帳，小豬銀行先借你 <b>${money(autoLoan)}</b>。記得之後要還喔！</div>` : ''}
       <div class="note" style="text-align:center">🎯 下一個目標：${esc(goalLabel())}</div>
       <button id="btn-next-day" class="btn block c-orange bobble">▶️ 再玩一天！（第 ${state.day} 天）</button>
@@ -1124,8 +1241,9 @@
     const maxCap = Math.max(...state.tables.map(t => t.cap), 2);
     const isTour = state.activeEvent && state.activeEvent.id === 'tour';
     let partySize = 1 + (Math.random() < 0.6 ? 1 : 0);
-    if (maxCap >= 4 && Math.random() < (isTour ? 0.5 : 0.3)) partySize = 3 + (Math.random() < 0.5 ? 1 : 0);
-    if (maxCap >= 6 && Math.random() < (isTour ? 0.35 : 0.16)) partySize = 5 + (Math.random() < 0.5 ? 1 : 0);
+    const bigBonus = getCurrentCity().big || 0;
+    if (maxCap >= 4 && Math.random() < (isTour ? 0.5 : 0.3) + bigBonus) partySize = 3 + (Math.random() < 0.5 ? 1 : 0);
+    if (maxCap >= 6 && Math.random() < (isTour ? 0.35 : 0.16) + bigBonus * 0.6) partySize = 5 + (Math.random() < 0.5 ? 1 : 0);
     // 大團只能坐大桌：已經有大團在排隊等大桌時，就先來小團，不然排隊區會被塞住、小桌子空著沒人坐
     if (partySize > 2) {
       const bigTables = state.tables.filter(t => t.cap >= partySize).length;
@@ -1603,7 +1721,10 @@
     const city = getCurrentCity();
     const ratingMult = 0.8 + state.rating * 0.06;
     const eventMult = state.activeEvent && state.activeEvent.id === 'festival' ? 1.35 : 1.0;
-    state.spawnTimer -= sdt * period.traffic * city.trafficMult * getMarketingMult() * ratingMult * eventMult;
+    const patMult = (city.pattern && city.pattern[period.key]) || (period.key === 'last' || period.key === 'closing' ? 0 : 1);
+    // 一波一波的人潮：火車到站時很多人，其他時間很少
+    const waveMult = city.wave ? (Math.sin((state.clockMinutes - 600) / 720 * TAU * 4.5) > 0.15 ? 2.3 : 0.25) : 1;
+    state.spawnTimer -= sdt * period.traffic * city.trafficMult * getMarketingMult() * ratingMult * eventMult * patMult * waveMult;
     if (state.spawnTimer <= 0) {
       if (state.clockMinutes < LAST_ORDER) {
         const idx = passersby.findIndex(p => p.y > 240 && p.y < 560);
@@ -1729,6 +1850,7 @@
 
   // ---- 不會動的背景（只在視窗大小改變時重畫一次） ----
   function buildBackground() {
+    const th = theme();
     const main = ctx;
     ctx = bgCtx;
     ctx.setTransform(bgCanvas.width / W, 0, 0, bgCanvas.height / H, 0, 0);
@@ -1736,7 +1858,7 @@
 
     // 人行道
     const side = ctx.createLinearGradient(0, 0, 82, 0);
-    side.addColorStop(0, '#cdd8e3'); side.addColorStop(1, '#e4ebf2');
+    side.addColorStop(0, th.walkA); side.addColorStop(1, th.walkB);
     ctx.fillStyle = side;
     ctx.fillRect(0, 0, 82, H);
     ctx.strokeStyle = 'rgba(120,140,165,0.28)'; ctx.lineWidth = 2;
@@ -1746,33 +1868,50 @@
       ctx.beginPath(); ctx.moveTo(vx, y); ctx.lineTo(vx, y + 44); ctx.stroke();
     }
     for (let y = 0, i = 0; y < H; y += 34, i++) {
-      ctx.fillStyle = i % 2 === 0 ? '#ff6b5e' : '#ffffff';
+      ctx.fillStyle = i % 2 === 0 ? th.curb : '#ffffff';
       ctx.fillRect(74, y, 8, 34);
     }
 
     // 廚房磁磚牆
-    ctx.fillStyle = '#dbf5ee';
+    ctx.fillStyle = th.wall;
     ctx.fillRect(82, 96, W - 82, 82);
-    ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2;
+    ctx.strokeStyle = th.wallLine; ctx.lineWidth = 2;
     for (let x = 82; x < W; x += 28) { ctx.beginPath(); ctx.moveTo(x, 96); ctx.lineTo(x, 176); ctx.stroke(); }
     for (let y = 96; y < 176; y += 28) { ctx.beginPath(); ctx.moveTo(82, y); ctx.lineTo(W, y); ctx.stroke(); }
-    ctx.fillStyle = '#9fdccb';
+    ctx.fillStyle = th.trim;
     ctx.fillRect(82, 170, W - 82, 8);
 
     // 奶油色方格地板
-    ctx.fillStyle = '#ffeccb';
+    ctx.fillStyle = th.floorA;
     ctx.fillRect(82, 178, W - 82, H - 178);
-    ctx.fillStyle = '#ffe0ad';
-    for (let x = 82, i = 0; x < W; x += 62, i++) {
-      for (let y = 178, j = 0; y < H; y += 62, j++) {
-        if ((i + j) % 2 === 0) ctx.fillRect(x, y, 62, 62);
+    ctx.fillStyle = th.floorB;
+    if (th.floor === 'brick') {            // 紅磚地
+      for (let y = 178, j = 0; y < H; y += 32, j++) {
+        for (let x = 82 - (j % 2) * 40; x < W; x += 80) ctx.fillRect(Math.max(82, x + 3), y + 3, x + 3 < 82 ? x + 77 - 82 : 74, 26);
+      }
+    } else if (th.floor === 'plank') {     // 木板地
+      for (let y = 178, j = 0; y < H; y += 42, j++) {
+        if (j % 2 === 0) ctx.fillRect(82, y, W - 82, 42);
+        ctx.fillStyle = 'rgba(120,90,50,0.10)';
+        for (let x = 82 + (j % 3) * 70; x < W; x += 210) ctx.fillRect(x, y, 3, 42);
+        ctx.fillStyle = th.floorB;
+      }
+    } else if (th.floor === 'tile') {      // 大片磁磚
+      for (let x = 82, i = 0; x < W; x += 94, i++) {
+        for (let y = 178, j = 0; y < H; y += 94, j++) { ctx.fillRect(x + 4, y + 4, 86, 86); }
+      }
+    } else {                               // 方格地
+      for (let x = 82, i = 0; x < W; x += 62, i++) {
+        for (let y = 178, j = 0; y < H; y += 62, j++) {
+          if ((i + j) % 2 === 0) ctx.fillRect(x, y, 62, 62);
+        }
       }
     }
 
     // 料理台
     ctx.fillStyle = 'rgba(120,70,20,0.16)';
     rr(244, 184, 720, 62, 14); ctx.fill();
-    ctx.fillStyle = '#ff8a65';
+    ctx.fillStyle = th.counter;
     rr(240, 204, 720, 36, 12); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,0.25)';
     for (let x = 262; x < 950; x += 36) { rr(x, 219, 16, 15, 4); ctx.fill(); }
@@ -2232,12 +2371,17 @@
       });
     }
 
+    const th = theme();
+    // 遠方的風景（每個夜市不一樣）
+    drawEmoji(th.sky[0], 232, 50, 42);
+    drawEmoji(th.sky[1], 968, 52, 38);
+
     // 2. 背景（地板、牆、料理台、人行道）
     ctx.drawImage(bgCanvas, 0, 0, W, H);
 
     // 3. 牆上裝飾：菜籃、今日菜單、時鐘
-    drawEmoji('🧺', 150, 150, 42);
-    drawEmoji('🥬', 198, 158, 28);
+    drawEmoji(th.wallA, 150, 150, 42);
+    drawEmoji(th.wallB, 198, 158, 28);
     ctx.fillStyle = '#c98a35';
     rr(660, 116, 290, 50, 10); ctx.fill();
     ctx.fillStyle = '#2f7d5b';
@@ -2295,17 +2439,17 @@
     });
 
     // 5. 遮雨棚、招牌、燈籠
-    ctx.fillStyle = '#e8503a';
+    ctx.fillStyle = th.awnTop;
     ctx.fillRect(82, 70, W - 82, 6);
     for (let x = 82, i = 0; x < W; x += 40, i++) {
-      ctx.fillStyle = i % 2 === 0 ? '#ff6b5e' : '#fff8ea';
+      ctx.fillStyle = i % 2 === 0 ? th.awnA : th.awnB;
       ctx.fillRect(x, 76, 40, 21);
       ctx.beginPath(); ctx.arc(x + 20, 96, 20, 0, Math.PI); ctx.fill();
     }
     ctx.fillStyle = 'rgba(110,65,20,0.2)';
     rr(354, 14, 500, 56, 18); ctx.fill();
     const signGrad = ctx.createLinearGradient(0, 8, 0, 64);
-    signGrad.addColorStop(0, '#ff8a65'); signGrad.addColorStop(1, '#ff5a4e');
+    signGrad.addColorStop(0, th.signA); signGrad.addColorStop(1, th.signB);
     ctx.fillStyle = signGrad;
     rr(350, 8, 500, 56, 18); ctx.fill();
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.stroke();
@@ -2315,7 +2459,7 @@
       circle(372 + i * 38, 13, 3); ctx.fill();
       circle(372 + i * 38, 59, 3); ctx.fill();
     }
-    labelOutlined(`${getCurrentCity().name}・小吃攤`, 600, 37, 27, '#fff', '#c93f30', 5);
+    labelOutlined(`${getCurrentCity().name}・小吃攤`, 600, 37, 27, '#fff', th.signInk, 5);
     drawEmoji(getCurrentCity().icon, 386, 36, 28);
     drawEmoji('🍜', 814, 36, 28);
 
@@ -2323,7 +2467,7 @@
       const sway = Math.sin(T * 1.8 + idx) * 4;
       ctx.strokeStyle = '#e0a200'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx + sway, 30); ctx.stroke();
-      ctx.fillStyle = '#ff5a4e';
+      ctx.fillStyle = th.lantern;
       oval(lx + sway, 50, 17, 20); ctx.fill();
       ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1.5;
       oval(lx + sway, 50, 9, 20); ctx.stroke();
@@ -2335,8 +2479,8 @@
     });
 
     // 6. 桌椅、洗手間、招財貓、盆栽
-    drawEmoji('🪴', 214, 226, 44);
-    drawEmoji('🪴', 1166, 232, 44);
+    drawEmoji(th.plantL, 214, 226, 44);
+    drawEmoji(th.plantR, 1166, 232, 44);
     for (let i = state.tables.length; i < TABLE_SLOTS.length; i++) {
       const sl = TABLE_SLOTS[i];
       ctx.strokeStyle = 'rgba(201,130,43,0.4)'; ctx.lineWidth = 3;
@@ -2657,6 +2801,14 @@
     if (state.inPrepPhase) {
       setText('prep-badge', `☀️ 第 ${state.day} 天・準備開店`);
       setText('prep-city', getCurrentCity().name);
+      setText('prep-crowd', getCurrentCity().crowd);
+      const shopsKey = state.unlockedCities.join(',') + '|' + state.currentCityId;
+      if (textCache.get('prep-shops') !== shopsKey) {
+        textCache.set('prep-shops', shopsKey);
+        $('prep-shops').innerHTML = state.unlockedCities.length < 2 ? '' : CITIES.filter(c => state.unlockedCities.includes(c.id))
+          .map(c => `<button data-go="${c.id}" class="chip ${c.id === state.currentCityId ? 'on' : ''}">${c.icon} ${c.short}店</button>`).join('');
+      }
+      setHidden('prep-shops', state.unlockedCities.length < 2);
       setText('prep-seats', `${state.tables.length} 張桌子`);
       setText('prep-goal', `🎯 目標：${goalLabel()}`);
       setHidden('prep-how', state.day > 2);
@@ -3035,24 +3187,32 @@
     const html = CITIES.map(c => {
       const unlocked = state.unlockedCities.includes(c.id);
       const isCur = state.currentCityId === c.id;
+      const sh = isCur ? packShop() : state.shops[c.id];
+      let info = '';
+      if (unlocked && sh) {
+        const b = branchIncome(sh, c);
+        info = `<div class="s">🪑 ${sh.tables.length} 張桌子　🧑‍🍳 ${b.staff} 位幫手　⭐ ${sh.rating.toFixed(1)}</div>` +
+          (isCur ? '' : `<div class="s">${b.closed ? '😴 這家店沒有幫手，你不在的時候不會營業' : `🏪 你不在的時候，每天大約自己賺 ${money(b.net)}`}</div>`);
+      }
       const btn = isCur
         ? '<span class="tag">📍 我在這裡</span>'
         : unlocked
-          ? `<button data-city="${c.id}" class="btn c-blue">去這裡<br>開店</button>`
+          ? `<button data-city="${c.id}" class="btn c-blue">去這家店</button>`
           : `<button data-city="${c.id}" class="btn c-orange ${poor(c.unlockCost)}">開新店<br>${money(c.unlockCost)}</button>`;
       return `
         <div class="row ${isCur ? 'on' : ''}">
           <div class="big">${unlocked ? c.icon : '🔒'}</div>
           <div class="grow">
             <div class="t">${c.name}</div>
-            <div class="s">${c.desc}</div>
-            <div class="s">🏠 房租每天 ${money(c.rent)}${c.passive ? `　🏪 不在這裡時每天幫你賺 ${money(c.passive)}` : ''}</div>
+            <div class="s">${c.desc}　🏠 房租每天 ${money(c.rent)}</div>
+            <div class="s" style="color:#2b78c2">${c.crowd}</div>
+            ${info}
           </div>
           ${btn}
         </div>`;
     }).join('');
     openModal('🗺️ 全台夜市地圖', `
-      <div class="note">開了新店以後，你不在的那些店也會每天自動幫你賺錢喔！</div>
+      <div class="note">每家分店都是一家新的店：桌子、幫手、升級都要重新準備。<br>你不在的分店，只要有請幫手，每天也會自己賺錢！</div>
       ${html}
     `);
     qsa('[data-city]').forEach(btn => {
@@ -3064,14 +3224,14 @@
           if (!canPay(c.unlockCost)) return;
           state.cash -= c.unlockCost;
           state.unlockedCities.push(c.id);
+          state.shops[c.id] = freshShop();
           playSfx('goal'); spawnConfetti(70);
           showToast(`🎉 ${c.name} 的新店開張了！`, 'good');
         }
         if (state.inPrepPhase) {
-          state.currentCityId = c.id;
-          if (owned) { playSfx('pop'); showToast(`🚚 搬到 ${c.name} 囉！`, 'info'); }
+          if (switchShop(c.id) && owned) { playSfx('pop'); showToast(`🚚 來到 ${c.name} 的店！`, 'info'); }
         } else {
-          showToast('🌙 要等今天打烊後，才能搬去別的夜市喔', 'info');
+          showToast('🌙 要等今天打烊後，才能去別家店喔', 'info');
         }
         checkGoals(); saveGame(true); updateHUD(); openMapModal();
       };
@@ -3119,6 +3279,7 @@
       shownCash = state.cash;
       particles = []; floatingTexts = []; flyers = [];
       generateApplicants();
+      buildBackground(); textCache.delete('prep-shops');
       setHidden('prep-overlay', false);
       closeModal(); updateHUD();
       showToast('🌱 重新開始囉！', 'info');
@@ -3143,6 +3304,7 @@
         localStorage.setItem(SAVE_KEY, txt);
         if (loadGame(false)) {
           generateApplicants();
+          buildBackground(); textCache.delete('prep-shops');
           setHidden('prep-overlay', false);
           closeModal(); updateHUD();
         }
@@ -3155,6 +3317,12 @@
   // =========================================================================
   const bindOpen = (id, fn) => { $(id).onclick = () => { ensureAudio(); playSfx('tap'); fn(); }; };
   $('btn-start-day').onclick = startDay;
+  $('prep-shops').onclick = e => {
+    const b = e.target.closest ? e.target.closest('[data-go]') : null;
+    if (!b || !state.inPrepPhase) return;
+    const c = CITIES.find(x => x.id === b.getAttribute('data-go'));
+    if (c && switchShop(c.id)) { playSfx('pop'); showToast(`🚚 來到 ${c.name} 的店！`, 'info'); saveGame(true); updateHUD(); }
+  };
   bindOpen('btn-bank', openBankModal);
   bindOpen('btn-debt', openBankModal);
   bindOpen('btn-marketing', openMarketingModal);
