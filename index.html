@@ -158,6 +158,41 @@
     .shops { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 0 0 8px; }
     .chip { padding: 6px 12px; border-radius: 999px; background: #fff; border: 3px solid var(--line); font-size: 15px; box-shadow: 0 3px 0 var(--shadow); }
     .chip.on { background: #fff0c9; border-color: #ffb020; color: #a8690a; }
+    /* ---- 國小學習模式 ---- */
+    #pill-learn { display: none; border-color: #9ad0ff; }
+    #pill-learn b { color: #2b78c2; }
+    body.kid #pill-learn { display: flex; }
+    body.kid #btn-menu, body.kid #btn-marketing, body.kid #btn-map, body.kid #btn-bank, body.kid #btn-debt, body.kid .pill-today, body.kid details.more { display: none !important; }
+    #quiz { position: absolute; inset: 0; z-index: 11; border-radius: 22px; background: rgba(255, 248, 234, .86); display: flex; align-items: center; justify-content: center; padding: 8px; }
+    #quiz.hidden { display: none; }
+    .quiz-card { width: 100%; max-width: 560px; max-height: 100%; overflow-y: auto; background: #fffdf6; border: 5px solid #fff; border-radius: 28px; padding: 12px 16px 14px; text-align: center;
+      box-shadow: 0 8px 0 rgba(120, 70, 20, .22), 0 18px 40px rgba(80, 40, 10, .25); animation: pop .25s cubic-bezier(.2, 1.4, .4, 1); }
+    .quiz-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    #quiz-q { font-size: 22px; font-weight: 900; line-height: 1.45; }
+    #quiz-q .q-big { font-size: 46px; line-height: 1.25; letter-spacing: 2px; margin: 2px 0; color: #e8503a; font-variant-numeric: tabular-nums; }
+    #quiz-q .q-emo { font-size: 38px; line-height: 1.3; letter-spacing: 4px; word-break: break-all; }
+    #quiz-q ruby { font-size: 58px; margin: 0 4px; color: #3b2a1a; }
+    #quiz-q rt { font-size: 19px; color: #2b78c2; font-weight: 900; }
+    #quiz-hint { margin: 6px 0 0; padding: 6px 8px; border-radius: 14px; background: #f1f8ff; border: 2px dashed #9ad0ff; font-size: 17px; font-weight: 900; line-height: 1.6; }
+    .qdot { display: inline-block; width: 15px; height: 15px; border-radius: 50%; margin: 1px 2px; vertical-align: middle; background: #ffc533; border: 2px solid #e0a200; }
+    .qdot.q-o { background: #ff9d6e; border-color: #e06a3a; }
+    .qdot.q-x { background: #e6e6e6; border-color: #bbb; opacity: .7; }
+    .dgap { display: inline-block; width: 8px; }
+    #quiz-ans { display: flex; gap: 10px; margin-top: 10px; }
+    .qa { flex: 1; min-height: 84px; padding: 4px; font-size: 34px; border-radius: 22px; background: #fff; border: 4px solid #ffd98a; box-shadow: 0 5px 0 var(--shadow); font-variant-numeric: tabular-nums; }
+    .qa:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--shadow); }
+    .qa.emo { font-size: 46px; }
+    .qa.ok { background: #d9f7e3; border-color: #3fc380; }
+    .qa.no { opacity: .4; animation: shake .3s; }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+    #quiz-fb { min-height: 30px; margin-top: 8px; font-size: 21px; font-weight: 900; color: #17995a; }
+    #quiz-fb.think { color: #2b78c2; }
+    #quiz-next { margin-top: 6px; }
+    @media (max-height: 560px) {
+      .quiz-card { padding: 6px 12px 8px; } #quiz-q { font-size: 17px; } #quiz-q .q-big { font-size: 32px; } #quiz-q .q-emo { font-size: 26px; }
+      #quiz-q ruby { font-size: 38px; } #quiz-q rt { font-size: 14px; } .qa { min-height: 54px; font-size: 26px; } .qa.emo { font-size: 32px; }
+      #quiz-fb { min-height: 22px; margin-top: 4px; font-size: 16px; } #quiz-hint { font-size: 14px; } .qdot { width: 11px; height: 11px; }
+    }
     .crowd { margin: 0 0 8px; font-size: 14px; color: #2b78c2; font-weight: 900; }
     @keyframes pop { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
     @keyframes wiggle { 0%, 100% { transform: translate(-50%, -50%) rotate(-2deg); } 50% { transform: translate(-50%, -54%) rotate(2deg); } }
@@ -271,6 +306,7 @@
     <div class="hud-stats">
       <div class="pill pill-cash" title="你的錢"><span class="ico">💰</span><b id="hud-cash">$0</b></div>
       <div class="pill pill-today hide-xs" title="今天賣了多少"><span class="ico">🧾</span><span class="lbl hide-s">今天</span><b id="hud-today">$0</b></div>
+      <div id="pill-learn" class="pill pill-learn" title="答對的題目"><span class="ico">🌟</span><b id="hud-learn">0</b></div>
       <div class="pill pill-star" title="客人給的星星"><span class="ico">⭐</span><b id="hud-rating">4.0</b></div>
       <div class="pill pill-day">
         <b id="hud-day">第 1 天</b>
@@ -309,9 +345,22 @@
               <div><span class="em">🛎️</span>點餐點<br>送給客人</div>
               <div><span class="em">💰</span>點桌子<br>收錢</div>
             </div>
+            <div id="prep-mode" class="shops"></div>
+            <p id="prep-learn-tip" class="crowd hidden">🧮 收錢的時候會出小題目，答對有 🌟 和獎金！</p>
             <div id="prep-goal" class="note" style="text-align:center;margin-bottom:10px"></div>
             <button id="btn-start-day" class="btn block c-orange bobble">🚀 開門做生意！</button>
             <p id="prep-tip" class="tiny hidden">有 <b style="color:#ff4d4d">!</b> 的按鈕可以買新東西喔！</p>
+          </div>
+        </div>
+
+        <div id="quiz" class="hidden">
+          <div class="quiz-card">
+            <div class="quiz-top"><span id="quiz-tag" class="badge">🧮 算算看</span><button id="quiz-say" class="tool" title="再唸一次">🔊</button></div>
+            <div id="quiz-q"></div>
+            <div id="quiz-hint" class="hidden"></div>
+            <div id="quiz-ans"></div>
+            <div id="quiz-fb"></div>
+            <button id="quiz-next" class="btn block c-green hidden">繼續 ▶️</button>
           </div>
         </div>
 
@@ -497,6 +546,7 @@
       currentCityId: 'taichung',
       unlockedCities: ['taichung'],
       shops: {},                 // 其他分店（現在這家店的資料直接放在 state 裡）
+      learn: { on: true, grade: 1, stars: 0, level: 0, streak: 0, miss: 0, today: 0, todayAsked: 0, stats: {} },   // 國小學習模式
       inPrepPhase: true,
       paused: false,
       speed: 1,
@@ -535,6 +585,7 @@
   let T = 0;               // 動畫用時間（秒）
   let shownCash = state.cash;
   let catHappy = 0;
+  let quizOpen = false, quiz = null, learnTaps = 0, learnSince = 0;
   let banner = null;       // 畫面中間的大字慶祝
   // 一天的長度（秒）：第一天最短，讓小朋友很快看到打烊的星星
   // 幫手做越久越熟練：上班滿 1、3、6、10 天升到 Lv.2～5，每升一級動作快 10%
@@ -636,6 +687,7 @@
     if (!audioCtx) return;
     if (muted || audioCtx.state !== 'running') { stopBgm(); return; }
     if (!bgmBuf) { buildBgm(); return; }
+    if (bgmGain) bgmGain.gain.value = quizOpen ? 0.25 : 1;   // 出題時音樂小聲一點，才聽得到題目
     if (bgmSrc) return;
     try {
       if (!bgmGain) { bgmGain = audioCtx.createGain(); bgmGain.gain.value = 1; bgmGain.connect(audioCtx.destination); }
@@ -718,6 +770,7 @@
         currentCityId: state.currentCityId,
         unlockedCities: state.unlockedCities,
         shops: state.shops,
+        learn: state.learn,
         upgrades: state.upgrades,
         tables: state.tables.map(t => ({ id: t.id, cap: t.cap })),
         dishes: state.dishes,
@@ -806,6 +859,16 @@
         currentCityId: cityOk(p.currentCityId) && unlocked.includes(p.currentCityId) ? p.currentCityId : 'taichung',
         unlockedCities: unlocked,
         shops,
+        learn: (() => {
+          const L = p.learn && typeof p.learn === 'object' ? p.learn : {};
+          const stats = {};
+          if (L.stats && typeof L.stats === 'object') Object.keys(L.stats).slice(0, 30).forEach(k => {
+            const v = L.stats[k];
+            if (Array.isArray(v)) stats[String(k).slice(0, 16)] = [Math.max(0, num(v[0], 0)), Math.max(0, num(v[1], 0))];
+          });
+          return { on: L.on !== false, grade: clamp(Math.round(num(L.grade, 1)), 1, 3), stars: Math.max(0, num(L.stars, 0)), level: clamp(Math.round(num(L.level, 0)), 0, 8),
+            streak: 0, miss: 0, today: 0, todayAsked: 0, stats };
+        })(),
         upgrades: {
           stoveLv: clamp(num(up.stoveLv, 1), 1, 10), fanLv: clamp(num(up.fanLv, 1), 1, 10), toiletLv: clamp(num(up.toiletLv, 1), 1, 10)
         },
@@ -1120,7 +1183,9 @@
     state.tables.forEach(t => { collectCoins(t, true); t.occupantIds = []; t.dirty = false; });
 
     // 每日隨機小事件（第 3 天起）
-    if (state.day >= 3 && Math.random() < 0.4) {
+    state.learn.today = 0; state.learn.todayAsked = 0;
+    learnTaps = 0; learnSince = 0;
+    if (!state.learn.on && state.day >= 3 && Math.random() < 0.4) {
       state.activeEvent = { ...pick(DAY_EVENTS) };
       if (state.activeEvent.id === 'clog') state.toilet.dirt = 95;
       showToast(`${state.activeEvent.name}！${state.activeEvent.desc}`, state.activeEvent.broken ? 'bad' : 'info');
@@ -1139,14 +1204,16 @@
     state.inPrepPhase = true;
     state.clockMinutes = 9.5 * 60;
     const city = getCurrentCity();
-    const wages = getDailyWages();
-    const interest = getDailyInterest();
+    const kid = state.learn.on;             // 學習模式：不用付房租、薪水、利息
+    const wages = kid ? 0 : getDailyWages();
+    const interest = kid ? 0 : getDailyInterest();
+    const rent = kid ? 0 : city.rent;
     const branches = branchResults();
     const passive = branches.reduce((sum, b) => sum + b.net, 0);
     const closedBranches = branches.filter(b => b.closed);
-    const totalExpense = state.todayFoodCost + wages + city.rent + interest;
+    const totalExpense = state.todayFoodCost + wages + rent + interest;
     const netProfit = state.todayRevenue + passive - totalExpense;
-    state.cash += passive - (wages + city.rent + interest);
+    state.cash += passive - (wages + rent + interest);
 
     // 錢不夠付帳時，小豬銀行先幫忙墊（不會破產，但要記得還）
     let autoLoan = 0;
@@ -1204,6 +1271,7 @@
       <div class="cheer">${cheer}</div>
       <div class="earn ${netProfit >= 0 ? 'plus' : 'minus'}"><small>今天${netProfit >= 0 ? '賺了' : '少了'}</small>${money(Math.abs(netProfit))}</div>
       ${starBonus > 0 ? `<div class="bonus">⭐ 星星獎金 +${money(starBonus)}</div>` : ''}
+      ${kid && state.learn.todayAsked > 0 ? `<div class="bonus" style="color:#2b78c2">🌟 今天答對 ${state.learn.today} 題（一共 ${state.learn.todayAsked} 題）</div>` : ''}
       ${levelUps.length ? `<div class="bonus" style="color:#7a5cff">🎓 幫手變熟練了！${esc(levelUps.join('、'))}</div>` : ''}
       <div class="tiles">
         <div class="tile"><div class="k">😋 開心的客人</div><div class="n plus">${served} 組</div></div>
@@ -1215,7 +1283,7 @@
         ${branches.map(b => b.closed ? line(`🏪 ${b.city.short}店（沒有幫手，沒開）`, '$0', '') : line(`🏪 ${b.city.short}店自己賺的`, `+${money(b.net)}`, 'plus')).join('')}
         ${line('🥬 買菜的錢', `-${money(state.todayFoodCost)}`, 'minus')}
         ${wages > 0 ? line(`🧑‍🍳 幫手的薪水（${state.chefs.length + state.waiters.length} 人）`, `-${money(wages)}`, 'minus') : ''}
-        ${line('🏠 店面房租', `-${money(city.rent)}`, 'minus')}
+        ${line('🏠 店面房租', `-${money(rent)}`, 'minus')}
         ${interest > 0 ? line('🐷 銀行利息', `-${money(interest)}`, 'minus') : ''}
         <div class="sum"><span>今天總共${netProfit >= 0 ? '賺了' : '少了'}</span><span class="${netProfit >= 0 ? 'plus' : 'minus'}">${money(Math.abs(netProfit))}</span></div>
       </div>
@@ -1419,6 +1487,274 @@
     if (!got) { spawnFloatingText(t.x, t.y - 44, '✨ 亮晶晶！', '#2b86d9', 18); playSfx('clean'); }
     trySeatQueue();
     return true;
+  }
+
+  // =========================================================================
+  // 國小學習模式：收錢時出小題目（數學、認字、英文單字）
+  // =========================================================================
+  const GRADE_NAMES = ['一年級', '二年級', '三年級'];
+  const GRADE_DESC = ['數數、10 和 20 以內的加減、比大小、認字', '100 以內的加減、找零錢、2/5/10 的乘法、認詞語', '九九乘法、除法、三位數加減、找零錢、英文單字'];
+  const LEARN_TYPES = {
+    count: '🔢 數數', add: '➕ 加法', sub: '➖ 減法', compare: '⚖️ 比大小', word: '📖 認字',
+    add2: '➕ 兩位數加法', sub2: '➖ 兩位數減法', change: '💰 找零錢', times: '✖️ 乘法', word2: '📖 認詞語',
+    times9: '✖️ 九九乘法', divide: '➗ 除法', add3: '➕➖ 三位數加減', change3: '💰 找零錢（大數字）', english: '🔤 英文單字'
+  };
+  const LEARN_BY_GRADE = [
+    ['count', 'add', 'add', 'sub', 'compare', 'word'],
+    ['add2', 'sub2', 'change', 'times', 'times', 'word2'],
+    ['times9', 'times9', 'divide', 'add3', 'change3', 'english']
+  ];
+  const QUIZ_FOODS = ['🍚', '🥣', '🍳', '🧋', '🍢', '🌭', '🍜', '🥟', '🍡', '🍙'];
+  // 注音只放讀音沒有爭議的字
+  const WORDS1 = [
+    { w: [['飯', 'ㄈㄢˋ']], em: '🍚' }, { w: [['麵', 'ㄇㄧㄢˋ']], em: '🍜' }, { w: [['蛋', 'ㄉㄢˋ']], em: '🥚' },
+    { w: [['魚', 'ㄩˊ']], em: '🐟' }, { w: [['肉', 'ㄖㄡˋ']], em: '🍖' }, { w: [['菜', 'ㄘㄞˋ']], em: '🥬' },
+    { w: [['水', 'ㄕㄨㄟˇ']], em: '💧' }, { w: [['糖', 'ㄊㄤˊ']], em: '🍬' }, { w: [['雞', 'ㄐㄧ']], em: '🐔' },
+    { w: [['牛', 'ㄋㄧㄡˊ']], em: '🐮' }, { w: [['豬', 'ㄓㄨ']], em: '🐷' }
+  ];
+  const WORDS2 = [
+    { w: [['牛', 'ㄋㄧㄡˊ'], ['奶', 'ㄋㄞˇ']], em: '🥛' }, { w: [['西', 'ㄒㄧ'], ['瓜', 'ㄍㄨㄚ']], em: '🍉' },
+    { w: [['香', 'ㄒㄧㄤ'], ['蕉', 'ㄐㄧㄠ']], em: '🍌' }, { w: [['蘋', 'ㄆㄧㄥˊ'], ['果', 'ㄍㄨㄛˇ']], em: '🍎' },
+    { w: [['草', 'ㄘㄠˇ'], ['莓', 'ㄇㄟˊ']], em: '🍓' }, { w: [['玉', 'ㄩˋ'], ['米', 'ㄇㄧˇ']], em: '🌽' },
+    { w: [['蛋', 'ㄉㄢˋ'], ['糕', 'ㄍㄠ']], em: '🍰' }, { w: [['麵', 'ㄇㄧㄢˋ'], ['包', 'ㄅㄠ']], em: '🍞' },
+    { w: [['果', 'ㄍㄨㄛˇ'], ['汁', 'ㄓ']], em: '🧃' }, { w: [['餅', 'ㄅㄧㄥˇ'], ['乾', 'ㄍㄢ']], em: '🍪' },
+    { w: [['雞', 'ㄐㄧ'], ['腿', 'ㄊㄨㄟˇ']], em: '🍗' }, { w: [['檸', 'ㄋㄧㄥˊ'], ['檬', 'ㄇㄥˊ']], em: '🍋' },
+    { w: [['鳳', 'ㄈㄥˋ'], ['梨', 'ㄌㄧˊ']], em: '🍍' }
+  ];
+  const ENGLISH = [
+    ['apple', '🍎'], ['banana', '🍌'], ['egg', '🥚'], ['fish', '🐟'], ['milk', '🥛'], ['rice', '🍚'], ['candy', '🍬'], ['cake', '🍰'],
+    ['water', '💧'], ['bread', '🍞'], ['noodles', '🍜'], ['juice', '🧃'], ['ice cream', '🍦'], ['pizza', '🍕'], ['hot dog', '🌭'],
+    ['corn', '🌽'], ['cookie', '🍪'], ['lemon', '🍋'], ['chicken', '🍗']
+  ];
+  const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+    return arr;
+  }
+  // 三個答案：一個正確，兩個是「看起來有點像」的錯誤答案
+  function numChoices(ans, extra = [], fmt = v => `$${v}`) {
+    const set = new Set([ans]);
+    const near = ans >= 100 ? [ans + 10, ans - 10, ans + 100, ans - 100] : ans >= 20 ? [ans + 1, ans - 1, ans + 10, ans - 10] : [ans + 1, ans - 1, ans + 2, ans - 2];
+    const cands = shuffle([...extra, ...near].filter(v => Number.isInteger(v) && v >= 0 && v !== ans));
+    for (const v of cands) { if (set.size >= 3) break; set.add(v); }
+    for (let k = 3; set.size < 3; k++) set.add(ans + k);
+    return shuffle([...set]).map(v => ({ label: fmt(v), ok: v === ans }));
+  }
+  function dots(n, cls = '') {
+    let out = '';
+    for (let i = 0; i < Math.min(n, 40); i++) out += (i > 0 && i % 5 === 0 ? '<span class="dgap"></span>' : '') + `<i class="qdot ${cls}"></i>`;
+    return out;
+  }
+  const rubyHtml = w => w.map(([ch, zy]) => `<ruby>${ch}<rt>${zy}</rt></ruby>`).join('');
+  const wordText = w => w.map(x => x[0]).join('');
+
+  function makeQuestion(forceType) {
+    const L = state.learn, lv = L.level;
+    const type = forceType || pick(LEARN_BY_GRADE[L.grade - 1] || LEARN_BY_GRADE[0]);
+    const e1 = pick(QUIZ_FOODS), e2 = pick(QUIZ_FOODS.filter(e => e !== e1));
+    const big = t => `<div class="q-big">${t}</div>`;
+    switch (type) {
+      case 'count': {
+        const nn = ri(2, lv < 2 ? 5 : 10);
+        return { type, ans: nn, html: `<div class="q-emo">${Array(nn).fill(e1).join('')}</div>數數看，有幾個 ${e1}？`, say: '數數看，有幾個？',
+          choices: numChoices(nn, [], v => String(v)), hint: '用手指一個一個點著數：1、2、3…', explain: `一共有 ${nn} 個` };
+      }
+      case 'add': {
+        const max = lv < 2 ? 5 : lv < 5 ? 10 : 20;
+        const a = ri(1, max - 1), b = ri(1, max - a);
+        return { type, ans: a + b, html: `${e1} $${a} 和 ${e2} $${b}，一共多少錢？${big(`${a} ＋ ${b} ＝ ？`)}`, say: `${a} 加 ${b}，等於多少？`,
+          choices: numChoices(a + b, [Math.abs(a - b)]), hint: `${dots(a)} ＋ ${dots(b, 'q-o')}<br>全部數一數`, explain: `${a} ＋ ${b} ＝ ${a + b}` };
+      }
+      case 'sub': {
+        const t = lv < 5 ? ri(4, 10) : ri(10, 20), p = ri(1, t - 1);
+        return { type, ans: t - p, html: `客人給你 $${t}，${e1} 是 $${p}，要找多少錢？${big(`${t} － ${p} ＝ ？`)}`, say: `客人給你 ${t} 元，東西是 ${p} 元，要找多少錢？`,
+          choices: numChoices(t - p, [t - p + 3]), hint: `${dots(t - p)}${dots(p, 'q-x')}<br>${t} 個拿走 ${p} 個，剩下幾個？`, explain: `${t} － ${p} ＝ ${t - p}` };
+      }
+      case 'compare': {
+        const max = lv < 3 ? 10 : 20;
+        const a = ri(1, max), bb = ri(1, max - 1), b = bb >= a ? bb + 1 : bb;
+        const more = Math.random() < 0.5;
+        const q = more ? '哪一個比較貴？' : '哪一個比較便宜？';
+        const okA = more ? a > b : a < b;
+        return { type, ans: okA ? a : b, html: q, say: q, choices: [{ label: `${e1} $${a}`, ok: okA }, { label: `${e2} $${b}`, ok: !okA }],
+          hint: '', explain: `$${Math.max(a, b)} 比 $${Math.min(a, b)} 多，所以 ${okA ? e1 : e2} 比較${more ? '貴' : '便宜'}` };
+      }
+      case 'word': case 'word2': {
+        const pool = type === 'word' ? (lv < 3 ? WORDS1 : WORDS1.concat(WORDS2.slice(0, 6))) : WORDS2;
+        const it = pick(pool);
+        const others = shuffle(pool.filter(x => x.em !== it.em)).slice(0, 2);
+        return { type, ans: it.em, html: `${rubyHtml(it.w)}<br>是哪一個？`, say: `${wordText(it.w)}，是哪一個？`, emo: true,
+          choices: shuffle([{ label: it.em, ok: true }, ...others.map(o => ({ label: o.em, ok: false }))]), hint: '🔊 按右上角的喇叭，再聽一次', explain: `${wordText(it.w)} 是 ${it.em}` };
+      }
+      case 'add2': {
+        let a, b;
+        if (lv < 2) { a = ri(1, 5) * 10; b = ri(1, 4) * 10; }
+        else if (lv < 5) { a = ri(11, 68); b = ri(1, 3) * 10 + ri(0, 9 - a % 10); }
+        else { a = ri(15, 70); b = ri(11, 99 - a); }
+        return { type, ans: a + b, html: `${e1} $${a} 和 ${e2} $${b}，一共多少錢？${big(`${a} ＋ ${b} ＝ ？`)}`, say: `${a} 加 ${b}，等於多少？`,
+          choices: numChoices(a + b, [a + b + 10, a + b - 10]), hint: `先算十位：${Math.floor(a / 10) * 10} ＋ ${Math.floor(b / 10) * 10}，再算個位：${a % 10} ＋ ${b % 10}`, explain: `${a} ＋ ${b} ＝ ${a + b}` };
+      }
+      case 'sub2': {
+        let a, b;
+        if (lv < 2) { a = ri(3, 9) * 10; b = ri(1, a / 10 - 1) * 10; }
+        else if (lv < 5) { a = ri(31, 99); b = ri(1, 2) * 10 + ri(0, a % 10); }
+        else { a = ri(30, 99); b = ri(11, a - 5); }
+        return { type, ans: a - b, html: `你有 $${a}，買 ${e1} 花了 $${b}，還剩多少？${big(`${a} － ${b} ＝ ？`)}`, say: `${a} 減 ${b}，等於多少？`,
+          choices: numChoices(a - b, [a - b + 10, a - b - 10]), hint: `先減十位：${a} － ${Math.floor(b / 10) * 10} ＝ ${a - Math.floor(b / 10) * 10}，再減 ${b % 10}`, explain: `${a} － ${b} ＝ ${a - b}` };
+      }
+      case 'change': {
+        const pay = lv < 3 ? 50 : 100;
+        const price = lv < 2 ? ri(1, pay / 10 - 1) * 10 : lv < 5 ? ri(2, pay / 5 - 1) * 5 : ri(11, pay - 5);
+        return { type, ans: pay - price, html: `${e1} 是 $${price}，客人給你 $${pay}，要找多少錢？${big(`${pay} － ${price} ＝ ？`)}`, say: `東西是 ${price} 元，客人給你 ${pay} 元，要找多少錢？`,
+          choices: numChoices(pay - price, [pay - price + 10, pay - price - 10, pay - price + 5]), hint: `從 ${price} 開始往上數到 ${pay}，要加多少？`, explain: `${pay} － ${price} ＝ ${pay - price}` };
+      }
+      case 'times': case 'times9': {
+        const tables = type === 'times9' ? (lv < 2 ? [2, 3, 4, 5] : [2, 3, 4, 5, 6, 7, 8, 9]) : (lv < 2 ? [2, 5, 10] : lv < 5 ? [2, 3, 4, 5, 10] : [2, 3, 4, 5, 6, 10]);
+        const a = pick(tables), b = type === 'times9' ? ri(2, 9) : ri(1, lv < 2 ? 5 : 9);
+        const groups = a * b <= 30 ? Array(b).fill(dots(a)).join('<span class="dgap"></span><span class="dgap"></span>') + '<br>' : '';
+        return { type, ans: a * b, html: `${b} 個 ${e1}，一個 $${a}，一共多少錢？${big(`${a} × ${b} ＝ ？`)}`, say: `${b} 個東西，一個 ${a} 元，一共多少錢？`,
+          choices: numChoices(a * b, [a * (b + 1), a * (b - 1), a + b]), hint: `${groups}${a} 加 ${b} 次：${Array(b).fill(a).join(' ＋ ')}`, explain: `${a} × ${b} ＝ ${a * b}` };
+      }
+      case 'divide': {
+        const b = ri(2, lv < 2 ? 5 : 9), q = ri(2, lv < 2 ? 5 : 9), total = b * q;
+        return { type, ans: q, html: `${total} 顆貢丸，平分給 ${b} 位客人，每位幾顆？${big(`${total} ÷ ${b} ＝ ？`)}`, say: `${total} 顆貢丸，平分給 ${b} 位客人，每位幾顆？`,
+          choices: numChoices(q, [q + 1, q - 1], v => `${v} 顆`), hint: `想一想：${b} × ？ ＝ ${total}`, explain: `${total} ÷ ${b} ＝ ${q}（因為 ${b} × ${q} ＝ ${total}）` };
+      }
+      case 'add3': {
+        const step = lv < 3 ? 50 : lv < 6 ? 10 : 1;
+        const a = ri(200 / step, 600 / step) * step, b = ri(100 / step, 190 / step) * step;
+        const plus = Math.random() < 0.5;
+        return { type, ans: plus ? a + b : a - b,
+          html: plus ? `今天早上賣了 $${a}，下午賣了 $${b}，一共多少？${big(`${a} ＋ ${b} ＝ ？`)}` : `你有 $${a}，買菜花了 $${b}，還剩多少？${big(`${a} － ${b} ＝ ？`)}`,
+          say: `${a} ${plus ? '加' : '減'} ${b}，等於多少？`, choices: numChoices(plus ? a + b : a - b, []),
+          hint: '先算百位，再算十位，最後算個位', explain: `${a} ${plus ? '＋' : '－'} ${b} ＝ ${plus ? a + b : a - b}` };
+      }
+      case 'change3': {
+        const pay = lv < 3 ? 500 : 1000;
+        const step = lv < 3 ? 50 : lv < 6 ? 10 : 5;
+        const price = ri(Math.ceil(120 / step), (pay - 50) / step) * step;
+        return { type, ans: pay - price, html: `客人買了 $${price} 的東西，給你 $${pay}，要找多少錢？${big(`${pay} － ${price} ＝ ？`)}`, say: `東西是 ${price} 元，客人給你 ${pay} 元，要找多少錢？`,
+          choices: numChoices(pay - price, []), hint: `從 ${price} 往上數到 ${pay}，要加多少？`, explain: `${pay} － ${price} ＝ ${pay - price}` };
+      }
+      default: {
+        const it = pick(ENGLISH);
+        const others = shuffle(ENGLISH.filter(x => x[1] !== it[1])).slice(0, 2);
+        return { type: 'english', ans: it[1], html: `<div class="q-big" style="letter-spacing:1px">${it[0]}</div>是哪一個？`, say: it[0], lang: 'en-US', emo: true,
+          choices: shuffle([{ label: it[1], ok: true }, ...others.map(o => ({ label: o[1], ok: false }))]), hint: '🔊 按右上角的喇叭，聽聽看怎麼唸', explain: `${it[0]} 是 ${it[1]}` };
+      }
+    }
+  }
+
+  // 把題目唸出來（平板內建語音；靜音時不唸，除非小朋友自己按喇叭）
+  function speak(text, lang = 'zh-TW', force = false) {
+    if (muted && !force) return;
+    try {
+      const ss = window.speechSynthesis;
+      if (!ss || !window.SpeechSynthesisUtterance) return;
+      ss.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = lang || 'zh-TW'; u.rate = 0.9;
+      ss.speak(u);
+    } catch (_) {}
+  }
+
+  function learnTick() {
+    learnTaps++;
+    if (state.learn.on && learnTaps >= 3 && learnSince > 9) openQuiz();
+  }
+  function openQuiz() {
+    if (quizOpen || modalOpen || state.inPrepPhase || state.paused || !state.learn.on) return;
+    quiz = makeQuestion();
+    quiz.wrong = 0; quiz.done = false;
+    quizOpen = true; learnTaps = 0; learnSince = 0;
+    $('quiz-tag').textContent = LEARN_TYPES[quiz.type] || '🧮 算算看';
+    $('quiz-q').innerHTML = quiz.html;
+    $('quiz-hint').innerHTML = quiz.hint || '';
+    setHidden('quiz-hint', true);
+    $('quiz-ans').innerHTML = quiz.choices.map((c, i) => `<button data-a="${i}" class="qa ${quiz.emo ? 'emo' : ''}">${c.label}</button>`).join('');
+    const fb = $('quiz-fb'); fb.textContent = ''; fb.className = '';
+    setHidden('quiz-next', true);
+    setHidden('quiz', false);
+    playSfx('ding');
+    speak(quiz.say, quiz.lang);
+  }
+  function closeQuiz() {
+    if (!quizOpen) return;
+    quizOpen = false; quiz = null; learnSince = 0;
+    setHidden('quiz', true);
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
+  }
+  function recordLearn(type, first) {
+    const L = state.learn;
+    const st = L.stats[type] || [0, 0];
+    L.stats[type] = [st[0] + (first ? 1 : 0), st[1] + 1];
+    L.todayAsked++;
+    if (first) {
+      L.stars++; L.today++; L.miss = 0;
+      if (++L.streak >= 3) { L.level = Math.min(8, L.level + 1); L.streak = 0; }       // 連對三題：題目難一點點
+    } else {
+      L.streak = 0;
+      if (++L.miss >= 2) { L.level = Math.max(0, L.level - 1); L.miss = 0; }           // 連錯兩題：題目簡單一點
+    }
+  }
+  function answerQuiz(i, btn) {
+    if (!quiz || quiz.done) return;
+    const c = quiz.choices[i];
+    if (!c || btn.disabled) return;
+    const fb = $('quiz-fb');
+    if (c.ok) {
+      quiz.done = true;
+      const first = quiz.wrong === 0;
+      recordLearn(quiz.type, first);
+      btn.classList.add('ok');
+      const bonus = first ? 30 * state.learn.grade : 10;
+      state.cash += bonus; cashBump();
+      fb.className = '';
+      fb.textContent = first ? `🎉 答對了！🌟 +1　💰 +${money(bonus)}` : `👍 答對了！💰 +${money(bonus)}`;
+      playSfx(first ? 'goal' : 'coin');
+      const milestone = first && state.learn.stars % 10 === 0;
+      setTimeout(() => {
+        closeQuiz();
+        if (milestone) { state.cash += 500; spawnConfetti(70); playSfx('fanfare'); showBanner(`🏅 答對 ${state.learn.stars} 題了！`, '好厲害！獎金 +$500'); }
+      }, first ? 1000 : 1300);
+    } else {
+      quiz.wrong++;
+      btn.classList.add('no'); btn.disabled = true;
+      playSfx('tap');
+      if (quiz.wrong === 1 && quiz.choices.length > 2) {
+        fb.className = 'think'; fb.textContent = '💭 再想想看！';
+        if (quiz.hint) setHidden('quiz-hint', false);
+      } else {
+        quiz.done = true;
+        recordLearn(quiz.type, false);
+        const okIdx = quiz.choices.findIndex(x => x.ok);
+        const okBtn = $('quiz-ans').querySelector(`[data-a="${okIdx}"]`);
+        if (okBtn) okBtn.classList.add('ok');
+        fb.className = 'think'; fb.textContent = `答案是：${quiz.explain}`;
+        if (quiz.hint) setHidden('quiz-hint', false);
+        setHidden('quiz-next', false);
+      }
+    }
+    updateHUD();
+  }
+  function setLearnMode(on) {
+    state.learn.on = !!on;
+    if (!on) closeQuiz();
+    playSfx('pop');
+    showToast(on ? '🎒 學習模式：收錢時會出小題目' : '💼 經營模式：房租、薪水、銀行都回來了', 'info');
+    saveGame(true); updateHUD();
+  }
+  function setLearnGrade(g) {
+    state.learn.grade = clamp(Math.round(g) || 1, 1, 3);
+    state.learn.level = 0; state.learn.streak = 0; state.learn.miss = 0;
+    playSfx('pop');
+    showToast(`📚 ${GRADE_NAMES[state.learn.grade - 1]}：${GRADE_DESC[state.learn.grade - 1]}`, 'info');
+    saveGame(true); updateHUD();
+  }
+  function learnStatsHtml() {
+    const keys = Object.keys(LEARN_TYPES).filter(k => state.learn.stats[k]);
+    if (!keys.length) return '還沒有作答紀錄，玩一天就會有囉！';
+    return keys.map(k => { const [c, t] = state.learn.stats[k]; return `${LEARN_TYPES[k]}　${c}／${t}`; }).join('<br>');
   }
 
   // 點鍋子：火變大、煮更快
@@ -1680,7 +2016,7 @@
     updateFx(dt);
     updatePassersby(dt);
 
-    if (state.inPrepPhase || state.paused || modalOpen) {
+    if (state.inPrepPhase || state.paused || modalOpen || quizOpen) {
       state.boss.bob += dt * 2.5;
       state.chefs.forEach(c => { c.bob += dt * 2.5; });
       state.waiters.forEach(w => { w.bob += dt * 2.5; });
@@ -1691,6 +2027,10 @@
     if (state.activeEvent && state.activeEvent.broken) {
       state.activeEvent.brokenT = (state.activeEvent.brokenT || 0) + dt;
       if (state.activeEvent.brokenT > 8) fixEmergency();
+    }
+    if (state.learn.on) {
+      learnSince += dt;
+      if (learnSince > 28 && state.clockMinutes < CLOSE_TIME) openQuiz();     // 太久沒出題（例如幫手都收走了）就主動出一題
     }
     const wasOpen = state.clockMinutes < LAST_ORDER;
     state.clockMinutes += sdt * (720 / dayLengthSec());
@@ -2677,6 +3017,8 @@
       catHappy = 1.2;
       playSfx('meow');
       spawnFloatingText(CAT.x, CAT.y - 62, '喵～ 💕', '#ff5a8a', 18);
+      // 學習模式：摸摸招財貓，牠會出一題
+      if (state.learn.on && !state.inPrepPhase && !state.paused && !modalOpen && learnSince > 4) setTimeout(() => openQuiz(), 300);
       return;
     }
     for (let i = state.tables.length; i < TABLE_SLOTS.length; i++) {
@@ -2713,7 +3055,7 @@
       if (dx < s.w / 2 + 42 && dy < s.h / 2 + 48 && dx + dy < bestD) { best = t; bestD = dx + dy; }
     }
     if (best) {
-      if (best.dirty) { cleanTable(best); return; }
+      if (best.dirty) { if (cleanTable(best)) learnTick(); return; }
       const here = state.customers.filter(c => c.tableId === best.id);
       const ready = here.filter(c => c.status === 'waiting_food' && c.cooked).sort((a, b) => a.patience - b.patience)[0];
       if (ready) { serveCustomer(ready); return; }
@@ -2771,6 +3113,8 @@
     $('btn-staff').classList.toggle('dot', state.day > 1 && state.waiters.length === 0 && state.cash >= 1500);
     setHidden('goal-pill', state.inPrepPhase);
     setHidden('btn-debt', state.debt <= 0);
+    if (document.body.classList.contains('kid') !== !!state.learn.on) document.body.classList.toggle('kid', !!state.learn.on);
+    setText('hud-learn', String(state.learn.stars));
 
     const period = getDayPeriod(state.clockMinutes);
     const mktPct = Math.round((getMarketingMult() - 1) * 100);
@@ -2802,6 +3146,14 @@
       setText('prep-badge', `☀️ 第 ${state.day} 天・準備開店`);
       setText('prep-city', getCurrentCity().name);
       setText('prep-crowd', getCurrentCity().crowd);
+      const modeKey = `${state.learn.on}|${state.learn.grade}`;
+      if (textCache.get('prep-mode') !== modeKey) {
+        textCache.set('prep-mode', modeKey);
+        $('prep-mode').innerHTML = `<button data-mode="learn" class="chip ${state.learn.on ? 'on' : ''}">🎒 學習模式</button><button data-mode="biz" class="chip ${state.learn.on ? '' : 'on'}">💼 經營模式</button>` +
+          (state.learn.on ? GRADE_NAMES.map((g, i) => `<button data-grade="${i + 1}" class="chip ${state.learn.grade === i + 1 ? 'on' : ''}">${g}</button>`).join('') : '');
+      }
+      setHidden('prep-learn-tip', !state.learn.on);
+      setHidden('prep-crowd', state.learn.on);
       const shopsKey = state.unlockedCities.join(',') + '|' + state.currentCityId;
       if (textCache.get('prep-shops') !== shopsKey) {
         textCache.set('prep-shops', shopsKey);
@@ -3055,7 +3407,7 @@
         <button id="btn-refresh-app" class="btn sm c-blue ${poor(100)}">🔄 換一批 $100</button>
       </div>
       ${appHtml}
-      <div class="note">💡 幫手每天都要領薪水，打烊的時候會自動付錢喔。<br>🎓 幫手做越久越熟練，等級越高動作越快！</div>
+      <div class="note">${state.learn.on ? '' : '💡 幫手每天都要領薪水，打烊的時候會自動付錢喔。<br>'}🎓 幫手做越久越熟練，等級越高動作越快！</div>
     `);
     qsa('[data-hire]').forEach(btn => {
       btn.onclick = () => {
@@ -3245,13 +3597,19 @@
       <div class="row"><div class="big">💡</div><div class="grow"><div class="t">小提示</div><div class="s">畫面下方告訴你現在可以做什麼</div></div>${toggle('s-hints', state.hints)}</div>
       <div class="row"><div class="big">🪑</div><div class="grow"><div class="t">不認識的客人一起坐</div><div class="s">打開後，大桌子有空位就可以再坐別組客人</div></div>${toggle('s-share', state.shareTables)}</div>
       <div class="row"><div class="big">🔊</div><div class="grow"><div class="t">聲音</div></div>${toggle('s-sound', !muted)}</div>
+      <div class="sec">🎒 國小學習模式</div>
+      <div class="row"><div class="big">🎒</div><div class="grow"><div class="t">學習模式</div><div class="s">收錢時會出小題目；不用付房租、薪水、利息，銀行和地圖先收起來</div></div>${toggle('s-learn', state.learn.on)}</div>
+      <div class="row"><div class="big">📚</div><div class="grow"><div class="t">年級</div><div class="s">${GRADE_DESC[state.learn.grade - 1]}</div></div>
+        <div class="btns">${GRADE_NAMES.map((g, i) => `<button data-sgrade="${i + 1}" class="btn sm ${state.learn.grade === i + 1 ? 'c-orange' : 'c-gray'}">${g}</button>`).join('')}</div></div>
+      <div class="note">📊 學習紀錄（第一次就答對／總題數）　🌟 一共 ${state.learn.stars} 顆<br>${learnStatsHtml()}</div>
       <div class="sec">❓ 怎麼玩</div>
       <div class="note">
         1. 按「🚀 開門做生意」，客人會來排隊、坐下、點餐。<br>
-        2. 老闆會自己煮菜。煮好後，<b>點一下桌子</b>把餐送過去。<br>
-        3. 客人吃完會付錢。<b>點一下髒桌子</b>擦乾淨，下一組客人才能坐。<br>
-        4. 賺到錢就去買桌子、請幫手、升級，讓店越來越大！<br>
-        5. 客人頭上的線變紅色，代表他快等不及了，要快一點喔！
+        2. 老闆會自己煮菜，<b>一直點鍋子</b>可以煮更快。<br>
+        3. 煮好後，<b>點一下餐點</b>把餐送過去。<br>
+        4. 客人吃完會在桌上留錢，<b>點一下桌子</b>收錢，下一組客人才能坐。<br>
+        5. <b>點左邊的路人</b>可以請他進來吃。<br>
+        6. 客人頭上的線變紅色，代表他快等不及了，要快一點喔！
       </div>
       <div class="sec">💾 遊戲進度（每天打烊會自動存）</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -3270,6 +3628,8 @@
       </details>
     `);
     $('s-hints').onclick = () => { state.hints = !state.hints; saveGame(true); updateHUD(); openSettingsModal(); };
+    $('s-learn').onclick = () => { setLearnMode(!state.learn.on); openSettingsModal(); };
+    qsa('[data-sgrade]').forEach(b => { b.onclick = () => { setLearnGrade(Number(b.getAttribute('data-sgrade'))); openSettingsModal(); }; });
     $('s-share').onclick = () => { state.shareTables = !state.shareTables; trySeatQueue(); saveGame(true); openSettingsModal(); };
     $('s-sound').onclick = () => { muted = !muted; if (!muted) playSfx('pop'); saveGame(true); updateHUD(); openSettingsModal(); };
     $('m-save').onclick = () => saveGame(false);
@@ -3317,6 +3677,18 @@
   // =========================================================================
   const bindOpen = (id, fn) => { $(id).onclick = () => { ensureAudio(); playSfx('tap'); fn(); }; };
   $('btn-start-day').onclick = startDay;
+  $('prep-mode').onclick = e => {
+    const b = e.target.closest ? e.target.closest('button') : null;
+    if (!b) return;
+    if (b.hasAttribute('data-mode')) setLearnMode(b.getAttribute('data-mode') === 'learn');
+    else if (b.hasAttribute('data-grade')) setLearnGrade(Number(b.getAttribute('data-grade')));
+  };
+  $('quiz-ans').onclick = e => {
+    const b = e.target.closest ? e.target.closest('[data-a]') : null;
+    if (b) answerQuiz(Number(b.getAttribute('data-a')), b);
+  };
+  $('quiz-next').onclick = closeQuiz;
+  $('quiz-say').onclick = () => { if (quiz) speak(quiz.say, quiz.lang, true); };
   $('prep-shops').onclick = e => {
     const b = e.target.closest ? e.target.closest('[data-go]') : null;
     if (!b || !state.inPrepPhase) return;
