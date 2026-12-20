@@ -110,8 +110,25 @@
       padding: 6px 16px; border-radius: 999px; background: rgba(255, 255, 255, .94); border: 3px solid #ffd98a;
       font-size: 16px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 3px 0 var(--shadow);
     }
-    #hint-pill { left: 8px; }
-    #goal-pill { right: 8px; border-color: #b9e6a8; }
+    #hint-pill { left: 8px; font-size: 18px; border-color: #ffb86b; }
+    #goal-pill { right: 8px; border-color: #b9e6a8; display: flex; align-items: center; gap: 8px; max-width: 54%; }
+    #goal-pill.hidden { display: none; }
+    #goal-pill .g-t { overflow: hidden; text-overflow: ellipsis; }
+    #goal-pill .g-bar { flex: 0 0 70px; height: 12px; border-radius: 999px; background: #e6f3dc; overflow: hidden; }
+    #goal-pill .g-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #6fd36f, #2fb86a); transition: width .3s; }
+    #goal-pill .g-n { color: #17995a; }
+    #goal-pill .g-g { font-size: 20px; flex-shrink: 0; }
+    .pill.bump { animation: bump .4s cubic-bezier(.2, 1.6, .4, 1); }
+    @keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.22); background: #fff3b0; } 100% { transform: scale(1); } }
+    .earn { text-align: center; font-size: 40px; font-weight: 900; line-height: 1.15; margin: 2px 0 4px; }
+    .earn small { display: block; font-size: 15px; color: var(--ink-soft); }
+    .earn.plus { color: #17995a; } .earn.minus { color: #e0527a; }
+    .bonus { text-align: center; font-size: 16px; font-weight: 900; color: #e08a00; margin-bottom: 6px; }
+    details.more { margin: 8px 0; }
+    details.more summary { cursor: pointer; text-align: center; font-size: 15px; font-weight: 900; color: var(--ink-soft); padding: 6px; list-style: none; }
+    details.more summary::-webkit-details-marker { display: none; }
+    .dock-btn { position: relative; }
+    .dock-btn.dot::after { content: '!'; position: absolute; top: -6px; right: -4px; width: 22px; height: 22px; line-height: 20px; border-radius: 50%; background: #ff4d4d; color: #fff; font-size: 14px; border: 2px solid #fff; animation: bobble 1s ease-in-out infinite; }
     #btn-fix {
       position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); z-index: 9;
       padding: 16px 26px; border-radius: 24px; font-size: 22px; color: #fff; background: #ff6b5e;
@@ -207,7 +224,7 @@
     details > div { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
 
     #rotate-tip { display: none; position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 60; background: #fff; border: 3px solid #ffc23d; border-radius: 18px; padding: 10px 12px; font-size: 15px; align-items: center; gap: 10px; box-shadow: 0 4px 0 var(--shadow); }
-    @media (orientation: portrait) and (max-width: 640px) { #rotate-tip:not(.off) { display: flex; } }
+    @media (orientation: portrait) { #rotate-tip:not(.off) { display: flex; } }
 
     /* ---------- 小螢幕調整 ---------- */
     @media (max-width: 1150px) { .hide-m { display: none !important; } }
@@ -282,13 +299,13 @@
             <h1>全台台味小吃大亨</h1>
             <p class="where">📍 <span id="prep-city">台中逢甲夜市</span>　🪑 <span id="prep-seats">2 張桌子</span></p>
             <div id="prep-how" class="how">
-              <div><span class="em">🍳</span>客人點餐<br>老闆會煮</div>
-              <div><span class="em">👆</span>煮好了<br>點桌子送餐</div>
-              <div><span class="em">🧽</span>吃完了<br>點桌子擦乾淨</div>
+              <div><span class="em">🔥</span>一直點鍋子<br>煮更快</div>
+              <div><span class="em">🛎️</span>點餐點<br>送給客人</div>
+              <div><span class="em">💰</span>點桌子<br>收錢</div>
             </div>
             <div id="prep-goal" class="note" style="text-align:center;margin-bottom:10px"></div>
             <button id="btn-start-day" class="btn block c-orange bobble">🚀 開門做生意！</button>
-            <p class="tiny">開門前，可以先按下面的按鈕買桌子、請幫手喔！</p>
+            <p id="prep-tip" class="tiny hidden">有 <b style="color:#ff4d4d">!</b> 的按鈕可以買新東西喔！</p>
           </div>
         </div>
 
@@ -333,7 +350,7 @@
   const W = 1200;
   const H = 680;
   const SAVE_KEY = 'alley_taiwan_bistro_bank_v1';
-  const SAVE_VERSION = 2;
+  const SAVE_VERSION = 3;
   const DAILY_INTEREST_RATE = 0.005;
   const TAU = Math.PI * 2;
 
@@ -423,7 +440,7 @@
   // =========================================================================
   function makeTable(index, cap) {
     const slot = TABLE_SLOTS[index % TABLE_SLOTS.length];
-    return { id: index + 1, cap, x: slot.x, y: slot.y, dirty: false, occupantIds: [] };
+    return { id: index + 1, cap, x: slot.x, y: slot.y, dirty: false, occupantIds: [], coins: 0, coinsRev: 0 };
   }
 
   function createInitialState() {
@@ -450,7 +467,7 @@
       combo: 0,
       comboTimer: 0,
       upgrades: { stoveLv: 1, fanLv: 1, toiletLv: 1 },
-      tables: [makeTable(0, 2), makeTable(1, 2)],
+      tables: [makeTable(0, 2), makeTable(1, 2), makeTable(2, 2)],
       dishes: DEFAULT_DISHES.map(d => ({ ...d })),
       customers: [],
       boss: { x: COOK_X[0], y: COOK_Y, cooking: null, bob: 0 },
@@ -460,9 +477,9 @@
       toilet: { dirt: 0 },
       activeEvent: null,
       activeCampaigns: [],
-      stats: { served: 0, repaid: 0, bestDayRev: 0 },
+      stats: { served: 0, repaid: 0, bestDayRev: 0, bought: 0 },
       goalIdx: 0,
-      spawnTimer: 1.5,
+      spawnTimer: 0.3,
       nextId: 1
     };
   }
@@ -481,6 +498,9 @@
   let T = 0;               // 動畫用時間（秒）
   let shownCash = state.cash;
   let catHappy = 0;
+  let banner = null;       // 畫面中間的大字慶祝
+  // 一天的長度（秒）：第一天最短，讓小朋友很快看到打烊的星星
+  const dayLengthSec = () => state.day <= 1 ? 75 : state.day === 2 ? 90 : 105;
 
   const custById = id => state.customers.find(c => c.id === id);
   const tableById = id => state.tables.find(t => t.id === id);
@@ -517,6 +537,8 @@
       if (!audioCtx) return;
       switch (type) {
         case 'tap': tone(640, 0, 0.05, 'sine', 0.04); break;
+        case 'sizzle': tone(300 + Math.random() * 60, 0, 0.07, 'triangle', 0.07, 760); break;
+        case 'hello': tone(660, 0, 0.09, 'sine', 0.07, 880); tone(990, 0.09, 0.14, 'sine', 0.07); break;
         case 'coin': tone(988, 0, 0.09, 'triangle', 0.1); tone(1319, 0.07, 0.2, 'triangle', 0.1); break;
         case 'serve': tone(660, 0, 0.08, 'triangle', 0.08); tone(880, 0.07, 0.14, 'triangle', 0.08); break;
         case 'ding': tone(1568, 0, 0.35, 'sine', 0.07); break;
@@ -528,6 +550,36 @@
         default: tone(520, 0, 0.09, 'sine', 0.06, 780);
       }
     } catch (_) {}
+  }
+
+  // 背景音樂：輕快的小旋律（靜音鈕可以關掉）
+  const BGM_MEL = [659, 784, 880, 784, 659, 0, 523, 0, 587, 659, 784, 659, 587, 0, 440, 0,
+                   659, 784, 880, 1047, 880, 784, 659, 0, 587, 0, 659, 587, 523, 0, 0, 0];
+  const BGM_BASS = [131, 196, 175, 220, 131, 196, 196, 147];
+  const bgm = { next: 0, step: 0 };
+  function updateBgm() {
+    if (muted || !audioCtx || audioCtx.state !== 'running') { bgm.next = 0; return; }
+    try {
+      const stepDur = (state.inPrepPhase || state.paused || modalOpen) ? 0.26 : 0.2;
+      const now = audioCtx.currentTime;
+      if (bgm.next < now) bgm.next = now + 0.06;
+      while (bgm.next < now + 0.22) {
+        const i = bgm.step % BGM_MEL.length;
+        const at = bgm.next - now;
+        if (BGM_MEL[i]) tone(BGM_MEL[i], at, stepDur * 1.6, 'triangle', 0.022);
+        if (i % 4 === 0) tone(BGM_BASS[(i / 4) % BGM_BASS.length], at, stepDur * 3.4, 'sine', 0.035);
+        bgm.next += stepDur; bgm.step++;
+      }
+    } catch (_) {}
+  }
+
+  function showBanner(text, sub = '') {
+    banner = { text, sub, t: 0, dur: 2.4 };
+  }
+  function cashBump() {
+    const el = $('hud-cash'); if (!el || !el.parentElement) return;
+    const pill = el.parentElement;
+    pill.classList.remove('bump'); void pill.offsetWidth; pill.classList.add('bump');
   }
 
   function showToast(msg, kind = '') {
@@ -580,7 +632,7 @@
       const payload = {
         v: SAVE_VERSION,
         day: state.day,
-        cash: state.cash,
+        cash: state.cash + state.tables.reduce((sum, t) => sum + (t.coins || 0), 0),
         debt: state.debt,
         debtBase: state.debtBase,
         initialDebtCleared: state.initialDebtCleared,
@@ -664,11 +716,19 @@
         waiters: Array.isArray(p.waiters) ? p.waiters.slice(0, 4).map((w, i) => ({ ...staffIn(w), x: 250, y: 300 + i * 72, task: null, carrying: null, bob: i })) : [],
         activeCampaigns: Array.isArray(p.activeCampaigns) ? p.activeCampaigns.filter(c => c && c.daysLeft > 0) : [],
         stats: {
-          served: num(p.stats && p.stats.served, 0), repaid: num(p.stats && p.stats.repaid, 0), bestDayRev: num(p.stats && p.stats.bestDayRev, 0)
+          served: num(p.stats && p.stats.served, 0), repaid: num(p.stats && p.stats.repaid, 0), bestDayRev: num(p.stats && p.stats.bestDayRev, 0),
+          bought: num(p.stats && p.stats.bought, 0)
         },
         goalIdx: Math.max(0, num(p.goalIdx, 0)),
         nextId: Math.max(100, num(p.nextId, 100))
       };
+      // 舊版的目標清單不一樣：從第一個還沒完成的目標接著玩
+      if (!p.v || p.v < 3) {
+        const oldDone = num(p.goalIdx, 0) >= 12;
+        const idx = GOALS.findIndex(g => { const [cur, max] = g.prog(state); return cur < max; });
+        state.goalIdx = oldDone || idx === -1 ? GOALS.length : idx;
+      }
+      state.goalIdx = Math.min(state.goalIdx, GOALS.length);
       muted = !!p.muted;
       shownCash = state.cash;
       if (!silent) showToast('📂 讀取成功！', 'info');
@@ -796,29 +856,81 @@
   // 6. 小目標（引導小朋友下一步做什麼）
   // =========================================================================
   const GOALS = [
-    { text: '招待 5 組客人', reward: 500, prog: s => [s.stats.served, 5] },
-    { text: '買第 3 張桌子', reward: 800, prog: s => [s.tables.length, 3] },
-    { text: '請 1 位幫手', reward: 800, prog: s => [s.chefs.length + s.waiters.length, 1] },
-    { text: '一天賣出 $3,000', reward: 1000, prog: s => [Math.max(s.stats.bestDayRev, s.todayRevenue), 3000] },
+    { text: '招待 3 組客人', gift: 'table', prog: s => [s.stats.served, 3] },
+    { text: '招待 10 組客人', gift: 'chef', prog: s => [s.stats.served, 10] },
+    { text: '一天賣出 $4,000', reward: 1000, prog: s => [Math.max(s.stats.bestDayRev, s.todayRevenue), 4000] },
+    { text: '招待 30 組客人', gift: 'waiter', prog: s => [s.stats.served, 30] },
+    { text: '自己買 1 張桌子', reward: 800, prog: s => [s.tables.length >= 6 ? 1 : (s.stats.bought || 0), 1] },
     { text: '把爐子升到 Lv.2', reward: 1000, prog: s => [s.upgrades.stoveLv, 2] },
+    { text: '招待 80 組客人', reward: 1500, prog: s => [s.stats.served, 80] },
     { text: '還小豬銀行 $10,000', reward: 1500, prog: s => [s.debt <= 0 ? 10000 : s.stats.repaid, 10000] },
     { text: '發明一道自己的菜', reward: 1500, prog: s => [s.dishes.filter(d => d.custom).length, 1] },
-    { text: '總共招待 100 組客人', reward: 2000, prog: s => [s.stats.served, 100] },
+    { text: '招待 200 組客人', reward: 2000, prog: s => [s.stats.served, 200] },
     { text: '買滿 6 張桌子', reward: 3000, prog: s => [s.tables.length, 6] },
     { text: '到第 2 個夜市開店', reward: 5000, prog: s => [s.unlockedCities.length, 2] },
     { text: '把借的錢全部還清', reward: 5000, prog: s => [s.debt <= 0 ? 1 : 0, 1] },
     { text: '開滿全台 5 個夜市', reward: 20000, prog: s => [s.unlockedCities.length, 5] }
   ];
+  const GIFT_INFO = {
+    table: { icon: '🪑', name: '新桌子' },
+    chef: { icon: '🧑‍🍳', name: '廚師小幫手' },
+    waiter: { icon: '🏃', name: '服務生小幫手' }
+  };
 
   function currentGoal() {
     return state.goalIdx < GOALS.length ? GOALS[state.goalIdx] : null;
+  }
+  function giftText(g) {
+    return g.gift ? `${GIFT_INFO[g.gift].icon} ${GIFT_INFO[g.gift].name}` : money(g.reward);
   }
   function goalLabel() {
     const g = currentGoal();
     if (!g) return '👑 你是全台小吃大亨！';
     const [cur, max] = g.prog(state);
-    const showNum = max > 1 && max <= 100;
-    return `${g.text}${showNum ? `（${Math.min(cur, max)}/${max}）` : ''}　🎁 ${money(g.reward)}`;
+    const showNum = max > 1 && max <= 200;
+    return `${g.text}${showNum ? `（${Math.min(cur, max)}/${max}）` : ''}　🎁 ${giftText(g)}`;
+  }
+  function goalHtml() {
+    const g = currentGoal();
+    if (!g) return '👑 你是全台小吃大亨！';
+    const [cur, max] = g.prog(state);
+    const pct = Math.round(clamp(cur / max, 0, 1) * 100);
+    const showNum = max > 1 && max <= 200;
+    return `<span class="g-t">🎯 ${esc(g.text)}</span><span class="g-bar"><i style="width:${pct}%"></i></span>` +
+      (showNum ? `<span class="g-n">${Math.min(cur, max)}/${max}</span>` : '') +
+      `<span class="g-g">🎁${g.gift ? GIFT_INFO[g.gift].icon : ''}</span>`;
+  }
+  // 送禮物：直接出現在店裡，小朋友不用進選單
+  function giveGift(g) {
+    const freshName = () => {
+      const used = new Set([...state.chefs, ...state.waiters].map(x => x.name));
+      const pool = APPLICANT_NAMES.filter(n => !used.has(n));
+      return pick(pool.length ? pool : APPLICANT_NAMES);
+    };
+    if (g.gift === 'table' && state.tables.length < TABLE_SLOTS.length) {
+      const t = makeTable(state.tables.length, 2);
+      state.tables.push(t);
+      spawnParticles(t.x, t.y, '#ffd76a', 16, 'star');
+      trySeatQueue();
+      return '🪑 新桌子來了！';
+    }
+    if (g.gift === 'chef' && state.chefs.length < 3) {
+      const id = state.nextId++;
+      const i = state.chefs.length + 1;
+      state.chefs.push({ id, name: freshName(), trait: '🎁 禮物幫手', speed: 1.0, wage: 150, stamina: 100, shirt: '#ff7fae', bob: 0, x: COOK_X[i] || COOK_X[3], y: COOK_Y, cooking: null });
+      spawnParticles(COOK_X[i] || COOK_X[3], 170, '#ffd76a', 16, 'star');
+      return '🧑‍🍳 廚師小幫手來了！';
+    }
+    if (g.gift === 'waiter' && state.waiters.length < 4) {
+      const id = state.nextId++;
+      state.waiters.push({ id, name: freshName(), trait: '🎁 禮物幫手', speed: 1.1, wage: 150, stamina: 100, shirt: '#2cc4b5', bob: 0, x: 110, y: 400, task: null, carrying: null });
+      spawnParticles(110, 380, '#ffd76a', 16, 'star');
+      return '🏃 服務生小幫手來了！';
+    }
+    const cash = g.reward || 1000;
+    state.cash += cash;
+    cashBump();
+    return `💰 獎金 +${money(cash)}！`;
   }
   function checkGoals() {
     const g = currentGoal();
@@ -826,10 +938,11 @@
     const [cur, max] = g.prog(state);
     if (cur < max) return;
     state.goalIdx += 1;
-    state.cash += g.reward;
+    const got = giveGift(g);
     playSfx('goal');
-    spawnConfetti(60);
-    showToast(`🎯 目標達成：${g.text}！獎金 +${money(g.reward)}`, 'good');
+    spawnConfetti(70);
+    showBanner('🎁 ' + got.replace(/^\S+\s/, ''), `目標達成：${g.text}`);
+    showToast(`🎯 ${g.text}，達成！${got}`, 'good');
     if (!currentGoal()) showToast('👑 太厲害了！你是全台小吃大亨！', 'good');
     saveGame(true);
   }
@@ -847,10 +960,10 @@
     state.servedToday = 0;
     state.lostToday = 0;
     state.combo = 0;
-    state.spawnTimer = 1.0;
+    state.spawnTimer = 0.3;
     state.activeEvent = null;
     state.customers = [];
-    state.tables.forEach(t => { t.occupantIds = []; t.dirty = false; });
+    state.tables.forEach(t => { collectCoins(t, true); t.occupantIds = []; t.dirty = false; });
 
     // 每日隨機小事件（第 3 天起）
     if (state.day >= 3 && Math.random() < 0.4) {
@@ -867,6 +980,7 @@
   function endDay() {
     // 還在吃的客人讓他們吃完結帳，其他人開心回家
     state.customers.filter(c => c.status === 'eating').forEach(c => completeMealAndPay(c, true));
+    state.tables.forEach(t => collectCoins(t, true));     // 桌上還沒收的錢一起收進來
 
     state.inPrepPhase = true;
     state.clockMinutes = 9.5 * 60;
@@ -908,6 +1022,8 @@
     const served = state.servedToday, lost = state.lostToday;
     const happy = served + lost > 0 ? served / (served + lost) : 0;
     const stars = served === 0 ? 0 : happy >= 0.85 ? 3 : happy >= 0.6 ? 2 : 1;
+    const starBonus = stars * 100;
+    state.cash += starBonus;
     const cheer = ['明天再加油！💪', '不錯喔，繼續加油！', '做得很好！👍', '太厲害了，完美的一天！🎉'][stars];
 
     state.day += 1;
@@ -924,10 +1040,13 @@
     openModal(`🌙 第 ${finishedDay} 天打烊囉！`, `
       <div class="stars">${[1, 2, 3].map(i => `<span class="${i <= stars ? '' : 'off'}">⭐</span>`).join('')}</div>
       <div class="cheer">${cheer}</div>
+      <div class="earn ${netProfit >= 0 ? 'plus' : 'minus'}"><small>今天${netProfit >= 0 ? '賺了' : '少了'}</small>${money(Math.abs(netProfit))}</div>
+      ${starBonus > 0 ? `<div class="bonus">⭐ 星星獎金 +${money(starBonus)}</div>` : ''}
       <div class="tiles">
         <div class="tile"><div class="k">😋 開心的客人</div><div class="n plus">${served} 組</div></div>
         <div class="tile"><div class="k">😢 等太久走掉</div><div class="n ${lost ? 'minus' : ''}">${lost} 組</div></div>
       </div>
+      <details class="more"><summary>🧾 看今天的帳本</summary>
       <div class="ledger">
         ${line('🧾 今天賣出', `+${money(state.todayRevenue)}`, 'plus')}
         ${passive > 0 ? line('🏪 其他夜市分店賺的', `+${money(passive)}`, 'plus') : ''}
@@ -937,12 +1056,16 @@
         ${interest > 0 ? line('🐷 銀行利息', `-${money(interest)}`, 'minus') : ''}
         <div class="sum"><span>今天總共${netProfit >= 0 ? '賺了' : '少了'}</span><span class="${netProfit >= 0 ? 'plus' : 'minus'}">${money(Math.abs(netProfit))}</span></div>
       </div>
+      </details>
       ${autoLoan > 0 ? `<div class="note">🐷 錢不夠付帳，小豬銀行先借你 <b>${money(autoLoan)}</b>。記得之後要還喔！</div>` : ''}
       <div class="note" style="text-align:center">🎯 下一個目標：${esc(goalLabel())}</div>
-      <button id="btn-close-report" class="btn block c-orange">☀️ 準備第 ${state.day} 天</button>
+      <button id="btn-next-day" class="btn block c-orange bobble">▶️ 再玩一天！（第 ${state.day} 天）</button>
+      <button id="btn-close-report" class="btn block c-green" style="margin-top:8px;min-height:44px;font-size:16px">🛒 先去買新東西</button>
     `);
     const btnClose = $('btn-close-report');
     if (btnClose) btnClose.onclick = closeModal;
+    const btnNext = $('btn-next-day');
+    if (btnNext) btnNext.onclick = () => { closeModal(); startDay(); };
   }
 
   function spawnCustomerGroup(fromPasserby = null) {
@@ -978,7 +1101,7 @@
       patience: maxPatience,
       maxPatience,
       eatTimer: 0,
-      eatMax: 6 + partySize * 0.8,
+      eatMax: 3.6 + partySize * 0.5,
       landAt: 0,
       qIdx: queuedCount,
       x: fromPasserby ? fromPasserby.x : EXIT_X,
@@ -1069,7 +1192,9 @@
     const tip = state.combo >= 3 ? Math.min(state.combo, 10) * 8 : 0;
     const rev = getDishPrice(dish) * c.qty + tip;
     const fCost = Math.round(dish.cost * c.qty * costMult);
-    state.cash += rev - fCost;
+    const t = tableById(c.tableId);
+    if (t) { t.coins = (t.coins || 0) + rev - fCost; t.coinsRev = (t.coinsRev || 0) + rev; }
+    else state.cash += rev - fCost;
     state.todayRevenue += rev;
     state.totalRevenue += rev;
     state.todayFoodCost += fCost;
@@ -1077,14 +1202,11 @@
     state.stats.served += 1;
     state.rating = clamp(state.rating + 0.03, 1.0, 5.0);
 
-    const t = tableById(c.tableId);
     const px = t ? t.x : c.x, py = t ? t.y : c.y;
     if (!quiet) {
-      playSfx('coin');
-      spawnParticles(px, py - 10, '#ffc533', 10, 'coin');
-      spawnFloatingText(px, py - 40, `+${money(rev)}`, '#ff8a1f', 24);
-      if (tip > 0) spawnFloatingText(px, py - 66, `🔥 連續 ${state.combo} 桌！小費 +$${tip}`, '#e8503a', 16);
-      else if (Math.random() < 0.5) spawnFloatingText(px + 30, py - 64, pick(['❤️', '👍 好吃！', '😍']), '#ff5a8a', 17);
+      playSfx('ding');
+      spawnFloatingText(px, py - 44, pick(['😋 吃飽了！', '👍 好吃！', '😍 太好吃了！', '❤️ 謝謝！']), '#ff5a8a', 18);
+      if (tip > 0) spawnFloatingText(px, py - 70, `🔥 連續 ${state.combo} 桌！小費 +$${tip}`, '#e8503a', 16);
     }
     if (t) {
       t.occupantIds = t.occupantIds.filter(id => id !== c.id);
@@ -1098,14 +1220,63 @@
     trySeatQueue();
   }
 
+  // 收桌上的錢：金幣會飛到左上角的錢包
+  function collectCoins(t, quiet = false) {
+    if (!t) return 0;
+    const net = t.coins || 0, rev = t.coinsRev || 0;
+    t.coins = 0; t.coinsRev = 0;
+    if (!net) return 0;
+    state.cash += net;
+    if (!quiet) {
+      const count = clamp(Math.round(rev / 50), 3, 9);
+      for (let i = 0; i < count; i++) {
+        flyers.push({ coin: true, x0: t.x + rand(-22, 22), y0: t.y + rand(-12, 10), x1: 150 + rand(-20, 20), y1: -26, t: -i * 0.05, dur: 0.55, arc: 40 });
+      }
+      spawnParticles(t.x, t.y - 6, '#ffc533', 8, 'coin');
+      spawnFloatingText(t.x, t.y - 48, `+${money(rev)}`, '#ff8a1f', 27);
+      playSfx('coin');
+      setTimeout(cashBump, 450);
+    }
+    return rev;
+  }
+
   function cleanTable(t) {
     if (!t || !t.dirty) return false;
     t.dirty = false;
-    spawnParticles(t.x, t.y, '#7cc8f5', 9, 'star');
-    spawnFloatingText(t.x, t.y - 44, '✨ 亮晶晶！', '#2b86d9', 18);
-    playSfx('clean');
+    const got = collectCoins(t);
+    spawnParticles(t.x, t.y, '#7cc8f5', 7, 'star');
+    if (!got) { spawnFloatingText(t.x, t.y - 44, '✨ 亮晶晶！', '#2b86d9', 18); playSfx('clean'); }
     trySeatQueue();
     return true;
+  }
+
+  // 點鍋子：火變大、煮更快
+  function boostPan(i, unit) {
+    const px = COOK_X[i] || COOK_X[3];
+    if (state.activeEvent && state.activeEvent.id === 'power' && state.activeEvent.broken) {
+      spawnFloatingText(px, 150, '⚡ 停電了！', '#7a5cff', 17); playSfx('tap'); return;
+    }
+    if (!unit.cooking) { spawnFloatingText(px, 150, '還沒有人點餐～', '#c9822b', 16); playSfx('tap'); return; }
+    unit.cooking.progress += 0.45;
+    unit.boost = 0.22;
+    for (let k = 0; k < 5; k++) {
+      particles.push({ x: px + rand(-14, 14), y: 196, vx: rand(-60, 60), vy: -rand(120, 230), color: pick(['#ff9838', '#ffd23d', '#ff6b5e']), r: rand(3, 6), life: 0.5, maxLife: 0.5, shape: 'dot', rot: 0 });
+    }
+    if (Math.random() < 0.35) spawnFloatingText(px + rand(-20, 20), 150, pick(['🔥', '🔥 加油！', '💨 快快快！']), '#e8503a', 17);
+    playSfx('sizzle');
+  }
+
+  // 點路人：請他進來吃
+  function invitePasserby(idx) {
+    const p = passersby[idx];
+    if (state.clockMinutes >= 21.3 * 60) { spawnFloatingText(p.x + 50, p.y - 60, '🌙 要打烊囉', '#7a5cff', 16); playSfx('tap'); return; }
+    if (state.customers.filter(c => c.status === 'queued').length >= QUEUE_MAX) {
+      spawnFloatingText(p.x + 60, p.y - 60, '排隊排滿了！', '#c9822b', 16); playSfx('tap'); return;
+    }
+    passersby.splice(idx, 1);
+    spawnCustomerGroup(p);
+    spawnParticles(p.x, p.y - 30, '#ff7fae', 6, 'star');
+    playSfx('hello');
   }
 
   function cleanToilet() {
@@ -1150,6 +1321,7 @@
       flyers[i].t += dt;
       if (flyers[i].t >= flyers[i].dur) flyers.splice(i, 1);
     }
+    if (banner) { banner.t += dt; if (banner.t >= banner.dur) banner = null; }
     for (let i = ripples.length - 1; i >= 0; i--) {
       ripples[i].t += dt;
       if (ripples[i].t >= 0.4) ripples.splice(i, 1);
@@ -1225,6 +1397,7 @@
           unit.cooking = null;
         }
       }
+      if (unit.boost > 0) unit.boost -= dt;
       unit.bob += dt * (unit.cooking && !powerBroken ? 9 : 2.5);
     });
   }
@@ -1344,7 +1517,7 @@
     }
 
     const sdt = dt * state.speed;
-    state.clockMinutes += sdt * 4.8;
+    state.clockMinutes += sdt * (720 / dayLengthSec());
     if (state.clockMinutes >= 22 * 60) {
       endDay();
       return;
@@ -1367,7 +1540,7 @@
         if (idx !== -1) spawnCustomerGroup(passersby.splice(idx, 1)[0]);
         else spawnCustomerGroup(null);
       }
-      state.spawnTimer = rand(4.2, 6.4);
+      state.spawnTimer = state.day <= 2 ? rand(2.4, 3.6) : rand(3.0, 4.6);
     }
 
     updateCooks(sdt, dt);
@@ -1742,8 +1915,19 @@
       ctx.fillStyle = 'rgba(140,95,50,0.35)';
       oval(t.x - 20, t.y + 10, 9, 5); ctx.fill();
       oval(t.x + 22, t.y - 8, 7, 4); ctx.fill();
-      drawEmoji('🍽️', t.x - 8, t.y, 28);
-      drawEmoji('🥢', t.x + 18, t.y + 6, 20);
+      drawEmoji('🍽️', t.x - 20, t.y + 2, 26);
+      if (t.coins > 0) {
+        const cn = clamp(Math.round((t.coinsRev || 0) / 60), 2, 6);
+        for (let i = 0; i < cn; i++) {
+          const cx = t.x + 10 + (i % 3) * 13, cy = t.y + 8 - Math.floor(i / 3) * 9 - (i % 3 === 1 ? 3 : 0);
+          const hop = Math.abs(Math.sin(T * 5 + i)) * 3;
+          ctx.fillStyle = '#e0a200'; oval(cx, cy + 3 - hop, 9, 6); ctx.fill();
+          ctx.fillStyle = '#ffd23d'; oval(cx, cy - hop, 9, 6); ctx.fill();
+          ctx.strokeStyle = '#fff3b0'; ctx.lineWidth = 1.5; oval(cx, cy - hop, 5, 3); ctx.stroke();
+        }
+      } else {
+        drawEmoji('🥢', t.x + 18, t.y + 6, 20);
+      }
     } else {
       const groups = state.customers.filter(c => c.tableId === t.id && (c.status === 'waiting_food' || c.status === 'eating'));
       const n = groups.length;
@@ -1795,6 +1979,13 @@
 
   function drawPan(x, unit, powerBroken) {
     const cooking = unit.cooking && !powerBroken;
+    const bk = unit.boost > 0 ? unit.boost / 0.22 : 0;
+    ctx.save();
+    ctx.translate(x, 202); ctx.scale(1.3 + bk * 0.16, 1.3 + bk * 0.22); ctx.translate(-x, -202);
+    if (cooking && bk > 0) {
+      ctx.fillStyle = 'rgba(255,170,60,' + (0.45 * bk) + ')';
+      circle(x, 190, 30); ctx.fill();
+    }
     if (cooking) {
       for (let k = -1; k <= 1; k++) {
         const fh = 7 + Math.sin(T * 14 + k * 2 + x) * 3;
@@ -1821,6 +2012,7 @@
       ctx.strokeStyle = '#ff9838';
       ctx.beginPath(); ctx.arc(x, 182, 19, -Math.PI / 2, -Math.PI / 2 + TAU * pct); ctx.stroke();
     }
+    ctx.restore();
   }
 
   function drawToilet() {
@@ -2076,7 +2268,11 @@
 
     // 7. 會動的人（依照上下位置排序，下面的蓋住上面的）
     const actors = [];
-    passersby.forEach(p => actors.push({ y: p.y, draw: () => drawActor(p.x, p.y, { ...p, walking: true, mood: 'happy', scale: 1.15 }) }));
+    const canInvite = !state.inPrepPhase && state.clockMinutes < 21.3 * 60 && state.customers.filter(c => c.status === 'queued').length < 3;
+    passersby.forEach(p => actors.push({ y: p.y, draw: () => {
+      drawActor(p.x, p.y, { ...p, walking: true, mood: 'happy', scale: 1.15 });
+      if (canInvite && p.y > 150 && p.y < 620) drawEmoji('👋', p.x + 26, p.y - 78 - Math.abs(Math.sin(T * 6 + p.seed)) * 5, 24);
+    } }));
     state.waiters.forEach(w => actors.push({
       y: w.y,
       draw: () => {
@@ -2135,7 +2331,7 @@
       const { w, h } = tableSize(t);
       const ready = !t.dirty && state.customers.some(c => c.tableId === t.id && c.status === 'waiting_food' && c.cooked);
       if (!t.dirty && !ready) return;
-      const col = t.dirty ? '74,168,255' : '63,195,128';
+      const col = t.dirty ? '255,170,30' : '63,195,128';
       ctx.strokeStyle = `rgba(${col},${0.45 + pulse * 0.5})`;
       ctx.lineWidth = 5 + pulse * 2;
       rr(t.x - w / 2 - 9 - pulse * 3, t.y - h / 2 - 9 - pulse * 3, w + 18 + pulse * 6, h + 18 + pulse * 6, 22); ctx.stroke();
@@ -2143,9 +2339,26 @@
       ctx.fillStyle = '#fff';
       circle(bx, by, 19); ctx.fill();
       ctx.strokeStyle = `rgb(${col})`; ctx.lineWidth = 3.5; ctx.stroke();
-      drawEmoji(t.dirty ? '🧽' : '🛎️', bx, by, 23);
-      if (!tutorialTarget || (ready && tutorialTarget.dirty)) tutorialTarget = t;
+      drawEmoji(t.dirty ? '💰' : '🛎️', bx, by, 23);
+      if (t.dirty && !tutorialTarget) tutorialTarget = t;
     });
+    // 出餐口煮好的餐、正在煮的鍋子也會發光
+    const trayReady = state.inPrepPhase ? [] : state.customers.filter(c => c.status === 'waiting_food' && c.cooked && !c.picked && c.traySlot >= 0);
+    trayReady.forEach(c => {
+      ctx.strokeStyle = `rgba(63,195,128,${0.5 + pulse * 0.5})`;
+      ctx.lineWidth = 4 + pulse * 2;
+      circle(trayX(c.traySlot), TRAY_Y - 6, 27 + pulse * 3); ctx.stroke();
+    });
+    let panTarget = -1;
+    if (!state.inPrepPhase && !powerBroken) {
+      getCooks().forEach((ck, i) => {
+        if (!ck.ref.cooking) return;
+        if (panTarget < 0) panTarget = i;
+        ctx.strokeStyle = `rgba(255,140,40,${0.35 + pulse * 0.45})`;
+        ctx.lineWidth = 4 + pulse * 2;
+        circle(COOK_X[i], 186, 40 + pulse * 4); ctx.stroke();
+      });
+    }
     if (state.toilet.dirt > 55 && !state.inPrepPhase) {
       ctx.strokeStyle = `rgba(74,168,255,${0.45 + pulse * 0.5})`;
       ctx.lineWidth = 5 + pulse * 2;
@@ -2157,9 +2370,11 @@
       drawEmoji('🧼', TOILET.x + 8, by, 23);
     }
     // 新手教學的小手指
-    if (tutorialTarget && state.stats.served < 8 && !state.inPrepPhase) {
-      const { h } = tableSize(tutorialTarget);
-      drawEmoji('👆', tutorialTarget.x, tutorialTarget.y + h / 2 + 36 + Math.abs(Math.sin(T * 5)) * 10, 44);
+    if (state.stats.served < 8 && !state.inPrepPhase && state.hints) {
+      const bounce = Math.abs(Math.sin(T * 5)) * 10;
+      if (trayReady.length) drawEmoji('👆', trayX(trayReady[0].traySlot), TRAY_Y + 52 + bounce, 46);
+      else if (tutorialTarget) drawEmoji('👆', tutorialTarget.x, tutorialTarget.y + tableSize(tutorialTarget).h / 2 + 36 + bounce, 46);
+      else if (panTarget >= 0) drawEmoji('👆', COOK_X[panTarget], 258 + bounce, 46);
     }
 
     // 10. 特效
@@ -2168,10 +2383,15 @@
       circle(s.x, s.y, s.r); ctx.fill();
     });
     flyers.forEach(f => {
+      if (f.t < 0) return;
       const k = clamp(f.t / f.dur, 0, 1);
-      const e = k * k * (3 - 2 * k);
-      const fx = lerp(f.x0, f.x1, e), fy = lerp(f.y0, f.y1, e) - Math.sin(k * Math.PI) * 60;
-      drawEmoji(f.em, fx, fy, 34);
+      const e = f.coin ? k * k : k * k * (3 - 2 * k);
+      const fx = lerp(f.x0, f.x1, e), fy = lerp(f.y0, f.y1, e) - Math.sin(k * Math.PI) * (f.arc || 60);
+      if (f.coin) {
+        ctx.fillStyle = '#e0a200'; circle(fx, fy + 2, 11); ctx.fill();
+        ctx.fillStyle = '#ffd23d'; circle(fx, fy, 11); ctx.fill();
+        ctx.strokeStyle = '#fff3b0'; ctx.lineWidth = 2; circle(fx, fy, 6.5); ctx.stroke();
+      } else drawEmoji(f.em, fx, fy, 34);
     });
     particles.forEach(p => {
       const a = clamp(p.life / p.maxLife * 1.6, 0, 1);
@@ -2203,6 +2423,17 @@
       ctx.lineWidth = 2;
       circle(r.x, r.y, 6 + k * 24); ctx.stroke();
     });
+    if (banner) {
+      const a = banner.t, d = banner.dur;
+      const sc = a < 0.25 ? 0.4 + (a / 0.25) * 0.75 : a < 0.4 ? 1.15 - ((a - 0.25) / 0.15) * 0.15 : 1;
+      ctx.globalAlpha = clamp((d - a) / 0.35, 0, 1);
+      ctx.fillStyle = 'rgba(255,255,255,0.86)';
+      rr(600 - 330 * sc, 428 - 56 * sc, 660 * sc, 112 * sc, 28 * sc); ctx.fill();
+      ctx.strokeStyle = '#ffc23d'; ctx.lineWidth = 6; ctx.stroke();
+      labelOutlined(banner.text, 600, 418, 44 * sc, '#e8503a', '#fff', 8);
+      if (banner.sub) label(banner.sub, 600, 460, 19 * sc, '#8a5a2b');
+      ctx.globalAlpha = 1;
+    }
     if (state.combo >= 3 && !state.inPrepPhase) {
       const s = 1 + Math.sin(T * 8) * 0.05;
       labelOutlined(`🔥 連續 ${state.combo} 桌！`, CAT.x, 276, 20 * s, '#e8503a', '#fff', 6);
@@ -2229,11 +2460,23 @@
     // 出餐口的餐
     for (const c of state.customers) {
       if (c.status === 'waiting_food' && c.cooked && !c.picked && c.traySlot >= 0 &&
-          Math.abs(x - trayX(c.traySlot)) < 27 && Math.abs(y - (TRAY_Y - 6)) < 34) {
+          Math.abs(x - trayX(c.traySlot)) < 27 && Math.abs(y - (TRAY_Y - 6)) < 46) {
         serveCustomer(c);
         return;
       }
     }
+    // 鍋子：一直點，煮更快
+    const cooksNow = getCooks();
+    for (let i = 0; i < cooksNow.length; i++) {
+      if (Math.abs(x - COOK_X[i]) < 46 && y > 104 && y < 236) { boostPan(i, cooksNow[i].ref); return; }
+    }
+    // 路人：點一下請進來
+    let pIdx = -1, pBest = 70;
+    passersby.forEach((p, i) => {
+      const d = Math.hypot(x - p.x, (y - (p.y - 30)) * 0.8);
+      if (d < pBest) { pBest = d; pIdx = i; }
+    });
+    if (pIdx !== -1 && x < 112) { invitePasserby(pIdx); return; }
     // 桌子（範圍放大，小手指比較好點）
     let best = null, bestD = Infinity;
     for (const t of state.tables) {
@@ -2272,12 +2515,12 @@
     if (state.inPrepPhase || !state.hints) return '';
     if (state.activeEvent && state.activeEvent.broken) return '🔧 快按紅色按鈕修理！';
     const cs = state.customers;
-    if (cs.some(c => c.status === 'waiting_food' && c.cooked)) return state.waiters.length ? '🛎️ 餐煮好了！點桌子可以更快送餐' : '👆 餐煮好了！點一下桌子送餐';
-    if (state.tables.some(t => t.dirty)) return '🧽 桌子髒髒的，點一下擦乾淨';
+    if (cs.some(c => c.status === 'waiting_food' && c.cooked && !c.picked)) return '🛎️ 煮好了！點餐點送給客人';
+    if (state.tables.some(t => t.dirty)) return '💰 點桌子收錢！';
     if (state.toilet.dirt > 55) return '🧼 洗手間髒了，點一下打掃';
-    if (cs.some(c => c.status === 'waiting_food')) return '🍳 正在煮菜，等一下喔…';
+    if (cs.some(c => c.status === 'waiting_food' && !c.cooked)) return '🔥 一直點鍋子，煮更快！';
     if (state.clockMinutes >= 21.3 * 60) return '🌙 快打烊了，今天辛苦囉！';
-    return '😊 等客人上門～';
+    return '👋 點左邊的路人，請他進來吃！';
   }
 
   function updateHUD(dt = 0) {
@@ -2293,7 +2536,10 @@
     setText('hud-day', `第 ${state.day} 天`);
     setText('hud-clock', formatClock(state.clockMinutes));
     setText('hud-debt', money(state.debt));
-    setText('goal-pill', `🎯 ${goalLabel()}`);
+    const gh = goalHtml();
+    if (textCache.get('goal-html') !== gh) { textCache.set('goal-html', gh); $('goal-pill').innerHTML = gh; }
+    $('btn-shop').classList.toggle('dot', state.day > 1 && state.tables.length < 6 && state.cash >= TABLE_PRICES[2]);
+    $('btn-staff').classList.toggle('dot', state.day > 1 && state.waiters.length === 0 && state.cash >= 1500);
     setHidden('goal-pill', state.inPrepPhase);
     setHidden('btn-debt', state.debt <= 0);
 
@@ -2329,6 +2575,7 @@
       setText('prep-seats', `${state.tables.length} 張桌子`);
       setText('prep-goal', `🎯 目標：${goalLabel()}`);
       setHidden('prep-how', state.day > 2);
+      setHidden('prep-tip', state.day < 2);
     }
   }
 
@@ -2678,6 +2925,7 @@
         if (!canPay(cost)) return;
         state.cash -= cost;
         state.tables.push(makeTable(state.tables.length, cap));
+        state.stats.bought = (state.stats.bought || 0) + 1;
         playSfx('fanfare'); showToast('🪑 新桌子擺好了！', 'good');
         trySeatQueue(); checkGoals(); saveGame(true); updateHUD(); openShopModal();
       };
@@ -2866,6 +3114,7 @@
     lastTime = ts;
     update(dt);
     renderCanvas();
+    updateBgm();
     hudAccum += dt;
     if (hudAccum >= 0.1) {
       if (!state.inPrepPhase && !modalOpen) checkGoals();
