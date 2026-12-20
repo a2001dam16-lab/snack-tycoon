@@ -500,6 +500,12 @@
   let catHappy = 0;
   let banner = null;       // 畫面中間的大字慶祝
   // 一天的長度（秒）：第一天最短，讓小朋友很快看到打烊的星星
+  // 幫手做越久越熟練：上班滿 1、3、6、10 天升到 Lv.2～5，每升一級動作快 10%
+  const STAFF_LV_DAYS = [0, 1, 3, 6, 10];
+  const staffLv = u => { const d = u.days || 0; let lv = 1; for (let i = 1; i < STAFF_LV_DAYS.length; i++) if (d >= STAFF_LV_DAYS[i]) lv = i + 1; return lv; };
+  const staffSpeed = u => u.speed * (1 + 0.1 * (staffLv(u) - 1));
+  const LAST_ORDER = 21.5 * 60;   // 晚上 9:30 以後不收新客人
+  const CLOSE_TIME = 22 * 60;     // 晚上 10:00 打烊（等客人吃完才關店）
   const dayLengthSec = () => state.day <= 1 ? 75 : state.day === 2 ? 90 : 105;
 
   const custById = id => state.customers.find(c => c.id === id);
@@ -658,7 +664,7 @@
   // =========================================================================
   function saveGame(silent = false) {
     try {
-      const staffOut = s => ({ id: s.id, name: s.name, trait: s.trait, speed: s.speed, wage: s.wage, stamina: s.stamina, shirt: s.shirt });
+      const staffOut = s => ({ id: s.id, name: s.name, trait: s.trait, speed: s.speed, wage: s.wage, stamina: s.stamina, shirt: s.shirt, days: s.days || 0 });
       const payload = {
         v: SAVE_VERSION,
         day: state.day,
@@ -706,7 +712,7 @@
       const debt = Math.max(0, num(p.debt, base.debt));
       const staffIn = s => ({
         id: num(s.id, 0), name: String(s.name || '幫手'), trait: s.trait || '', speed: clamp(num(s.speed, 1), 0.5, 2),
-        wage: wageOf(s.wage), stamina: clamp(num(s.stamina, 100), 0, 100), shirt: s.shirt || '#4aa8ff'
+        wage: wageOf(s.wage), stamina: clamp(num(s.stamina, 100), 0, 100), shirt: s.shirt || '#4aa8ff', days: clamp(num(s.days, 0), 0, 9999)
       });
       const tables = Array.isArray(p.tables) && p.tables.length
         ? p.tables.slice(0, 6).map((t, i) => makeTable(i, [2, 4, 6].includes(t.cap) ? t.cap : 2))
@@ -798,7 +804,9 @@
     if (h < 14) return { key: 'noon', label: '🔥 午餐時間', traffic: 1.55 };
     if (h < 17) return { key: 'afternoon', label: '☕ 下午', traffic: 0.75 };
     if (h < 20.5) return { key: 'evening', label: '🏮 晚餐時間', traffic: 1.75 };
-    return { key: 'night', label: '🌙 快打烊了', traffic: 0.6 };
+    if (mins < LAST_ORDER) return { key: 'night', label: '🌙 快打烊了', traffic: 0.6 };
+    if (mins < CLOSE_TIME) return { key: 'last', label: '🌙 不收新客人囉', traffic: 0 };
+    return { key: 'closing', label: '🌙 打烊中・等客人吃完', traffic: 0 };
   }
   function formatClock(mins) {
     const h = Math.floor(mins / 60);
@@ -840,7 +848,7 @@
     return false;
   }
   function speedStars(spd) {
-    return spd >= 1.3 ? '⚡⚡⚡' : spd >= 1.1 ? '⚡⚡' : '⚡';
+    return spd >= 1.6 ? '⚡⚡⚡⚡⚡' : spd >= 1.45 ? '⚡⚡⚡⚡' : spd >= 1.3 ? '⚡⚡⚡' : spd >= 1.1 ? '⚡⚡' : '⚡';
   }
 
   function generateApplicants() {
@@ -991,6 +999,8 @@
     state.lostToday = 0;
     state.combo = 0;
     state.spawnTimer = 0.3;
+    state.closingT = 0;
+    state.closingIdleT = 0;
     state.activeEvent = null;
     state.customers = [];
     state.tables.forEach(t => { collectCoins(t, true); t.occupantIds = []; t.dirty = false; });
@@ -1036,6 +1046,12 @@
     state.customers = [];
     state.tables.forEach(t => { t.occupantIds = []; t.dirty = false; });
     state.boss.cooking = null;
+    const levelUps = [];
+    [...state.chefs, ...state.waiters].forEach(u => {
+      const before = staffLv(u);
+      u.days = (u.days || 0) + 1;
+      if (staffLv(u) > before) levelUps.push(`${u.name} 升到 Lv.${staffLv(u)}`);
+    });
     state.chefs.forEach(c => { c.cooking = null; c.stamina = 100; });
     state.waiters.forEach(w => { w.carrying = null; w.task = null; w.stamina = 100; });
     state.toilet.dirt = Math.min(state.toilet.dirt, 30);
@@ -1072,6 +1088,7 @@
       <div class="cheer">${cheer}</div>
       <div class="earn ${netProfit >= 0 ? 'plus' : 'minus'}"><small>今天${netProfit >= 0 ? '賺了' : '少了'}</small>${money(Math.abs(netProfit))}</div>
       ${starBonus > 0 ? `<div class="bonus">⭐ 星星獎金 +${money(starBonus)}</div>` : ''}
+      ${levelUps.length ? `<div class="bonus" style="color:#7a5cff">🎓 幫手變熟練了！${esc(levelUps.join('、'))}</div>` : ''}
       <div class="tiles">
         <div class="tile"><div class="k">😋 開心的客人</div><div class="n plus">${served} 組</div></div>
         <div class="tile"><div class="k">😢 等太久走掉</div><div class="n ${lost ? 'minus' : ''}">${lost} 組</div></div>
@@ -1305,7 +1322,7 @@
   // 點路人：請他進來吃
   function invitePasserby(idx) {
     const p = passersby[idx];
-    if (state.clockMinutes >= 21.3 * 60) { spawnFloatingText(p.x + 50, p.y - 60, '🌙 要打烊囉', '#7a5cff', 16); playSfx('tap'); return; }
+    if (state.clockMinutes >= LAST_ORDER) { spawnFloatingText(p.x + 50, p.y - 60, '🌙 要打烊囉', '#7a5cff', 16); playSfx('tap'); return; }
     if (state.customers.filter(c => c.status === 'queued').length >= QUEUE_MAX) {
       spawnFloatingText(p.x + 60, p.y - 60, '排隊排滿了！', '#c9822b', 16); playSfx('tap'); return;
     }
@@ -1388,7 +1405,7 @@
   }
 
   function getCooks() {
-    return [{ isBoss: true, ref: state.boss, speed: 1.0 }, ...state.chefs.map(c => ({ isBoss: false, ref: c, speed: c.speed }))];
+    return [{ isBoss: true, ref: state.boss, speed: 1.0 }, ...state.chefs.map(c => ({ isBoss: false, ref: c, speed: staffSpeed(c) }))];
   }
 
   function updateCooks(sdt, dt) {
@@ -1452,7 +1469,7 @@
   function updateWaiters(sdt, dt) {
     state.waiters.forEach((w, i) => {
       const tired = w.stamina < 30;
-      const step = 155 * w.speed * (tired ? 0.65 : 1) * sdt;
+      const step = 155 * staffSpeed(w) * (tired ? 0.65 : 1) * sdt;
       if (!w.task) pickWaiterTask(w);
       let target = null;
       const tk = w.task;
@@ -1557,10 +1574,23 @@
       state.activeEvent.brokenT = (state.activeEvent.brokenT || 0) + dt;
       if (state.activeEvent.brokenT > 8) fixEmergency();
     }
+    const wasOpen = state.clockMinutes < LAST_ORDER;
     state.clockMinutes += sdt * (720 / dayLengthSec());
-    if (state.clockMinutes >= 22 * 60) {
-      endDay();
-      return;
+    if (wasOpen && state.clockMinutes >= LAST_ORDER) {
+      showToast('🌙 晚上 9:30 了，不再收新客人囉！', 'info');
+      playSfx('ding');
+    }
+    if (state.clockMinutes >= CLOSE_TIME) {
+      // 時間到了也要等店裡的客人吃完、收完錢才關店
+      state.clockMinutes = CLOSE_TIME;
+      state.closingT = (state.closingT || 0) + sdt;
+      const busy = state.customers.some(c => c.status !== 'leaving');
+      if (!busy) state.closingIdleT = (state.closingIdleT || 0) + sdt;
+      const coinsLeft = state.tables.some(t => t.coins > 0);
+      if ((!busy && (!coinsLeft || state.closingIdleT > 4)) || state.closingT > 60) {
+        endDay();
+        return;
+      }
     }
 
     if (state.comboTimer > 0) {
@@ -1575,7 +1605,7 @@
     const eventMult = state.activeEvent && state.activeEvent.id === 'festival' ? 1.35 : 1.0;
     state.spawnTimer -= sdt * period.traffic * city.trafficMult * getMarketingMult() * ratingMult * eventMult;
     if (state.spawnTimer <= 0) {
-      if (state.clockMinutes < 21.3 * 60) {
+      if (state.clockMinutes < LAST_ORDER) {
         const idx = passersby.findIndex(p => p.y > 240 && p.y < 560);
         if (idx !== -1) spawnCustomerGroup(passersby.splice(idx, 1)[0]);
         else spawnCustomerGroup(null);
@@ -2322,7 +2352,7 @@
 
     // 7. 會動的人（依照上下位置排序，下面的蓋住上面的）
     const actors = [];
-    const canInvite = !state.inPrepPhase && state.clockMinutes < 21.3 * 60 && state.customers.filter(c => c.status === 'queued').length < 3;
+    const canInvite = !state.inPrepPhase && state.clockMinutes < LAST_ORDER && state.customers.filter(c => c.status === 'queued').length < 3;
     passersby.forEach(p => actors.push({ y: p.y, draw: () => {
       drawActor(p.x, p.y, { ...p, walking: true, mood: 'happy', scale: 1.15 });
       if (canInvite && p.y > 150 && p.y < 620) drawEmoji('👋', p.x + 26, p.y - 78 - Math.abs(Math.sin(T * 6 + p.seed)) * 5, 24);
@@ -2333,7 +2363,7 @@
         drawActor(w.x, w.y, {
           shirt: w.shirt, hair: HAIR_COLORS[w.id % HAIR_COLORS.length], skin: SKIN_COLORS[w.id % SKIN_COLORS.length],
           style: (w.id + 1) % 4, bob: w.bob, walking: w.walking, role: 'waiter',
-          mood: w.stamina < 30 ? 'sad' : 'happy', tired: w.stamina < 30, label: w.name, seed: w.id
+          mood: w.stamina < 30 ? 'sad' : 'happy', tired: w.stamina < 30, label: `${w.name} Lv.${staffLv(w)}`, seed: w.id
         });
         if (w.carrying) {
           ctx.fillStyle = '#fff';
@@ -2573,7 +2603,8 @@
     if (state.tables.some(t => t.dirty)) return '💰 點桌子收錢！';
     if (state.toilet.dirt > 55) return '🧼 洗手間髒了，點一下打掃';
     if (cs.some(c => c.status === 'waiting_food' && !c.cooked)) return '🔥 一直點鍋子，煮更快！';
-    if (state.clockMinutes >= 21.3 * 60) return '🌙 快打烊了，今天辛苦囉！';
+    if (state.clockMinutes >= CLOSE_TIME) return '🌙 打烊囉！等客人吃完就關店';
+    if (state.clockMinutes >= LAST_ORDER) return '🌙 9:30 了，不收新客人囉！';
     return '👋 點左邊的路人，請他進來吃！';
   }
 
@@ -2841,8 +2872,9 @@
           <div class="row">
             <div class="big">${s.role === 'chef' ? '👨‍🍳' : '🧑‍💼'}</div>
             <div class="grow">
-              <div class="t">${esc(s.name)} <span class="tag warm">${s.role === 'chef' ? '廚師' : '服務員'}</span></div>
-              <div class="s">速度 ${speedStars(s.speed)}　每天薪水 ${money(s.wage)}　${s.stamina < 30 ? '😫 好累' : `💪 體力 ${Math.round(s.stamina)}%`}</div>
+              <div class="t">${esc(s.name)} <span class="tag warm">${s.role === 'chef' ? '廚師' : '服務員'}</span> <span class="tag">🎓 Lv.${staffLv(s)}</span></div>
+              <div class="s">速度 ${speedStars(staffSpeed(s))}　每天薪水 ${money(s.wage)}　${s.stamina < 30 ? '😫 好累' : `💪 體力 ${Math.round(s.stamina)}%`}</div>
+              <div class="s">${staffLv(s) >= STAFF_LV_DAYS.length ? '👑 已經是最熟練的了！' : `已經上班 ${s.days || 0} 天，再 ${STAFF_LV_DAYS[staffLv(s)] - (s.days || 0)} 天升到 Lv.${staffLv(s) + 1}（動作會更快）`}</div>
             </div>
             <div class="btns">
               <button data-boba="${s.role}:${s.id}" class="btn sm c-orange">🧋 請喝珍奶 $50</button>
@@ -2871,7 +2903,7 @@
         <button id="btn-refresh-app" class="btn sm c-blue ${poor(100)}">🔄 換一批 $100</button>
       </div>
       ${appHtml}
-      <div class="note">💡 幫手每天都要領薪水，打烊的時候會自動付錢喔。</div>
+      <div class="note">💡 幫手每天都要領薪水，打烊的時候會自動付錢喔。<br>🎓 幫手做越久越熟練，等級越高動作越快！</div>
     `);
     qsa('[data-hire]').forEach(btn => {
       btn.onclick = () => {
