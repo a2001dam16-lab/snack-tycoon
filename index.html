@@ -556,21 +556,51 @@
   const BGM_MEL = [659, 784, 880, 784, 659, 0, 523, 0, 587, 659, 784, 659, 587, 0, 440, 0,
                    659, 784, 880, 1047, 880, 784, 659, 0, 587, 0, 659, 587, 523, 0, 0, 0];
   const BGM_BASS = [131, 196, 175, 220, 131, 196, 196, 147];
-  const bgm = { next: 0, step: 0 };
-  function updateBgm() {
-    if (muted || !audioCtx || audioCtx.state !== 'running') { bgm.next = 0; return; }
+  let bgmBuf = null, bgmSrc = null, bgmGain = null, bgmBuilding = false;
+  function buildBgm() {
+    if (bgmBuf || bgmBuilding) return;
+    const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!OAC) return;
+    bgmBuilding = true;
     try {
-      const stepDur = (state.inPrepPhase || state.paused || modalOpen) ? 0.26 : 0.2;
-      const now = audioCtx.currentTime;
-      if (bgm.next < now) bgm.next = now + 0.06;
-      while (bgm.next < now + 0.22) {
-        const i = bgm.step % BGM_MEL.length;
-        const at = bgm.next - now;
-        if (BGM_MEL[i]) tone(BGM_MEL[i], at, stepDur * 1.6, 'triangle', 0.022);
-        if (i % 4 === 0) tone(BGM_BASS[(i / 4) % BGM_BASS.length], at, stepDur * 3.4, 'sine', 0.035);
-        bgm.next += stepDur; bgm.step++;
-      }
+      const sr = 44100, step = 0.2;
+      const off = new OAC(1, Math.ceil(sr * step * BGM_MEL.length), sr);
+      const note = (freq, at, dur, type, vol) => {
+        const osc = off.createOscillator(), gain = off.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, at);
+        gain.gain.setValueAtTime(0.0001, at);
+        gain.gain.exponentialRampToValueAtTime(vol, at + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+        osc.connect(gain); gain.connect(off.destination);
+        osc.start(at); osc.stop(at + dur + 0.03);
+      };
+      BGM_MEL.forEach((f, i) => {
+        if (f) note(f, i * step, step * 1.6, 'triangle', 0.024);
+        if (i % 4 === 0) note(BGM_BASS[(i / 4) % BGM_BASS.length], i * step, step * 3.2, 'sine', 0.038);
+      });
+      off.oncomplete = e => { if (!bgmBuf && e.renderedBuffer) bgmBuf = e.renderedBuffer; };
+      const p = off.startRendering();
+      if (p && p.then) p.then(buf => { if (buf && !bgmBuf) bgmBuf = buf; }).catch(() => {});
     } catch (_) {}
+  }
+  function stopBgm() {
+    if (!bgmSrc) return;
+    try { bgmSrc.stop(); bgmSrc.disconnect(); } catch (_) {}
+    bgmSrc = null;
+  }
+  function updateBgm() {
+    if (!audioCtx) return;
+    if (muted || audioCtx.state !== 'running') { stopBgm(); return; }
+    if (!bgmBuf) { buildBgm(); return; }
+    if (bgmSrc) return;
+    try {
+      if (!bgmGain) { bgmGain = audioCtx.createGain(); bgmGain.gain.value = 1; bgmGain.connect(audioCtx.destination); }
+      bgmSrc = audioCtx.createBufferSource();
+      bgmSrc.buffer = bgmBuf; bgmSrc.loop = true;
+      bgmSrc.connect(bgmGain);
+      bgmSrc.start();
+    } catch (_) { bgmSrc = null; }
   }
 
   function showBanner(text, sub = '') {
@@ -1079,6 +1109,12 @@
     let partySize = 1 + (Math.random() < 0.6 ? 1 : 0);
     if (maxCap >= 4 && Math.random() < (isTour ? 0.5 : 0.3)) partySize = 3 + (Math.random() < 0.5 ? 1 : 0);
     if (maxCap >= 6 && Math.random() < (isTour ? 0.35 : 0.16)) partySize = 5 + (Math.random() < 0.5 ? 1 : 0);
+    // 大團只能坐大桌：已經有大團在排隊等大桌時，就先來小團，不然排隊區會被塞住、小桌子空著沒人坐
+    if (partySize > 2) {
+      const bigTables = state.tables.filter(t => t.cap >= partySize).length;
+      const bigWaiting = state.customers.filter(c => c.status === 'queued' && c.partySize > 2).length;
+      if (bigWaiting >= Math.min(bigTables, 2)) partySize = 1 + (Math.random() < 0.6 ? 1 : 0);
+    }
 
     const dish = pick(activeDishes);
     const fanBonus = (state.upgrades.fanLv - 1) * 5;
@@ -1517,6 +1553,10 @@
     }
 
     const sdt = dt * state.speed;
+    if (state.activeEvent && state.activeEvent.broken) {
+      state.activeEvent.brokenT = (state.activeEvent.brokenT || 0) + dt;
+      if (state.activeEvent.brokenT > 8) fixEmergency();
+    }
     state.clockMinutes += sdt * (720 / dayLengthSec());
     if (state.clockMinutes >= 22 * 60) {
       endDay();
@@ -1558,6 +1598,10 @@
   const FONT = '"Chiron GoRound TC", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif';
   const EMOJI_FONT = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
   const emojiCache = new Map();
+  function clearEmojiCache() {
+    emojiCache.forEach(c => { c.width = 0; c.height = 0; });   // iPad 要把畫布縮成 0 才會真的釋放記憶體
+    emojiCache.clear();
+  }
   let quality = 1;          // 實際像素 / 邏輯座標
   let lastCssW = 0, lastCssH = 0;
 
@@ -1580,7 +1624,7 @@
     ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
     bgCanvas.width = canvas.width;
     bgCanvas.height = canvas.height;
-    emojiCache.clear();
+    clearEmojiCache();
     buildBackground();
   }
   window.addEventListener('resize', () => resizeCanvas());
@@ -1600,20 +1644,30 @@
   }
   function circle(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); }
   function oval(x, y, rx, ry) { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, TAU); }
+  // 字體大小只用整數（動畫中的大小改用縮放），不然每一格畫面都會產生一個新字型，平板會越跑越慢甚至當掉
+  const fontPx = size => Number.isInteger(size) ? size : Math.max(8, Math.round(size / 2) * 2);
   function label(str, x, y, size, color, align = 'center', weight = 900) {
-    ctx.font = `${weight} ${size}px ${FONT}`;
+    const px = fontPx(size), k = size / px;
+    ctx.font = `${weight} ${px}px ${FONT}`;
     ctx.textAlign = align; ctx.textBaseline = 'middle';
     ctx.fillStyle = color;
-    ctx.fillText(str, x, y);
+    if (k === 1) { ctx.fillText(str, x, y); return; }
+    ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
+    ctx.fillText(str, 0, 0);
+    ctx.restore();
   }
   function labelOutlined(str, x, y, size, color, outline = '#fff', lw = 5) {
-    ctx.font = `900 ${size}px ${FONT}`;
+    const px = fontPx(size), k = size / px;
+    ctx.font = `900 ${px}px ${FONT}`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';
-    ctx.strokeStyle = outline; ctx.lineWidth = lw;
-    ctx.strokeText(str, x, y);
+    ctx.strokeStyle = outline; ctx.lineWidth = lw / k;
     ctx.fillStyle = color;
-    ctx.fillText(str, x, y);
+    if (k === 1) { ctx.strokeText(str, x, y); ctx.fillText(str, x, y); return; }
+    ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
+    ctx.strokeText(str, 0, 0);
+    ctx.fillText(str, 0, 0);
+    ctx.restore();
   }
   // 表情符號先畫成小圖存起來，之後直接貼圖（平板上會順很多）
   function drawEmoji(em, x, y, size) {
@@ -3112,16 +3166,30 @@
   function gameLoop(ts) {
     const dt = lastTime ? Math.min(0.1, Math.max(0, (ts - lastTime) / 1000)) : 0.016;
     lastTime = ts;
-    update(dt);
-    renderCanvas();
-    updateBgm();
-    hudAccum += dt;
-    if (hudAccum >= 0.1) {
-      if (!state.inPrepPhase && !modalOpen) checkGoals();
-      updateHUD(hudAccum);
-      hudAccum = 0;
+    try { update(dt); } catch (err) { loopError(err, 'update'); }
+    try { renderCanvas(); } catch (err) {
+      loopError(err, 'draw');
+      try { ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0); ctx.globalAlpha = 1; ctx.setLineDash([]); } catch (_) {}
     }
+    try {
+      updateBgm();
+      hudAccum += dt;
+      if (hudAccum >= 0.1) {
+        if (!state.inPrepPhase && !modalOpen) checkGoals();
+        updateHUD(hudAccum);
+        hudAccum = 0;
+      }
+    } catch (err) { loopError(err, 'hud'); }
     requestAnimationFrame(gameLoop);
+  }
+  // 出錯時不要讓遊戲整個停住：記下來、顯示一次小提示，然後繼續跑
+  let loopErrAt = -99, loopErrCount = 0;
+  function loopError(err, where) {
+    loopErrCount++;
+    window.__gameLastError = `[${where}] ${err && err.message ? err.message : err}`;
+    if (T - loopErrAt < 15) return;
+    loopErrAt = T;
+    try { console.error(err); showToast(`⚠️ ${window.__gameLastError}`.slice(0, 70), 'bad'); } catch (_) {}
   }
 
   function boot() {
@@ -3130,7 +3198,7 @@
     resizeCanvas(true);
     updateHUD();
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => { emojiCache.clear(); buildBackground(); });
+      document.fonts.ready.then(() => { clearEmojiCache(); buildBackground(); });
     }
     requestAnimationFrame(gameLoop);
   }
