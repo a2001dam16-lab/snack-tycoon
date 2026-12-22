@@ -161,6 +161,7 @@
     .how .em { display: block; font-size: 30px; line-height: 1.2; }
     .tiny { margin: 8px 0 0; font-size: 14px; color: var(--ink-soft); }
     .shops { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 0 0 8px; }
+    .shops .brk { flex-basis: 100%; height: 0; }
     .chip { padding: 6px 12px; border-radius: 999px; background: #fff; border: 3px solid var(--line); font-size: 15px; box-shadow: 0 3px 0 var(--shadow); }
     .chip.on { background: #fff0c9; border-color: #ffb020; color: #a8690a; }
     /* ---- 國小學習模式 ---- */
@@ -209,6 +210,14 @@
     .cdot { display: inline-block; width: 1.1em; height: 1.1em; border-radius: 50%; border: 3px solid rgba(0, 0, 0, .18); vertical-align: middle; }
     .qa.en { font-size: 28px; }
     .qa.han { font-size: 42px; }
+    .qa.txt { font-size: 24px; line-height: 1.25; }
+    .qa.ent { font-size: 22px; line-height: 1.2; }
+    #quiz-ans.col { flex-direction: column; gap: 8px; }
+    #quiz-ans.col .qa { flex: none; min-height: 50px; padding: 4px 12px; }
+    .fr { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; font-size: .78em; line-height: 1.08; margin: 0 .12em; }
+    .fr > b { font-weight: inherit; padding: 0 .22em .04em; border-bottom: .09em solid currentColor; }
+    .fr > i { font-style: normal; padding: .04em .22em 0; }
+    .q-shape { display: block; width: 270px; max-width: 80%; margin: 0 auto; }
     body.zy .quiz-card { max-width: 780px; }
     body.zy #quiz-q { font-size: 30px; line-height: 1.6; }
     body.zy #quiz-hint { font-size: 23px; line-height: 1.8; }
@@ -241,7 +250,7 @@
       .quiz-card { padding: 6px 12px 8px; } #quiz-q { font-size: 17px; } #quiz-q .q-big { font-size: 32px; } #quiz-q .q-emo { font-size: 26px; }
       #quiz-q ruby { font-size: 38px; } #quiz-q rt { font-size: 14px; } .qa { min-height: 54px; font-size: 26px; } .qa.emo { font-size: 32px; }
       #quiz-fb { min-height: 22px; margin-top: 4px; font-size: 16px; } #quiz-hint { font-size: 14px; } .qdot { width: 11px; height: 11px; }
-      #quiz-q .q-word { font-size: 38px; } #quiz-q .q-zy { font-size: 30px; } #quiz-q .q-one { font-size: 36px; } #quiz-q .q-sent { font-size: 22px; } .qa.en { font-size: 20px; } .qa.han { font-size: 28px; }
+      #quiz-q .q-word { font-size: 38px; } #quiz-q .q-zy { font-size: 30px; } #quiz-q .q-one { font-size: 36px; } #quiz-q .q-sent { font-size: 22px; } .qa.en { font-size: 20px; } .qa.han { font-size: 28px; } .qa.txt { font-size: 18px; } .qa.ent { font-size: 17px; } #quiz-ans.col { gap: 5px; } #quiz-ans.col .qa { min-height: 36px; } .q-shape { width: 190px; }
       body.zy #quiz-q { font-size: 19px; line-height: 1.5; } body.zy #quiz-hint { font-size: 15px; line-height: 1.6; } body.zy #quiz-fb { font-size: 17px; min-height: 24px; }
       body.zy #hint-pill { font-size: 15px; } body.zy #goal-pill { font-size: 14px; } body.zy .how div { font-size: 13px; } body.zy .dock-btn { font-size: 13px; }
     }
@@ -924,11 +933,11 @@
         learn: (() => {
           const L = p.learn && typeof p.learn === 'object' ? p.learn : {};
           const stats = {};
-          if (L.stats && typeof L.stats === 'object') Object.keys(L.stats).slice(0, 30).forEach(k => {
+          if (L.stats && typeof L.stats === 'object') Object.keys(L.stats).slice(0, 80).forEach(k => {
             const v = L.stats[k];
             if (Array.isArray(v)) stats[String(k).slice(0, 16)] = [Math.max(0, num(v[0], 0)), Math.max(0, num(v[1], 0))];
           });
-          return { on: L.on !== false, zy: L.zy !== false, grade: clamp(Math.round(num(L.grade, 1)), 1, 3), stars: Math.max(0, num(L.stars, 0)), level: clamp(Math.round(num(L.level, 0)), 0, 8),
+          return { on: L.on !== false, zy: L.zy !== false, grade: clamp(Math.round(num(L.grade, 1)), 1, 6), stars: Math.max(0, num(L.stars, 0)), level: clamp(Math.round(num(L.level, 0)), 0, 8),
             streak: 0, miss: 0, today: 0, todayAsked: 0, stats };
         })(),
         upgrades: {
@@ -1741,26 +1750,38 @@
   // =========================================================================
   // 國小學習模式：收錢時出小題目（數學、國語、英文混著出）
   // =========================================================================
-  const GRADE_NAMES = ['一年級', '二年級', '三年級'];
+  const GRADE_NAMES = ['一年級', '二年級', '三年級', '四年級', '五年級', '六年級'];
   const GRADE_DESC = [
     '數學：數數、20 以內加減、比大小｜國語：認字、注音拼讀、看圖選字｜英文：字母、單字、數字',
     '數學：100 以內加減、找零錢、乘法｜國語：認詞語、量詞、相反詞｜英文：單字、看圖選英文、顏色',
-    '數學：九九乘法、除法、三位數加減｜國語：相反詞、量詞、填字｜英文：單字、看圖選英文、拼字'
+    '數學：九九乘法、除法、三位數加減｜國語：相反詞、量詞、填字｜英文：單字、看圖選英文、拼字',
+    '數學：多位數乘除、分數加減、小數加減｜國語：選對的字、相似詞、成語｜英文：生活單字、文法填空、拼字',
+    '數學：因數倍數、異分母分數、小數乘法、面積｜國語：成語、關聯詞、相反詞｜英文：單字、文法、問答',
+    '數學：公因數公倍數、折扣和百分率、比、速率｜國語：成語意思、修辭、關聯詞｜英文：單字、過去式和比較級、點餐問答'
   ];
   const LEARN_TYPES = {
     count: '🔢 數一數', add: '➕ 加法', sub: '➖ 減法', compare: '⚖️ 比大小',
     add2: '➕ 兩位數加法', sub2: '➖ 兩位數減法', change: '💰 找零錢', times: '✖️ 乘法',
     times9: '✖️ 九九乘法', divide: '➗ 除法', add3: '➕➖ 三位數加減', change3: '💰 找零錢（大數字）',
     word: '📖 認字', zhuyin: '🔡 注音拼讀', pic2word: '🖼️ 看圖選字', word2: '📖 認詞語', measure: '📏 量詞', opposite: '🔁 相反詞', fill: '✏️ 填字',
-    abc: '🔤 英文字母', english: '🔤 英文單字', engnum: '🔢 英文數字', pic2eng: '🖼️ 看圖選英文', color: '🎨 英文顏色', spell: '🔤 英文拼字'
+    abc: '🔤 英文字母', english: '🔤 英文單字', engnum: '🔢 英文數字', pic2eng: '🖼️ 看圖選英文', color: '🎨 英文顏色', spell: '🔤 英文拼字',
+    mul2: '✖️ 多位數乘法', div2: '➗ 多位數除法', frac: '🍕 分數加減', dec: '🔟 小數加減',
+    factor: '🧩 因數和倍數', fracadd2: '🍕 異分母分數', decmul: '✖️ 小數乘法', area: '📐 面積',
+    gcdlcm: '🧩 公因數和公倍數', percent: '🏷️ 折扣和百分率', ratio: '⚖️ 比', speed: '🛵 速率',
+    fill2: '✏️ 選對的字', synonym: '🤝 相似詞', antonym2: '🔁 相反詞（詞語）', idiom: '📜 成語填字', idiommean: '📜 成語意思', conj: '🔗 關聯詞', rhetoric: '🎭 修辭',
+    envocab: '🔤 英文單字（進階）', engram: '🧱 英文文法', enqa: '💬 英文問答'
   };
-  const LEARN_SUBJ = { word: 'c', zhuyin: 'c', pic2word: 'c', word2: 'c', measure: 'c', opposite: 'c', fill: 'c', abc: 'e', english: 'e', engnum: 'e', pic2eng: 'e', color: 'e', spell: 'e' };
+  const LEARN_SUBJ = { word: 'c', zhuyin: 'c', pic2word: 'c', word2: 'c', measure: 'c', opposite: 'c', fill: 'c', abc: 'e', english: 'e', engnum: 'e', pic2eng: 'e', color: 'e', spell: 'e',
+    fill2: 'c', synonym: 'c', antonym2: 'c', idiom: 'c', idiommean: 'c', conj: 'c', rhetoric: 'c', envocab: 'e', engram: 'e', enqa: 'e' };
   const SUBJ_NAMES = { m: '🧮 數學', c: '📖 國語', e: '🔤 英文' };
   // 每個年級：數學 4 種、國語 3 種、英文 3 種，隨機輪流出
   const LEARN_BY_GRADE = [
     ['count', 'add', 'sub', 'compare', 'word', 'zhuyin', 'pic2word', 'abc', 'english', 'engnum'],
     ['add2', 'sub2', 'change', 'times', 'word2', 'measure', 'opposite', 'english', 'pic2eng', 'color'],
-    ['times9', 'divide', 'add3', 'change3', 'opposite', 'measure', 'fill', 'english', 'pic2eng', 'spell']
+    ['times9', 'divide', 'add3', 'change3', 'opposite', 'measure', 'fill', 'english', 'pic2eng', 'spell'],
+    ['mul2', 'div2', 'frac', 'dec', 'fill2', 'synonym', 'idiom', 'envocab', 'engram', 'spell'],
+    ['factor', 'fracadd2', 'decmul', 'area', 'idiom', 'conj', 'antonym2', 'envocab', 'engram', 'enqa'],
+    ['gcdlcm', 'percent', 'ratio', 'speed', 'idiommean', 'rhetoric', 'conj', 'envocab', 'engram', 'enqa']
   ];
   const QUIZ_FOODS = ['🍚', '🥣', '🍳', '🧋', '🍢', '🌭', '🍜', '🥟', '🍡', '🍙'];
   // 注音只放讀音沒有爭議的字
@@ -1828,6 +1849,413 @@
   const ABC = 'abcdefghijklmnopqrstuvwxyz';
   const ABC_SIM = { b: 'dpq', d: 'bpq', p: 'qbd', q: 'pbd', m: 'nw', n: 'mhu', u: 'nv', v: 'uw', w: 'vm', i: 'jt', l: 'tf', j: 'gy', t: 'fl', f: 't', a: 'eo', e: 'ac', c: 'eo', o: 'ca', g: 'qy', y: 'gv', h: 'nk', k: 'hx', x: 'kz', z: 'sx', s: 'zc', r: 'n' };
 
+  // =========================================================================
+  // 四到六年級的題庫與出題（這些題目不加注音）
+  // =========================================================================
+  // 形近字、同音字：選對的字
+  const FILLS2 = [
+    { s: '他＿力讀書，成績進步了', a: '努', d: ['怒', '奴'] }, { s: '老闆＿氣沖沖地走出來', a: '怒', d: ['努', '奴'] },
+    { s: '今天的天＿很好', a: '氣', d: ['汽', '器'] }, { s: '路上有很多＿車', a: '汽', d: ['氣', '器'] }, { s: '這台機＿可以做蛋餅', a: '器', d: ['氣', '汽'] },
+    { s: '弟弟的＿趣是畫畫', a: '興', d: ['幸', '姓'] }, { s: '他是一個＿福的小孩', a: '幸', d: ['辛', '興'] }, { s: '農夫每天工作很＿苦', a: '辛', d: ['幸', '新'] },
+    { s: '請＿細看題目', a: '仔', d: ['子', '字'] }, { s: '我已＿寫完功課了', a: '經', d: ['輕', '徑'] }, { s: '這個箱子很＿，我拿得動', a: '輕', d: ['經', '徑'] },
+    { s: '山上有一條小＿', a: '徑', d: ['經', '輕'] }, { s: '老師＿勵我們多看書', a: '鼓', d: ['古', '股'] }, { s: '這是一個＿老的故事', a: '古', d: ['鼓', '股'] },
+    { s: '晚上的夜市很熱＿', a: '鬧', d: ['腦', '惱'] }, { s: '用電＿查資料', a: '腦', d: ['鬧', '惱'] }, { s: '不要為小事煩＿', a: '惱', d: ['腦', '鬧'] },
+    { s: '時＿過得很快', a: '間', d: ['問', '閒'] }, { s: '假日是我的休＿時間', a: '閒', d: ['間', '問'] },
+    { s: '得到第一名，他變得很＿傲', a: '驕', d: ['嬌', '橋'] }, { s: '我們走過一座＿', a: '橋', d: ['驕', '嬌'] },
+    { s: '他的成＿很好', a: '績', d: ['積', '蹟'] }, { s: '這塊地的面＿很大', a: '積', d: ['績', '蹟'] }, { s: '這裡是有名的古＿', a: '蹟', d: ['績', '積'] },
+    { s: '請＿守交通規則', a: '遵', d: ['尊', '蹲'] }, { s: '我們要＿敬長輩', a: '尊', d: ['遵', '蹲'] }, { s: '弟弟＿在地上看螞蟻', a: '蹲', d: ['尊', '遵'] },
+    { s: '這道菜的味＿很香', a: '道', d: ['到', '倒'] }, { s: '他終於回＿家了', a: '到', d: ['道', '倒'] }, { s: '幫客人＿一杯茶', a: '倒', d: ['到', '道'] }
+  ];
+  const SYNS = [
+    ['快樂', '高興', '難過', '生氣'], ['美麗', '漂亮', '醜陋', '普通'], ['立刻', '馬上', '以後', '慢慢'], ['幫助', '協助', '傷害', '阻止'],
+    ['仔細', '細心', '粗心', '隨便'], ['安靜', '寧靜', '吵鬧', '熱鬧'], ['害怕', '恐懼', '勇敢', '安心'], ['著急', '焦急', '冷靜', '放心'],
+    ['忽然', '突然', '漸漸', '常常'], ['常常', '時常', '偶爾', '從不'], ['勇敢', '英勇', '膽小', '害羞'], ['辛苦', '辛勞', '輕鬆', '舒服'],
+    ['希望', '盼望', '失望', '放棄'], ['保護', '守護', '破壞', '傷害'], ['珍惜', '愛惜', '浪費', '丟掉'], ['聰明', '機靈', '笨拙', '糊塗'],
+    ['美味', '可口', '難吃', '平淡'], ['乾淨', '清潔', '骯髒', '雜亂'], ['溫暖', '暖和', '寒冷', '涼快'], ['討厭', '厭惡', '喜歡', '欣賞'],
+    ['感謝', '感激', '抱怨', '責怪'], ['特別', '特殊', '普通', '平常'], ['容易', '簡單', '困難', '複雜'], ['居然', '竟然', '果然', '當然'],
+    ['寬闊', '廣闊', '狹窄', '細小'], ['結束', '完畢', '開始', '繼續'], ['努力', '用功', '偷懶', '貪玩'], ['注意', '留意', '忽略', '忘記']
+  ];
+  const ANTS = [
+    ['成功', '失敗'], ['進步', '退步'], ['增加', '減少'], ['熱鬧', '冷清'], ['乾淨', '骯髒'], ['勤勞', '懶惰'], ['安全', '危險'], ['簡單', '複雜'],
+    ['誠實', '虛偽'], ['喜歡', '討厭'], ['開始', '結束'], ['寬闊', '狹窄'], ['溫暖', '寒冷'], ['光明', '黑暗'], ['便宜', '昂貴'], ['節省', '浪費'],
+    ['熟悉', '陌生'], ['緊張', '輕鬆'], ['謙虛', '驕傲'], ['讚美', '批評'], ['團結', '分裂'], ['上升', '下降'], ['出現', '消失'], ['同意', '反對'],
+    ['粗心', '細心'], ['快樂', '悲傷'], ['勇敢', '膽小'], ['新鮮', '腐壞']
+  ];
+  // 成語：s 缺一個字、a 正確的字、d 容易寫錯的字、m 意思、k 意思相近的分在同一組（不會一起當選項）
+  const IDIOMS = [
+    { s: '一＿二鳥', a: '石', d: ['時', '十'], m: '做一件事，同時得到兩種好處' }, { s: '畫蛇添＿', a: '足', d: ['腳', '手'], m: '多做了不需要的事，反而把事情弄壞' },
+    { s: '守株待＿', a: '兔', d: ['免', '鳥'], m: '不努力，只想靠運氣得到好處' }, { s: '井底之＿', a: '蛙', d: ['娃', '哇'], m: '見識很少的人' },
+    { s: '對＿彈琴', a: '牛', d: ['午', '羊'], m: '對不懂的人講道理，白費力氣' }, { s: '亡羊補＿', a: '牢', d: ['勞', '老'], m: '出了問題趕快補救，還來得及' },
+    { s: '半途而＿', a: '廢', d: ['費', '發'], m: '事情做到一半就放棄' }, { s: '人山人＿', a: '海', d: ['河', '悔'], m: '人非常多', k: 'c' },
+    { s: '七上＿下', a: '八', d: ['九', '六'], m: '心裡很不安' }, { s: '三心二＿', a: '意', d: ['義', '億'], m: '拿不定主意，不專心' },
+    { s: '五顏六＿', a: '色', d: ['彩', '包'], m: '顏色很多' }, { s: '馬到成＿', a: '功', d: ['工', '公'], m: '事情一開始就很順利地成功' },
+    { s: '熟能生＿', a: '巧', d: ['考', '朽'], m: '做熟練了，就能做得又快又好' }, { s: '百發百＿', a: '中', d: ['重', '種'], m: '每一次都做得很準' },
+    { s: '手忙＿亂', a: '腳', d: ['角', '交'], m: '做事慌慌張張，很忙亂' }, { s: '自相矛＿', a: '盾', d: ['頓', '循'], m: '自己說的話或做的事，前後不一樣' },
+    { s: '再接再＿', a: '厲', d: ['勵', '力'], m: '一次又一次地繼續努力', k: 'e' }, { s: '迫不＿待', a: '及', d: ['急', '極'], m: '急得不能再等' },
+    { s: '興高＿烈', a: '采', d: ['彩', '菜'], m: '非常高興' }, { s: '津津有＿', a: '味', d: ['位', '未'], m: '吃得很香，或是看得很有興趣' },
+    { s: '垂頭＿氣', a: '喪', d: ['傷', '桑'], m: '失望、沒有精神的樣子' }, { s: '聚＿會神', a: '精', d: ['睛', '晶'], m: '非常專心' },
+    { s: '一＿驚人', a: '鳴', d: ['嗚', '名'], m: '平常沒什麼表現，一做就有讓人吃驚的成績' }, { s: '全力以＿', a: '赴', d: ['付', '副'], m: '用全部的力量去做', k: 'e' },
+    { s: '一視同＿', a: '仁', d: ['人', '任'], m: '對每個人都一樣公平' }, { s: '不可思＿', a: '議', d: ['義', '意'], m: '讓人想不到、很難相信' },
+    { s: '＿流不息', a: '川', d: ['穿', '串'], m: '人和車子來來往往，一直沒有停', k: 'c' }, { s: '名列前＿', a: '茅', d: ['矛', '毛'], m: '成績排在很前面' },
+    { s: '按＿就班', a: '部', d: ['步', '布'], m: '照著順序，一步一步做' }, { s: '莫＿其妙', a: '名', d: ['民', '命'], m: '說不出道理，讓人不明白' },
+    { s: '一＿作氣', a: '鼓', d: ['股', '古'], m: '趁著有幹勁，一口氣把事情做完', k: 'e' }, { s: '滔滔不＿', a: '絕', d: ['決', '覺'], m: '話很多，說個不停' }
+  ];
+  // 關聯詞：前 13 句給五年級，全部給六年級
+  const CONJS = [
+    { s: '＿下大雨，＿夜市的客人變少了。', a: '因為…所以', d: ['雖然…但是', '不但…而且'] },
+    { s: '＿下大雨，＿客人還是很多。', a: '雖然…但是', d: ['因為…所以', '如果…就'] },
+    { s: '這家店的滷肉飯＿好吃，＿很便宜。', a: '不但…而且', d: ['雖然…但是', '因為…所以'] },
+    { s: '＿明天放假，我們＿去逛夜市。', a: '如果…就', d: ['雖然…但是', '不但…而且'] },
+    { s: '＿多練習，＿會進步。', a: '只要…就', d: ['雖然…但是', '不但…而且'] },
+    { s: '他＿會煮菜，＿會做甜點。', a: '不但…而且', d: ['因為…所以', '如果…就'] },
+    { s: '＿他很累，＿他還是把碗洗完了。', a: '雖然…但是', d: ['因為…所以', '不但…而且'] },
+    { s: '＿路上塞車，＿外送員遲到了。', a: '因為…所以', d: ['雖然…但是', '不但…而且'] },
+    { s: '＿你喜歡吃甜的，＿點珍珠奶茶吧。', a: '如果…就', d: ['雖然…但是', '因為…所以'] },
+    { s: '你＿要內用，＿要外帶？', a: '是…還是', d: ['不但…而且', '因為…所以'] },
+    { s: '老闆＿切菜，＿跟客人聊天。', a: '一邊…一邊', d: ['因為…所以', '雖然…但是'] },
+    { s: '＿他每天練習，＿煎得出漂亮的蚵仔煎。', a: '因為…所以', d: ['雖然…但是', '如果…就'] },
+    { s: '＿把功課寫完，＿可以出去玩。', a: '只有…才', d: ['雖然…但是', '不但…而且'] },
+    { s: '＿天氣多冷，他＿準時開店。', a: '無論…都', d: ['因為…所以', '如果…就'] },
+    { s: '＿在家發呆，＿出去走一走。', a: '與其…不如', d: ['因為…所以', '不但…而且'] },
+    { s: '＿你不說，我＿知道。', a: '即使…也', d: ['因為…所以', '不但…而且'] },
+    { s: '老闆＿沒有生氣，＿請我們喝飲料。', a: '不但…反而', d: ['因為…所以', '如果…就'] },
+    { s: '＿堅持下去，＿能成功。', a: '只有…才', d: ['雖然…但是', '不但…而且'] }
+  ];
+  const RHET_TIP = { 譬喻: '把一樣東西比做另一樣東西，常用「像、好像」', 擬人: '把東西當成人來寫', 誇飾: '故意說得比真的誇張很多', 設問: '故意用問句來說', 排比: '用三個以上樣子差不多的句子排在一起' };
+  const RHETS = [
+    { s: '月亮像一艘彎彎的小船。', a: '譬喻' }, { s: '剛出爐的包子白白胖胖，好像小朋友的臉。', a: '譬喻', x: '擬人' },
+    { s: '夜市的燈火像天上的星星一樣亮。', a: '譬喻' }, { s: '時間像流水一樣，一去不回。', a: '譬喻' },
+    { s: '風兒輕輕地唱著歌。', a: '擬人' }, { s: '小草從土裡探出頭來。', a: '擬人' }, { s: '太陽公公露出了笑臉。', a: '擬人' }, { s: '鍋子裡的湯圓開心地跳舞。', a: '擬人' },
+    { s: '我餓得可以吃下一頭牛。', a: '誇飾' }, { s: '他跑得比閃電還快。', a: '誇飾', x: '譬喻' }, { s: '這碗麵辣得我頭頂都要冒火了。', a: '誇飾' },
+    { s: '教室安靜得連一根針掉在地上都聽得見。', a: '誇飾' },
+    { s: '誰是最辛苦的人？是每天早起的爸爸媽媽。', a: '設問' }, { s: '這麼好吃的蚵仔煎，你難道不想嘗一口嗎？', a: '設問' }, { s: '什麼是幸福？幸福就是全家一起吃晚餐。', a: '設問' },
+    { s: '春天的花開了，夏天的蟬叫了，秋天的葉子紅了。', a: '排比', x: '擬人' }, { s: '我愛爸爸的笑，我愛媽媽的手，我愛阿嬤的菜。', a: '排比' },
+    { s: '夜市裡有香香的烤玉米，有甜甜的豆花，有冰冰的珍奶。', a: '排比' }
+  ];
+  // 英文單字（英文、中文）
+  const ENV4 = [
+    ['Monday', '星期一'], ['Tuesday', '星期二'], ['Wednesday', '星期三'], ['Thursday', '星期四'], ['Friday', '星期五'], ['Saturday', '星期六'], ['Sunday', '星期日'],
+    ['father', '爸爸'], ['mother', '媽媽'], ['brother', '兄弟'], ['sister', '姊妹'], ['grandpa', '爺爺'], ['grandma', '奶奶'],
+    ['eye', '眼睛'], ['ear', '耳朵'], ['nose', '鼻子'], ['mouth', '嘴巴'], ['hand', '手'], ['leg', '腿'],
+    ['teacher', '老師'], ['student', '學生'], ['school', '學校'], ['desk', '書桌'], ['chair', '椅子'],
+    ['sunny', '晴天'], ['rainy', '雨天'], ['cloudy', '陰天'], ['happy', '快樂的'], ['sad', '難過的'], ['hungry', '肚子餓的'], ['thirsty', '口渴的'], ['tired', '累的']
+  ];
+  const ENV5 = [
+    ['park', '公園'], ['library', '圖書館'], ['hospital', '醫院'], ['supermarket', '超級市場'], ['restaurant', '餐廳'], ['bookstore', '書店'], ['night market', '夜市'],
+    ['doctor', '醫生'], ['nurse', '護士'], ['cook', '廚師'], ['farmer', '農夫'], ['police officer', '警察'], ['driver', '司機'], ['waiter', '服務生'],
+    ['breakfast', '早餐'], ['lunch', '午餐'], ['dinner', '晚餐'], ['soup', '湯'], ['dumpling', '水餃'], ['vegetable', '蔬菜'], ['fruit', '水果'], ['beef', '牛肉'], ['pork', '豬肉'],
+    ['swim', '游泳'], ['dance', '跳舞'], ['sing', '唱歌'], ['draw', '畫畫'], ['read', '閱讀'], ['write', '寫字'], ['run', '跑步'], ['math', '數學'], ['music', '音樂']
+  ];
+  const ENV6 = [
+    ['January', '一月'], ['February', '二月'], ['March', '三月'], ['April', '四月'], ['May', '五月'], ['June', '六月'],
+    ['July', '七月'], ['August', '八月'], ['September', '九月'], ['October', '十月'], ['November', '十一月'], ['December', '十二月'],
+    ['spring', '春天'], ['summer', '夏天'], ['fall', '秋天'], ['winter', '冬天'],
+    ['delicious', '好吃的'], ['expensive', '貴的'], ['cheap', '便宜的'], ['busy', '忙碌的'], ['famous', '有名的'], ['different', '不同的'],
+    ['customer', '客人'], ['money', '錢'], ['menu', '菜單'], ['price', '價格'], ['kitchen', '廚房'], ['chopsticks', '筷子'], ['spoon', '湯匙'], ['bowl', '碗'], ['bottle', '瓶子'],
+    ['yesterday', '昨天'], ['tomorrow', '明天'], ['weekend', '週末'], ['vacation', '假期'], ['birthday', '生日']
+  ];
+  // 英文文法填空（句子、答案、錯的選項、中文）
+  const GR4 = [
+    ['I ___ a student.', 'am', ['is', 'are'], '我是學生。'], ['She ___ my sister.', 'is', ['am', 'are'], '她是我的姊妹。'], ['They ___ my friends.', 'are', ['is', 'am'], '他們是我的朋友。'],
+    ['He ___ a cook.', 'is', ['am', 'are'], '他是廚師。'], ['We ___ hungry.', 'are', ['is', 'am'], '我們肚子餓了。'], ['You ___ a good boy.', 'are', ['is', 'am'], '你是個好男孩。'],
+    ['This ___ my book.', 'is', ['are', 'am'], '這是我的書。'], ['I have two ___.', 'dogs', ['dog', 'a dog'], '我有兩隻狗。'], ['It is ___ apple.', 'an', ['a', 'two'], '它是一顆蘋果。'],
+    ['It is ___ banana.', 'a', ['an', 'two'], '它是一根香蕉。'], ['How ___ are you? I am ten.', 'old', ['many', 'much'], '你幾歲？我十歲。'],
+    ['___ is this? It is a pen.', 'What', ['Who', 'Where'], '這是什麼？這是一枝筆。'], ['___ is he? He is my father.', 'Who', ['What', 'Where'], '他是誰？他是我爸爸。'],
+    ['I ___ not like fish.', 'do', ['does', 'am'], '我不喜歡魚。'], ['Can you swim? Yes, I ___.', 'can', ['am', 'do'], '你會游泳嗎？是的，我會。']
+  ];
+  const GR5 = [
+    ['She ___ a dog.', 'has', ['have', 'is'], '她有一隻狗。'], ['I ___ a cat.', 'have', ['has', 'am'], '我有一隻貓。'], ['He ___ rice every day.', 'eats', ['eat', 'eating'], '他每天吃飯。'],
+    ['They ___ to school by bus.', 'go', ['goes', 'going'], '他們搭公車上學。'], ['___ you like noodles? Yes, I do.', 'Do', ['Does', 'Are'], '你喜歡麵嗎？是的，我喜歡。'],
+    ['___ she like milk? Yes, she does.', 'Does', ['Do', 'Is'], '她喜歡牛奶嗎？是的，她喜歡。'], ['There ___ three bowls on the table.', 'are', ['is', 'am'], '桌上有三個碗。'],
+    ['There ___ a cat under the chair.', 'is', ['are', 'am'], '椅子下面有一隻貓。'], ['I am ___ dinner now.', 'cooking', ['cook', 'cooks'], '我現在正在煮晚餐。'],
+    ['She is ___ a book now.', 'reading', ['read', 'reads'], '她現在正在看書。'], ['What ___ is it? It is seven o\'clock.', 'time', ['day', 'color'], '現在幾點？現在七點。'],
+    ['What ___ is it today? It is Monday.', 'day', ['time', 'color'], '今天星期幾？今天星期一。'], ['___ is the library? It is next to the park.', 'Where', ['Who', 'When'], '圖書館在哪裡？在公園旁邊。'],
+    ['I get up ___ six o\'clock.', 'at', ['in', 'on'], '我六點起床。'], ['We don\'t go to school ___ Sunday.', 'on', ['in', 'at'], '我們星期日不用上學。'],
+    ['My birthday is ___ May.', 'in', ['on', 'at'], '我的生日在五月。'], ['How ___ is it? It is fifty dollars.', 'much', ['many', 'old'], '這個多少錢？五十元。'],
+    ['How ___ apples do you want?', 'many', ['much', 'old'], '你要幾顆蘋果？']
+  ];
+  const GR6 = [
+    ['I ___ to the night market yesterday.', 'went', ['go', 'goes'], '我昨天去了夜市。'], ['She ___ a bowl of noodles last night.', 'ate', ['eat', 'eats'], '她昨天晚上吃了一碗麵。'],
+    ['We ___ happy yesterday.', 'were', ['was', 'are'], '我們昨天很開心。'], ['He ___ at home last Sunday.', 'was', ['were', 'is'], '他上個星期日在家。'],
+    ['I ___ visit my grandma tomorrow.', 'will', ['was', 'did'], '我明天要去看奶奶。'], ['Did you ___ the movie? Yes, I did.', 'see', ['saw', 'sees'], '你看了那部電影嗎？是的，我看了。'],
+    ['This bag is ___ than that one.', 'bigger', ['big', 'biggest'], '這個袋子比那個大。'], ['He is the ___ boy in the class.', 'tallest', ['tall', 'taller'], '他是班上最高的男生。'],
+    ['She ___ TV every evening.', 'watches', ['watch', 'watching'], '她每天晚上看電視。'], ['What did you ___ last weekend?', 'do', ['did', 'does'], '你上個週末做了什麼？'],
+    ['I ___ my homework yesterday.', 'did', ['do', 'does'], '我昨天寫了功課。'], ['It ___ rainy yesterday.', 'was', ['is', 'were'], '昨天是雨天。'],
+    ['I\'d ___ a cup of tea, please.', 'like', ['likes', 'liking'], '我想要一杯茶，謝謝。'], ['He can ___ very fast.', 'run', ['runs', 'running'], '他可以跑得很快。'],
+    ['There ___ many people in the night market last night.', 'were', ['was', 'are'], '昨天晚上夜市有很多人。'], ['My mother ___ dinner for us every day.', 'cooks', ['cook', 'cooking'], '我媽媽每天幫我們煮晚餐。']
+  ];
+  // 英文問答（問句、回答、中文、分組）：同一組的回答不會一起當選項
+  const QA5 = [
+    ['How are you?', 'I\'m fine, thank you.', '你好嗎？我很好，謝謝。'], ['What\'s your name?', 'My name is Amy.', '你叫什麼名字？我叫 Amy。'],
+    ['How old are you?', 'I\'m ten years old.', '你幾歲？我十歲。'], ['What time is it?', 'It\'s six o\'clock.', '現在幾點？現在六點。', 't'],
+    ['How\'s the weather?', 'It\'s sunny.', '天氣怎麼樣？是晴天。'], ['What day is today?', 'It\'s Friday.', '今天星期幾？今天星期五。', 't'],
+    ['Where are you from?', 'I\'m from Taiwan.', '你從哪裡來？我來自臺灣。'], ['What color is it?', 'It\'s red.', '它是什麼顏色？是紅色。'],
+    ['Do you like noodles?', 'Yes, I do.', '你喜歡麵嗎？是的，我喜歡。', 'o'], ['Can you swim?', 'Yes, I can.', '你會游泳嗎？是的，我會。'],
+    ['Is this your bag?', 'Yes, it is.', '這是你的袋子嗎？是的。'], ['What do you want for dinner?', 'I want fried rice.', '你晚餐想吃什麼？我想吃炒飯。', 'o'],
+    ['How many bowls do you want?', 'Two, please.', '你要幾碗？兩碗，謝謝。', 'o'], ['Where is the cat?', 'It\'s under the table.', '貓在哪裡？在桌子下面。'],
+    ['Who is she?', 'She\'s my mother.', '她是誰？她是我媽媽。'], ['What are you doing?', 'I\'m cooking.', '你在做什麼？我在煮飯。', 'p']
+  ];
+  const QA6 = [
+    ['May I help you?', 'Yes, I\'d like a bowl of noodles.', '需要幫忙嗎？是的，我想要一碗麵。', 'o'], ['How much is it?', 'It\'s fifty dollars.', '這個多少錢？五十元。'],
+    ['What would you like to drink?', 'I\'d like bubble tea.', '你想喝什麼？我想喝珍珠奶茶。', 'o'], ['What did you do yesterday?', 'I went to the night market.', '你昨天做了什麼？我去了夜市。', 'p'],
+    ['Where did you go last weekend?', 'I went to the park.', '你上個週末去哪裡？我去了公園。', 'p'], ['What are you going to do tomorrow?', 'I\'m going to visit my grandma.', '你明天要做什麼？我要去看奶奶。', 'p'],
+    ['How do you go to school?', 'I go to school by bus.', '你怎麼去學校？我搭公車去。'], ['What does your father do?', 'He\'s a cook.', '你爸爸做什麼工作？他是廚師。'],
+    ['When is your birthday?', 'It\'s in May.', '你的生日是什麼時候？在五月。', 't'], ['Which do you like, rice or noodles?', 'I like noodles.', '飯和麵，你喜歡哪一個？我喜歡麵。', 'o'],
+    ['Would you like some soup?', 'Yes, please.', '你要喝湯嗎？好的，謝謝。', 'o'], ['How was the food?', 'It was great.', '食物好吃嗎？很棒。']
+  ];
+
+  const fr = (n, d) => `<span class="fr"><b>${n}</b><i>${d}</i></span>`;
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+  // 分數的寫法：超過 1 寫成帶分數；reduce 是要不要約分
+  function frFmt(n, d, reduce = true) {
+    if (reduce) { const g = gcd(n, d); n /= g; d /= g; }
+    if (n % d === 0) return String(n / d);
+    return n > d ? `${Math.floor(n / d)}${fr(n % d, d)}` : fr(n, d);
+  }
+  const r3 = v => Math.round(v * 1000) / 1000;
+  const dec = v => String(r3(v));
+  const qBig = t => `<div class="q-big">${t}</div>`;
+  const qSent = (t, cls = '') => `<div class="q-sent ${cls}">${t}</div>`;
+  const BLANK = '<b class="blank">？</b>';
+  // 文字選項：正確的加兩個不重複的錯誤答案
+  function optChoices(ok, wrongs) {
+    const ws = shuffle([...new Set(wrongs)].filter(w => w && w !== ok)).slice(0, 2);
+    return shuffle([{ label: ok, ok: true }, ...ws.map(w => ({ label: w, ok: false }))]);
+  }
+  // 數字選項：先用「常常會算錯成的答案」，不夠再補附近的數
+  function numOpts(ans, wrongs, fmt = v => String(v)) {
+    ans = r3(ans);
+    const set = new Set([ans]);
+    for (const w of wrongs) { const v = r3(w); if (set.size >= 3) break; if (Number.isFinite(v) && v > 0) set.add(v); }
+    for (let k = 1; set.size < 3; k++) set.add(r3(ans + k));
+    return shuffle([...set]).map(v => ({ label: fmt(v), ok: v === ans }));
+  }
+  function shapeSvg(kind, b, h, t) {
+    const pts = { rect: '35,28 185,28 185,100 35,100', para: '70,28 200,28 150,100 20,100', tri: '25,100 195,100 125,28', trap: '75,28 150,28 195,100 25,100' }[kind];
+    const hx = kind === 'tri' ? 125 : kind === 'rect' ? 185 : 75;
+    const dash = kind === 'rect' ? '' : `<path d="M${hx} 28V100" stroke="#e8503a" stroke-width="2.5" stroke-dasharray="5 4" fill="none"/><path d="M${hx} 91h9v9" stroke="#e8503a" stroke-width="2" fill="none"/>`;
+    const hl = kind === 'rect' ? `<text x="190" y="69" text-anchor="start">${h} 公分</text>` : `<text x="${hx + 7}" y="68" text-anchor="start" fill="#e8503a">高 ${h} 公分</text>`;
+    const top = kind === 'trap' ? `<text x="112" y="20">${t} 公分</text>` : '';
+    return `<svg class="q-shape" viewBox="0 0 250 124" aria-hidden="true"><polygon points="${pts}" fill="#ffe9b8" stroke="#e0a200" stroke-width="3" stroke-linejoin="round"/>${dash}` +
+      `<g font-size="14" font-weight="900" fill="#3b2a1a" text-anchor="middle">${top}${hl}<text x="110" y="119">${b} 公分</text></g></svg>`;
+  }
+
+  // 每一種題目回傳 { ans, html, say, choices, hint, explain, … }
+  const UPPER = {
+    // ---------------- 四年級數學 ----------------
+    mul2(lv, g, e1) {
+      let a, b;
+      if (lv < 2) { a = ri(12, 39); b = ri(2, 5); } else if (lv < 5) { a = ri(15, 99); b = ri(3, 9); } else { a = ri(11, 35); b = ri(11, 25); }
+      const ans = a * b, ten = Math.floor(a / 10) * 10;
+      const hint = b >= 10 ? `先算 ${a} × ${Math.floor(b / 10) * 10}，再算 ${a} × ${b % 10}，最後加起來`
+        : a % 10 ? `把 ${a} 拆成 ${ten} 和 ${a % 10}：${ten} × ${b} ＋ ${a % 10} × ${b}` : `先算 ${a / 10} × ${b}，後面再補一個 0`;
+      return { ans, html: `${e1} 一份賣 $${a}，今天賣了 ${b} 份，一共賣多少錢？${qBig(`${a} × ${b} ＝ ？`)}`, say: `${a} 乘以 ${b}，等於多少？`,
+        choices: numOpts(ans, shuffle([ans + 10, ans - 10, a * (b + 1), a * (b - 1)]), v => `$${v}`), hint, explain: `${a} × ${b} ＝ ${ans}` };
+    },
+    div2(lv) {
+      let b, q;
+      if (lv < 2) { b = ri(2, 5); q = ri(11, 19); } else if (lv < 5) { b = ri(3, 9); q = ri(12, 99); } else { b = ri(11, 25); q = ri(4, 19); }
+      const total = b * q;
+      return { ans: q, html: `${total} 顆水餃，每盒裝 ${b} 顆，可以裝成幾盒？${qBig(`${total} ÷ ${b} ＝ ？`)}`, say: `${total} 顆水餃，每盒裝 ${b} 顆，可以裝成幾盒？`,
+        choices: numOpts(q, shuffle([q + 1, q - 1, q + 10, q - 10]), v => `${v} 盒`), hint: `想一想：${b} × ？ ＝ ${total}`, explain: `${total} ÷ ${b} ＝ ${q}（因為 ${b} × ${q} ＝ ${total}）` };
+    },
+    frac(lv) {
+      const d = lv < 3 ? ri(4, 8) : ri(5, 12), plus = Math.random() < 0.5;
+      let a, b;
+      if (plus) { a = ri(1, d - 2); b = ri(1, lv < 5 ? d - a : d - 1); } else { a = ri(2, d - 1); b = ri(1, a - 1); }
+      const n = plus ? a + b : a - b, f = v => frFmt(v, d, false), op = plus ? '＋' : '－';
+      const wrongs = [plus ? fr(a + b, d * 2) : f(a + b), f(n + 1), n > 1 ? f(n - 1) : ''];
+      return { ans: f(n),
+        html: (plus ? `早上用掉 ${fr(a, d)} 瓶醬油，下午又用掉 ${fr(b, d)} 瓶，一共用掉多少瓶？` : `一瓶醬油還剩 ${fr(a, d)} 瓶，今天用掉 ${fr(b, d)} 瓶，還剩多少瓶？`) + qBig(`${fr(a, d)} ${op} ${fr(b, d)} ＝ ？`),
+        say: `${d} 分之 ${a}，${plus ? '加' : '減'} ${d} 分之 ${b}，等於多少？`, choices: optChoices(f(n), wrongs),
+        hint: `分母一樣都是 ${d}，分母不用變，只要算分子：${a} ${op} ${b}`, explain: `${fr(a, d)} ${op} ${fr(b, d)} ＝ ${fr(n, d)}${n >= d ? ` ＝ ${f(n)}` : ''}` };
+    },
+    dec(lv) {
+      const p = lv < 5 ? 10 : 100, plus = Math.random() < 0.5;
+      let a, b;
+      do {
+        a = lv < 2 ? ri(11, 59) : lv < 5 ? ri(15, 199) : ri(105, 999); b = lv < 2 ? ri(11, 39) : lv < 5 ? ri(12, 99) : ri(101, 899);
+        if (!plus && a <= b) { const t = a; a = b + ri(3, 20); b = t; }
+      } while (a % 10 === 0 || b % 10 === 0);
+      const u = plus ? a + b : a - b, A = dec(a / p), B = dec(b / p), op = plus ? '＋' : '－';
+      return { ans: u / p, html: (plus ? `買了 ${A} 公斤的米和 ${B} 公斤的麵粉，一共多少公斤？` : `一袋米有 ${A} 公斤，用掉 ${B} 公斤，還剩多少公斤？`) + qBig(`${A} ${op} ${B} ＝ ？`),
+        say: `${A} ${plus ? '加' : '減'} ${B}，等於多少？`, choices: numOpts(u / p, shuffle([u + 1, u - 1, u + 10, u - 10]).map(v => v / p), dec),
+        hint: '把小數點對齊，再像整數一樣算', explain: `${A} ${op} ${B} ＝ ${dec(u / p)}` };
+    },
+    // ---------------- 五年級數學 ----------------
+    factor(lv) {
+      if (lv >= 2 && Math.random() < 0.45) {
+        const b = ri(3, 9), k = ri(4, 12), m = b * k;
+        return { ans: m, html: `貢丸一盒有 ${b} 顆，買了好幾盒，沒有拆開。下面哪一個可能是全部的顆數？`, say: `貢丸一盒有 ${b} 顆，買了好幾盒。哪一個可能是全部的顆數？`,
+          choices: numOpts(m, shuffle([m + 1, m - 1, m + 2, m - 2]), v => `${v} 顆`), hint: `整盒整盒買，全部的顆數一定是 ${b} 的倍數`, explain: `${b} × ${k} ＝ ${m}，${m} 是 ${b} 的倍數` };
+      }
+      const N = pick(lv < 3 ? [12, 16, 18, 20, 24, 28, 30] : [24, 30, 36, 40, 42, 45, 48, 54, 56, 60, 63, 72]);
+      const fs = [], ns = [];
+      for (let k = 2; k <= N / 2 + 2; k++) (N % k === 0 && k <= N / 2 ? fs : ns).push(k);
+      const f = pick(fs);
+      return { ans: f, html: `${N} 顆水餃要平分裝盒，每盒一樣多，而且要剛好裝完。每盒可以裝幾顆？`, say: `${N} 顆水餃要平分裝盒，每盒一樣多，而且要剛好裝完。每盒可以裝幾顆？`,
+        choices: numOpts(f, shuffle(ns.filter(k => N % k)), v => `${v} 顆`), hint: `哪一個數可以把 ${N} 剛好除完，沒有餘數？`, explain: `${N} ÷ ${f} ＝ ${N / f}，剛好裝完，所以 ${f} 是 ${N} 的因數` };
+    },
+    fracadd2(lv) {
+      let [d1, d2] = pick(lv < 3 ? [[2, 4], [2, 6], [3, 6], [2, 8], [4, 8], [5, 10], [3, 9]] : [[2, 3], [2, 5], [3, 4], [4, 6], [3, 5], [2, 7], [6, 8], [4, 10], [3, 6], [4, 8]]);
+      const plus = Math.random() < 0.5, L = d1 * d2 / gcd(d1, d2), op = plus ? '＋' : '－';
+      let n1, n2;
+      do { n1 = ri(1, d1 - 1); n2 = ri(1, d2 - 1); } while (gcd(n1, d1) > 1 || gcd(n2, d2) > 1 || (!plus && n1 * d2 === n2 * d1));
+      if (!plus && n1 * d2 < n2 * d1) { [d1, d2] = [d2, d1]; [n1, n2] = [n2, n1]; }
+      const x = n1 * L / d1, y = n2 * L / d2, N = plus ? x + y : x - y, ok = frFmt(N, L);
+      const cands = [plus ? [n1 + n2, d1 + d2] : [Math.abs(n1 - n2), Math.abs(d1 - d2)], [N + 1, L], [N - 1, L], [plus ? n1 + n2 : x + y, L], [N + 2, L]];
+      const wrongs = cands.filter(([n, d]) => n > 0 && d > 0 && n * L !== N * d).map(([n, d]) => frFmt(n, d));
+      return { ans: ok,
+        html: (plus ? `滷肉飯用了 ${fr(n1, d1)} 鍋滷汁，乾麵用了 ${fr(n2, d2)} 鍋，一共用了多少鍋？` : `滷汁還剩 ${fr(n1, d1)} 鍋，晚上又用掉 ${fr(n2, d2)} 鍋，還剩多少鍋？`) + qBig(`${fr(n1, d1)} ${op} ${fr(n2, d2)} ＝ ？`),
+        say: `${d1} 分之 ${n1}，${plus ? '加' : '減'} ${d2} 分之 ${n2}，等於多少？`, choices: optChoices(ok, wrongs),
+        hint: `先通分，把分母都變成 ${L}：${fr(x, L)} ${op} ${fr(y, L)}`, explain: `${fr(x, L)} ${op} ${fr(y, L)} ＝ ${fr(N, L)}${fr(N, L) !== ok ? ` ＝ ${ok}` : ''}` };
+    },
+    decmul(lv) {
+      if (lv >= 5 && Math.random() < 0.5) {
+        const p = ri(8, 30) * 10, w = pick([5, 6, 8, 12, 15, 25, 35]), ans = p / 10 * w, W = dec(w / 10);
+        return { ans, html: `豬肉一公斤 $${p}，買 ${W} 公斤要多少錢？${qBig(`${p} × ${W} ＝ ？`)}`, say: `豬肉一公斤 ${p} 元，買 ${W} 公斤要多少錢？`,
+          choices: numOpts(ans, shuffle([ans * 10, ans + 10, ans - 10, ans + p / 10]), v => `$${dec(v)}`), hint: `先算 ${p} × ${w}，再把答案除以 10`, explain: `${p} × ${W} ＝ ${ans}` };
+      }
+      const p = lv < 3 ? 10 : 100, a = lv < 3 ? ri(2, 15) : pick([15, 25, 35, 45, 75, 105, 125, 225]), b = ri(2, lv < 3 ? 9 : 12), A = dec(a / p), ans = a * b / p;
+      return { ans, html: `煮一鍋湯要用 ${A} 公升的高湯，煮 ${b} 鍋要用多少公升？${qBig(`${A} × ${b} ＝ ？`)}`, say: `${A} 乘以 ${b}，等於多少？`,
+        choices: numOpts(ans, shuffle([ans * 10, ans / 10, ans + 10 / p, ans + 1]), dec), hint: `先當成整數算 ${a} × ${b} ＝ ${a * b}，再把小數點放回去`, explain: `${A} × ${b} ＝ ${dec(ans)}` };
+    },
+    area(lv) {
+      const kind = lv < 2 ? pick(['rect', 'para']) : lv < 5 ? pick(['para', 'tri', 'tri']) : pick(['tri', 'trap', 'trap', 'para']);
+      let b = ri(4, lv < 3 ? 12 : 20), h = ri(3, lv < 3 ? 10 : 16), t = 0;
+      if (kind === 'tri' && (b * h) % 2) b++;
+      if (kind === 'trap') { t = ri(2, b - 1); if (((b + t) * h) % 2) h++; }
+      const name = { rect: '長方形', para: '平行四邊形', tri: '三角形', trap: '梯形' }[kind];
+      const ans = { rect: b * h, para: b * h, tri: b * h / 2, trap: (b + t) * h / 2 }[kind];
+      const hint = { rect: '長方形面積 ＝ 長 × 寬', para: '平行四邊形面積 ＝ 底 × 高', tri: '三角形面積 ＝ 底 × 高 ÷ 2', trap: '梯形面積 ＝（上底 ＋ 下底）× 高 ÷ 2' }[kind];
+      const explain = { rect: `${b} × ${h} ＝ ${ans}`, para: `${b} × ${h} ＝ ${ans}`, tri: `${b} × ${h} ÷ 2 ＝ ${ans}`, trap: `（${t} ＋ ${b}）× ${h} ÷ 2 ＝ ${ans}` }[kind];
+      const wrongs = { rect: [(b + h) * 2, b + h], para: [(b + h) * 2, b + h], tri: [b * h, b + h], trap: [(b + t) * h, b * h, t * h] }[kind];
+      return { ans, html: `${shapeSvg(kind, b, h, t)}這塊${name}招牌的面積是多少平方公分？`, say: `這塊${name}招牌的面積是多少平方公分？`,
+        choices: numOpts(ans, shuffle(wrongs).concat(shuffle([ans + 2, ans - 2, ans + 10])), v => String(v)), hint, explain: `${explain}（平方公分）` };
+    },
+    // ---------------- 六年級數學 ----------------
+    gcdlcm(lv) {
+      if (Math.random() < 0.5) {
+        const g = ri(2, lv < 3 ? 6 : 9), [m, n] = pick([[2, 3], [3, 4], [2, 5], [3, 5], [4, 5], [2, 7], [3, 7], [5, 6]]), a = g * m, b = g * n, divs = [];
+        for (let k = 2; k < g; k++) if (g % k === 0) divs.push(k);
+        return { ans: g, html: `有 ${a} 顆貢丸和 ${b} 顆魚丸，要平分裝成好幾袋，每一袋的貢丸一樣多、魚丸也一樣多，而且全部裝完。最多可以裝成幾袋？`,
+          say: `有 ${a} 顆貢丸和 ${b} 顆魚丸，要平分裝袋，全部裝完。最多可以裝成幾袋？`,
+          choices: numOpts(g, shuffle(divs).concat(shuffle([g * 2, g + 1, a])), v => `${v} 袋`), hint: `找 ${a} 和 ${b} 的最大公因數`,
+          explain: `${a} 和 ${b} 的最大公因數是 ${g}（${a} ÷ ${g} ＝ ${m}，${b} ÷ ${g} ＝ ${n}）` };
+      }
+      const [a, b] = pick(lv < 3 ? [[2, 3], [2, 5], [3, 4], [4, 6], [3, 5], [4, 5], [6, 8]] : [[4, 6], [6, 8], [6, 9], [8, 12], [9, 12], [10, 15], [6, 10], [4, 10], [12, 18], [8, 10]]);
+      const l = a * b / gcd(a, b);
+      return { ans: l, html: `夜市的招牌燈，紅燈每 ${a} 秒亮一次，藍燈每 ${b} 秒亮一次。現在兩個燈同時亮，最少再過幾秒會再一次同時亮？`,
+        say: `紅燈每 ${a} 秒亮一次，藍燈每 ${b} 秒亮一次。最少再過幾秒會再一次同時亮？`,
+        choices: numOpts(l, shuffle([a * b, l * 2, a + b]).concat([l + a, l - 1]), v => `${v} 秒`), hint: `找 ${a} 和 ${b} 的最小公倍數`,
+        explain: `${a} 和 ${b} 的最小公倍數是 ${l}（${l} ÷ ${a} ＝ ${l / a}，${l} ÷ ${b} ＝ ${l / b}）` };
+    },
+    percent(lv) {
+      const r = Math.random();
+      if (r >= 0.65) {
+        const n = pick(lv < 4 ? [9, 8, 7, 6, 5] : [9, 8, 7, 6, 85, 75, 95, 65]), p = n > 10 ? ri(2, 25) * 20 : ri(5, 60) * 10, pct = n > 10 ? n : n * 10, ans = p * pct / 100;
+        return { ans, html: `一份套餐原價 $${p}，今天打 ${n} 折，要付多少錢？`, say: `一份套餐原價 ${p} 元，今天打 ${n} 折，要付多少錢？`,
+          choices: numOpts(ans, shuffle([p - ans, p - n]).concat(shuffle([ans + 10, ans - 10])), v => `$${v}`), hint: `打 ${n} 折，就是原價的 ${pct}%：${p} × ${dec(pct / 100)}`, explain: `${p} × ${dec(pct / 100)} ＝ ${ans}` };
+      }
+      let t, k;
+      do { t = pick([20, 40, 50, 60, 80, 100, 120, 150, 200]); k = pick([10, 20, 25, 30, 40, 50, 60, 75, 80]); } while ((t * k) % 100);
+      const c = t * k / 100;
+      if (lv >= 4 && r < 0.3) {
+        return { ans: k, html: `今天來了 ${t} 位客人，其中 ${c} 位點了臭豆腐。點臭豆腐的客人占全部的百分之幾？`, say: `今天來了 ${t} 位客人，其中 ${c} 位點了臭豆腐，占全部的百分之幾？`,
+          choices: numOpts(k, shuffle([c, 100 - k]).concat(shuffle([k + 10, k - 10, k + 5])), v => `${v}%`), hint: `${c} ÷ ${t}，再換成百分率`, explain: `${c} ÷ ${t} ＝ ${dec(k / 100)} ＝ ${k}%` };
+      }
+      return { ans: c, html: `今天來了 ${t} 位客人，其中 ${k}% 點了珍珠奶茶。點珍珠奶茶的客人有幾位？`, say: `今天來了 ${t} 位客人，其中百分之 ${k} 點了珍珠奶茶，有幾位？`,
+        choices: numOpts(c, shuffle([t - k, k, t - c]).concat(shuffle([c + 5, c - 5, c + 10])), v => `${v} 位`), hint: `${k}% 就是 ${dec(k / 100)}：${t} × ${dec(k / 100)}`, explain: `${t} × ${dec(k / 100)} ＝ ${c}` };
+    },
+    ratio(lv) {
+      const [a, b] = pick([[1, 2], [2, 3], [3, 4], [1, 3], [2, 5], [3, 5], [4, 5], [1, 4]]), k = ri(2, lv < 3 ? 5 : 9);
+      if (lv >= 3 && Math.random() < 0.4) {
+        const A = a * k * 10, B = b * k * 10, ok = `${a}：${b}`;
+        return { ans: ok, html: `一杯奶茶用了 ${A} 毫升的牛奶和 ${B} 毫升的紅茶。牛奶和紅茶的最簡單整數比是多少？`, say: `牛奶 ${A} 毫升，紅茶 ${B} 毫升。牛奶和紅茶的最簡單整數比是多少？`,
+          choices: optChoices(ok, [`${b}：${a}`, `${a * 2}：${b * 2}`, `${a}：${b + 1}`, `${a + 1}：${b}`]), hint: '兩個數同時除以它們的最大公因數', explain: `${A}：${B} ＝ ${ok}（兩邊同時除以 ${k * 10}）` };
+      }
+      return { ans: b * k, html: `煮飯的時候，米和水的比是 ${a}：${b}。放了 ${a * k} 杯米，要加幾杯水？`, say: `米和水的比是 ${a} 比 ${b}。放了 ${a * k} 杯米，要加幾杯水？`,
+        choices: numOpts(b * k, shuffle([a * k + (b - a), a * k]).concat(shuffle([b * (k + 1), b * (k - 1)])), v => `${v} 杯`),
+        hint: `米從 ${a} 變成 ${a * k}，是 ${k} 倍，水也要變成 ${k} 倍`, explain: `${a}：${b} ＝ ${a * k}：${b * k}，要加 ${b * k} 杯水` };
+    },
+    speed(lv) {
+      const r = Math.random();
+      if (lv >= 3 && r < 0.33) {
+        const v = pick([50, 60, 70, 80]), t = ri(5, 20), d = v * t;
+        return { ans: t, html: `小明走路去夜市，每分鐘走 ${v} 公尺，夜市離家 ${d} 公尺，要走幾分鐘？`, say: `每分鐘走 ${v} 公尺，夜市離家 ${d} 公尺，要走幾分鐘？`,
+          choices: numOpts(t, shuffle([t + 1, t - 1, t + 5, t * 2]), x => `${x} 分鐘`), hint: '時間 ＝ 距離 ÷ 速率', explain: `${d} ÷ ${v} ＝ ${t}（分鐘）` };
+      }
+      const v = ri(3, 6) * 10;
+      if (r < 0.66) {
+        const t = lv < 3 ? ri(2, 4) : pick([2, 3, 4, 1.5, 2.5]), d = v * t;
+        return { ans: d, html: `外送員騎機車，每小時騎 ${v} 公里，騎了 ${t} 小時，一共騎了幾公里？`, say: `每小時騎 ${v} 公里，騎了 ${t} 小時，一共騎了幾公里？`,
+          choices: numOpts(d, shuffle([v * (t + 1), d - 10, d + 10, v + t]), x => `${dec(x)} 公里`), hint: '距離 ＝ 速率 × 時間', explain: `${v} × ${t} ＝ ${d}（公里）` };
+      }
+      const t = ri(2, 5), d = v * t;
+      return { ans: v, html: `外送員 ${t} 小時騎了 ${d} 公里，平均每小時騎幾公里？`, say: `外送員 ${t} 小時騎了 ${d} 公里，平均每小時騎幾公里？`,
+        choices: numOpts(v, shuffle([v + 10, v - 10, v + 5, d - t]), x => `${x} 公里`), hint: '速率 ＝ 距離 ÷ 時間', explain: `${d} ÷ ${t} ＝ ${v}（公里）` };
+    },
+    // ---------------- 國語 ----------------
+    fill2() {
+      const it = pick(FILLS2), full = it.s.replace('＿', it.a);
+      return { ans: it.a, html: `${qSent(it.s.replace('＿', BLANK))}要填哪一個字？`, say: '要填哪一個字？', cls: 'han',
+        choices: optChoices(it.a, it.d), hint: '想一想每個字的部首和意思', after: [full, 'zh-TW'], explain: it.s.replace('＿', `「${it.a}」`) };
+    },
+    synonym() {
+      const it = pick(SYNS);
+      return { ans: it[1], html: `<div class="q-word">${it[0]}</div>哪一個詞的意思和它最接近？`, say: `${it[0]}。哪一個詞的意思和它最接近？`, cls: 'txt',
+        choices: optChoices(it[1], it.slice(2)), hint: `用「${it[0]}」造一個句子，再把每個詞換進去唸唸看`, explain: `「${it[0]}」和「${it[1]}」的意思很接近` };
+    },
+    antonym2() {
+      const pair = pick(ANTS), flip = Math.random() < 0.5, a = pair[flip ? 1 : 0], b = pair[flip ? 0 : 1];
+      return { ans: b, html: `<div class="q-word">${a}</div>的相反詞是哪一個？`, say: `${a}，的相反詞是哪一個？`, cls: 'txt',
+        choices: optChoices(b, [].concat(...ANTS.filter(p => p !== pair))), hint: `想一想：不是「${a}」，那是什麼？`, explain: `「${a}」的相反詞是「${b}」` };
+    },
+    idiom(lv, g) {
+      const it = pick(g < 5 && lv < 5 ? IDIOMS.slice(0, 16) : IDIOMS), full = it.s.replace('＿', it.a);
+      return { ans: it.a, html: `<div class="q-word">${it.s.replace('＿', BLANK)}</div>這個成語要填哪一個字？`, say: '這個成語要填哪一個字？', cls: 'han',
+        choices: optChoices(it.a, it.d), hint: `意思是：${it.m}`, after: [full, 'zh-TW'], explain: `${full}：${it.m}` };
+    },
+    idiommean() {
+      const it = pick(IDIOMS), full = x => x.s.replace('＿', x.a);
+      return { ans: full(it), html: `哪一個成語的意思是${qSent(`「${it.m}」`)}`, say: `哪一個成語的意思是：${it.m}`, cls: 'txt',
+        choices: optChoices(full(it), IDIOMS.filter(x => x !== it && !(it.k && x.k === it.k)).map(full)), hint: '每一個成語都想一想它的故事或意思', after: [full(it), 'zh-TW'], explain: `${full(it)}：${it.m}` };
+    },
+    conj(lv, g) {
+      const it = pick(g < 6 ? CONJS.slice(0, 13) : CONJS), ws = it.a.split('…');
+      let i = 0;
+      return { ans: it.a, html: `${qSent(it.s.replace(/＿/g, BLANK))}要填哪一組？`, say: '要填哪一組？', cls: 'txt', col: true,
+        choices: optChoices(it.a, it.d), hint: '每一組都放進去唸唸看，哪一組最通順？', after: [it.s.replace(/＿/g, () => ws[i++ % 2]), 'zh-TW'],
+        explain: (j => it.s.replace(/＿/g, () => `「${ws[j++ % 2]}」`))(0) };
+    },
+    rhetoric() {
+      const it = pick(RHETS), choices = optChoices(it.a, Object.keys(RHET_TIP).filter(n => n !== it.x));
+      return { ans: it.a, html: `${qSent(`「${it.s}」`)}這句話用了哪一種修辭？`, say: `${it.s}這句話用了哪一種修辭？`, cls: 'txt',
+        choices, hint: choices.map(c => `${c.label}：${RHET_TIP[c.label]}`).join('<br>'), explain: `${it.a}（${RHET_TIP[it.a]}）` };
+    },
+    // ---------------- 英文 ----------------
+    envocab(lv, g) {
+      // 錯的選項從附近的單字挑（同一類的字），比較有鑑別度
+      const pool = [ENV4, ENV5, ENV6][g - 4] || ENV4, it = pick(pool), at = pool.indexOf(it), near = pool.filter((x, j) => j !== at && Math.abs(j - at) <= 6);
+      if (Math.random() < 0.5) {
+        return { ans: it[1], html: `<div class="q-big q-en">${it[0]}</div>是什麼意思？`, say: it[0], lang: 'en-US', cls: 'txt',
+          choices: optChoices(it[1], near.map(x => x[1])), hint: '🔊 按右上角的喇叭，聽聽看怎麼唸', explain: `${it[0]} 是「${it[1]}」` };
+      }
+      return { ans: it[0], html: `<div class="q-word">${it[1]}</div>的英文是哪一個？`, say: `${it[1]}，的英文是哪一個？`, cls: 'ent',
+        choices: optChoices(it[0], near.map(x => x[0])), hint: '每一個都唸唸看', after: [it[0], 'en-US'], explain: `「${it[1]}」是 ${it[0]}` };
+    },
+    engram(lv, g) {
+      const it = pick([GR4, GR5, GR6][g - 4] || GR4), full = it[0].replace('___', it[1]);
+      return { ans: it[1], html: `${qSent(it[0].replace('___', BLANK), 'q-en')}要填哪一個？`, say: '要填哪一個？', cls: 'ent',
+        choices: optChoices(it[1], it[2]), hint: `中文意思：${it[3]}`, after: [full, 'en-US'], explain: `${full}<br>${it[3]}` };
+    },
+    enqa(lv, g) {
+      const it = pick(g >= 6 && Math.random() < 0.7 ? QA6 : QA5), all = QA5.concat(QA6);
+      return { ans: it[1], html: `${qSent(it[0], 'q-en')}要怎麼回答？`, say: it[0], lang: 'en-US', cls: 'ent', col: true,
+        choices: optChoices(it[1], all.filter(x => x !== it && !(it[3] && x[3] === it[3])).map(x => x[1])), hint: `中文意思：${it[2].split('？')[0]}？`, after: [it[1], 'en-US'], explain: `${it[1]}<br>${it[2]}` };
+    }
+  };
+
   const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
   function shuffle(arr) {
     for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
@@ -1863,6 +2291,7 @@
     const big = t => `<div class="q-big">${t}</div>`;
     const en = t => `<div class="q-big q-en">${t}</div>`;
     const emo = t => `<div class="q-emo q-one">${t}</div>`;
+    if (UPPER[type]) return Object.assign({ type, nozy: true }, UPPER[type](lv, L.grade, e1, e2));
     switch (type) {
       // ---------------- 數學 ----------------
       case 'count': {
@@ -2053,10 +2482,12 @@
     quiz.wrong = 0; quiz.done = false;
     quizOpen = true; learnTaps = 0; learnSince = 0;
     $('quiz-tag').innerHTML = zyHtml(LEARN_TYPES[quiz.type] || '🧮 算算看');
-    $('quiz-q').innerHTML = zyHtml(quiz.html);
-    $('quiz-hint').innerHTML = zyHtml(quiz.hint || '');
+    const z = quiz.nozy ? (t => t) : zyHtml;
+    $('quiz-q').innerHTML = z(quiz.html);
+    $('quiz-hint').innerHTML = z(quiz.hint || '');
     setHidden('quiz-hint', true);
-    $('quiz-ans').innerHTML = quiz.choices.map((c, i) => `<button data-a="${i}" class="qa ${quiz.cls || ''}">${zyHtml(c.label)}</button>`).join('');
+    $('quiz-ans').innerHTML = quiz.choices.map((c, i) => `<button data-a="${i}" class="qa ${quiz.cls || ''}">${z(c.label)}</button>`).join('');
+    $('quiz-ans').classList.toggle('col', !!quiz.col);
     const fb = $('quiz-fb'); fb.textContent = ''; fb.className = '';
     setHidden('quiz-next', true);
     setHidden('quiz', false);
@@ -2117,7 +2548,7 @@
         const okIdx = quiz.choices.findIndex(x => x.ok);
         const okBtn = $('quiz-ans').querySelector(`[data-a="${okIdx}"]`);
         if (okBtn) okBtn.classList.add('ok');
-        fb.className = 'think'; fb.innerHTML = zyHtml(`答案是：${quiz.explain}`);
+        fb.className = 'think'; fb.innerHTML = quiz.nozy ? `答案是：${quiz.explain}` : zyHtml(`答案是：${quiz.explain}`);
         if (quiz.hint) setHidden('quiz-hint', false);
         if (quiz.after) speak(quiz.after[0], quiz.after[1]);
         setHidden('quiz-next', false);
@@ -2133,7 +2564,7 @@
     saveGame(true); updateHUD();
   }
   function setLearnGrade(g) {
-    state.learn.grade = clamp(Math.round(g) || 1, 1, 3);
+    state.learn.grade = clamp(Math.round(g) || 1, 1, GRADE_NAMES.length);
     state.learn.level = 0; state.learn.streak = 0; state.learn.miss = 0;
     playSfx('pop');
     showToast(`📚 ${GRADE_NAMES[state.learn.grade - 1]}：數學、國語、英文都會出題喔`, 'info');
@@ -3583,7 +4014,7 @@
       if (textCache.get('prep-mode') !== modeKey) {
         textCache.set('prep-mode', modeKey);
         $('prep-mode').innerHTML = `<button data-mode="learn" class="chip ${state.learn.on ? 'on' : ''}">🎒 學習模式</button><button data-mode="biz" class="chip ${state.learn.on ? '' : 'on'}">💼 經營模式</button>` +
-          (state.learn.on ? GRADE_NAMES.map((g, i) => `<button data-grade="${i + 1}" class="chip ${state.learn.grade === i + 1 ? 'on' : ''}">${g}</button>`).join('') +
+          (state.learn.on ? '<i class="brk"></i>' + GRADE_NAMES.map((g, i) => `<button data-grade="${i + 1}" class="chip ${state.learn.grade === i + 1 ? 'on' : ''}" title="${g}">小${g[0]}</button>`).join('') +
             `<button data-zyt="1" class="chip ${state.learn.zy ? 'on' : ''}">ㄅ 注音</button>` : '');
       }
       setHidden('prep-learn-tip', !state.learn.on);
@@ -4032,8 +4463,8 @@
       <div class="sec">🎒 國小學習模式</div>
       <div class="row"><div class="big">🎒</div><div class="grow"><div class="t">學習模式</div><div class="s">收錢時會出小題目；不用付房租、薪水、利息，銀行和地圖先收起來</div></div>${toggle('s-learn', state.learn.on)}</div>
       <div class="row"><div class="big">ㄅ</div><div class="grow"><div class="t">注音</div><div class="s">題目和畫面上的國字旁邊加上注音（學習模式才有）</div></div>${toggle('s-zy', state.learn.zy)}</div>
-      <div class="row"><div class="big">📚</div><div class="grow"><div class="t">年級</div><div class="s">${GRADE_DESC[state.learn.grade - 1].split('｜').join('<br>')}</div></div>
-        <div class="btns">${GRADE_NAMES.map((g, i) => `<button data-sgrade="${i + 1}" class="btn sm ${state.learn.grade === i + 1 ? 'c-orange' : 'c-gray'}">${g}</button>`).join('')}</div></div>
+      <div class="row" style="flex-wrap:wrap"><div class="big">📚</div><div class="grow"><div class="t">年級</div><div class="s">${GRADE_DESC[state.learn.grade - 1].split('｜').join('<br>')}</div></div>
+        <div class="btns" style="flex-basis:100%;justify-content:center">${GRADE_NAMES.map((g, i) => `<button data-sgrade="${i + 1}" class="btn sm ${state.learn.grade === i + 1 ? 'c-orange' : 'c-gray'}">${g}</button>`).join('')}</div></div>
       <div class="note">📊 學習紀錄（第一次就答對／總題數）　🌟 一共 ${state.learn.stars} 顆<br>${learnStatsHtml()}</div>
       <div class="sec">❓ 怎麼玩</div>
       <div class="note">
