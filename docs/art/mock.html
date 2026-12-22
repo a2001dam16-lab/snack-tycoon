@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小吃大亨 美術提案</title>
+<link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root { --font: "Chiron GoRound TC", "Microsoft JhengHei", "PingFang TC", sans-serif; --ink: #4a2b1e; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: var(--font); font-weight: 900; color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; transition: background .3s; }
+  body.night { background: radial-gradient(120% 90% at 50% 0%, #3b2f72 0%, #171838 55%, #0d0e24 100%); }
+  body.dusk { background: linear-gradient(#5a4f9f 0%, #c9739a 45%, #ffb07c 100%); }
+  body.day { background: linear-gradient(#aee0ff 0%, #e9f7ff 45%, #fff1d6 100%); }
+  #app { width: 1280px; height: 760px; position: relative; flex: none; }
+  .top { position: absolute; left: 12px; right: 12px; top: 9px; display: flex; gap: 9px; align-items: center; }
+  .pill { height: 42px; padding: 0 15px 0 11px; border-radius: 21px; display: flex; align-items: center; gap: 8px; font-size: 19px;
+    background: linear-gradient(#fffefa, #fff1d4); border: 3px solid #fff; box-shadow: 0 3px 0 #e2b06a, 0 7px 14px rgba(40,20,60,.28), inset 0 -3px 0 rgba(240,190,120,.35); }
+  .pill svg { width: 26px; height: 26px; flex: none; }
+  .pill.cash { color: #1c8f4d; } .pill.star { color: #2a78c8; } .pill.rate { color: #c8791a; }
+  .pill small { font-size: 13px; color: #94704f; margin-left: 4px; }
+  .pill .time { color: #7a4cd0; }
+  .grow { flex: 1; }
+  .ib { width: 46px; height: 42px; border-radius: 15px; display: grid; place-items: center; background: linear-gradient(#fffefa, #fff1d4); border: 3px solid #fff; box-shadow: 0 3px 0 #e2b06a, 0 7px 14px rgba(40,20,60,.28); }
+  .ib svg { width: 24px; height: 24px; }
+  .stage { position: absolute; left: 112px; top: 64px; width: 1056px; height: 598px; border-radius: 26px; border: 5px solid #fff; overflow: hidden;
+    box-shadow: 0 8px 0 rgba(0,0,0,.18), 0 18px 40px rgba(20,10,50,.45); background: #222; }
+  body.night .stage { border-color: #fff3dc; box-shadow: 0 0 0 3px rgba(255,190,110,.35), 0 0 60px rgba(255,150,80,.28), 0 18px 40px rgba(0,0,0,.55); }
+  canvas { width: 100%; height: 100%; display: block; }
+  .tip { position: absolute; bottom: 12px; height: 44px; border-radius: 22px; padding: 0 18px 0 12px; display: flex; align-items: center; gap: 9px; font-size: 18px;
+    background: linear-gradient(#fffefa, #fff1d4); border: 3px solid #ffb86b; box-shadow: 0 3px 0 rgba(190,110,30,.55), 0 8px 16px rgba(30,15,40,.3); }
+  .tip svg { width: 26px; height: 26px; }
+  .tip.l { left: 12px; } .tip.r { right: 12px; border-color: #7dd3a0; box-shadow: 0 3px 0 rgba(50,140,90,.55), 0 8px 16px rgba(30,15,40,.3); }
+  .tip .bar { width: 64px; height: 10px; border-radius: 5px; background: #e9f2e3; overflow: hidden; } .tip .bar i { display: block; height: 100%; width: 60%; background: linear-gradient(#63d68f, #2fae66); border-radius: 5px; }
+  .tip b { color: #1c8f4d; }
+  .dock { position: absolute; left: 0; right: 0; bottom: 6px; display: flex; justify-content: center; gap: 12px; }
+  .big { width: 158px; height: 68px; border-radius: 20px; color: #fff; font-size: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; line-height: 1.1;
+    border: 3px solid rgba(255,255,255,.75); text-shadow: 0 2px 0 rgba(0,0,0,.22); position: relative; }
+  .big svg { width: 30px; height: 30px; filter: drop-shadow(0 2px 0 rgba(0,0,0,.2)); }
+  .big.a { background: linear-gradient(#b79bff, #8a63f0); box-shadow: 0 6px 0 #6642c4, 0 12px 20px rgba(20,10,50,.4); }
+  .big.b { background: linear-gradient(#5fdc9a, #2fb46c); box-shadow: 0 6px 0 #1f8a50, 0 12px 20px rgba(20,10,50,.4); }
+  .big.c { background: linear-gradient(#6cc0ff, #3a8eea); box-shadow: 0 6px 0 #2468be, 0 12px 20px rgba(20,10,50,.4); }
+  .big::after { content: ""; position: absolute; left: 10px; right: 10px; top: 5px; height: 14px; border-radius: 10px; background: rgba(255,255,255,.22); }
+  #err { position: fixed; left: 8px; top: 8px; color: #fff; background: #c00; font: 14px monospace; padding: 4px 8px; display: none; z-index: 9; white-space: pre; }
+  body.sheet #app { height: 760px; } body.sheet .top, body.sheet .dock, body.sheet .tip { display: none; }
+  body.sheet .stage { left: 40px; top: 40px; width: 1200px; height: 680px; }
+</style>
+</head>
+<body>
+<div id="err"></div>
+<div id="app">
+  <div class="top">
+    <div class="pill cash"><svg viewBox="0 0 26 26"><circle cx="13" cy="14" r="10.5" fill="#d9921a"/><circle cx="13" cy="12.5" r="10.5" fill="#ffcf3f" stroke="#4a2b1e" stroke-width="1.8"/><circle cx="13" cy="12.5" r="7.2" fill="none" stroke="#f0a520" stroke-width="1.6"/><path d="M13 7.5v10M15.6 10c-.6-1-4.9-1.3-4.9.9 0 2 4.9 1 4.9 3.2 0 2.2-4.6 1.8-5.2.6" fill="none" stroke="#a8650c" stroke-width="1.8" stroke-linecap="round"/></svg><span id="cash">$128,450</span></div>
+    <div class="pill star"><svg viewBox="0 0 26 26"><path d="M13 2.500l3 6.5 7.1.800-5.3 4.8 1.5 7-6.3-3.6-6.3 3.6 1.5-7L2.9 9.800l7.1-.8z" fill="#ffd23d" stroke="#4a2b1e" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 9.500l2-4" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".8"/></svg>37</div>
+    <div class="pill rate"><svg viewBox="0 0 26 26"><path d="M13 22.500S3 16.5 3 9.800C3 6.5 5.5 4 8.5 4c1.9 0 3.5 1 4.5 2.500C14 5 15.6 4 17.5 4 20.5 4 23 6.5 23 9.800c0 6.7-10 12.7-10 12.700z" fill="#ff6b7d" stroke="#4a2b1e" stroke-width="1.8" stroke-linejoin="round"/><path d="M7.5 8c.500-1.2 1.7-1.7 2.7-1.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" fill="none" opacity=".85"/></svg>4.7</div>
+    <div class="pill"><span>第 12 天</span><span class="time" id="clock">19:40</span><svg id="todIcon" viewBox="0 0 26 26"></svg><small id="todName">晚上</small></div>
+    <div class="grow"></div>
+    <div class="ib"><svg viewBox="0 0 24 24"><path d="M4 5l8 7-8 7zM13 5l8 7-8 7z" fill="#ff9838" stroke="#4a2b1e" stroke-width="1.8" stroke-linejoin="round"/></svg></div>
+    <div class="ib"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="2" fill="#4aa8ff" stroke="#4a2b1e" stroke-width="1.8"/><rect x="14" y="4" width="5" height="16" rx="2" fill="#4aa8ff" stroke="#4a2b1e" stroke-width="1.8"/></svg></div>
+    <div class="ib"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z" fill="#9a7bff" stroke="#4a2b1e" stroke-width="1.8" stroke-linejoin="round"/><path d="M16.5 8.500c1.5 2 1.5 5 0 7M19 6c3 3.5 3 8.5 0 12" fill="none" stroke="#4a2b1e" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+    <div class="ib"><svg viewBox="0 0 24 24"><path d="M12 2l2 2.8 3.4-.6.6 3.400L20.8 9.6 19.6 12l1.2 2.4-2.8 2-.6 3.4-3.4-.6L12 22l-2-2.8-3.4.6-.6-3.4-2.8-2L4.4 12 3.2 9.600l2.8-2 .6-3.4 3.4.6z" fill="#b9c2cc" stroke="#4a2b1e" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.3" fill="#fff8ea" stroke="#4a2b1e" stroke-width="1.8"/></svg></div>
+  </div>
+  <div class="stage">
+    <canvas id="c"></canvas>
+    <div class="tip l"><svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="#ffd23d" stroke="#4a2b1e" stroke-width="1.8"/><path d="M13 7v7M13 18v.5" stroke="#4a2b1e" stroke-width="2.6" stroke-linecap="round"/></svg>3 號桌的客人吃完了，點桌子收錢！</div>
+    <div class="tip r"><svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="#ff6b5e" stroke="#4a2b1e" stroke-width="1.8"/><circle cx="13" cy="13" r="6.5" fill="#fff8ea" stroke="#4a2b1e" stroke-width="1.5"/><circle cx="13" cy="13" r="2.6" fill="#ff6b5e"/></svg>招待 200 組客人<span class="bar"><i></i></span><b>121/200</b></div>
+  </div>
+  <div class="dock">
+    <div class="big a"><svg viewBox="0 0 30 30"><path d="M8 14c-4-.5-5-6 0-7 1-4 7-5 9-1 4-2 8 3 4 7l-1 9H9z" fill="#fff" stroke="#4a2b1e" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 19h12" stroke="#4a2b1e" stroke-width="1.8"/></svg>幫手</div>
+    <div class="big b"><svg viewBox="0 0 30 30"><path d="M15 4l9 10h-5.500v11h-7V14H6z" fill="#fff" stroke="#4a2b1e" stroke-width="1.8" stroke-linejoin="round"/></svg>升級</div>
+    <div class="big c"><svg viewBox="0 0 30 30"><path d="M15 27s8-8.5 8-14.500A8 8 0 0 0 7 12.500C7 18.5 15 27 15 27z" fill="#fff" stroke="#4a2b1e" stroke-width="1.8" stroke-linejoin="round"/><circle cx="15" cy="12.5" r="3" fill="#ff6b5e" stroke="#4a2b1e" stroke-width="1.5"/></svg>地圖</div>
+  </div>
+</div>
+<script src="art.js"></script>
+</body>
+</html>
