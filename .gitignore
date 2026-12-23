@@ -1,1 +1,6 @@
 index.backup.html
+
+# 家用伺服器：小朋友的資料、金鑰、套件都不進 git
+server/data/
+server/.env
+server/node_modules/

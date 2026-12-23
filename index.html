@@ -205,6 +205,7 @@
     #quiz-q .q-zy .z > i { font-size: 1em; margin: 0 .75em 0 .35em; }
     #quiz-q .q-one { font-size: 60px; line-height: 1.25; }
     #quiz-q .q-sent { font-size: 32px; line-height: 1.6; color: #3b2a1a; }
+    #quiz-q .q-sent.q-ai { font-size: 25px; line-height: 1.5; }
     #quiz-q .q-en { letter-spacing: 1px; }
     .blank { display: inline-block; min-width: 1.3em; margin: 0 .12em; padding: 0 .1em; border-radius: .25em; background: #fff0c9; border: 3px dashed #ffb020; color: #e8503a; font-weight: 900; line-height: 1.25; text-align: center; vertical-align: middle; }
     .cdot { display: inline-block; width: 1.1em; height: 1.1em; border-radius: 50%; border: 3px solid rgba(0, 0, 0, .18); vertical-align: middle; }
@@ -250,7 +251,7 @@
       .quiz-card { padding: 6px 12px 8px; } #quiz-q { font-size: 17px; } #quiz-q .q-big { font-size: 32px; } #quiz-q .q-emo { font-size: 26px; }
       #quiz-q ruby { font-size: 38px; } #quiz-q rt { font-size: 14px; } .qa { min-height: 54px; font-size: 26px; } .qa.emo { font-size: 32px; }
       #quiz-fb { min-height: 22px; margin-top: 4px; font-size: 16px; } #quiz-hint { font-size: 14px; } .qdot { width: 11px; height: 11px; }
-      #quiz-q .q-word { font-size: 38px; } #quiz-q .q-zy { font-size: 30px; } #quiz-q .q-one { font-size: 36px; } #quiz-q .q-sent { font-size: 22px; } .qa.en { font-size: 20px; } .qa.han { font-size: 28px; } .qa.txt { font-size: 18px; } .qa.ent { font-size: 17px; } #quiz-ans.col { gap: 5px; } #quiz-ans.col .qa { min-height: 36px; } .q-shape { width: 190px; }
+      #quiz-q .q-word { font-size: 38px; } #quiz-q .q-zy { font-size: 30px; } #quiz-q .q-one { font-size: 36px; } #quiz-q .q-sent { font-size: 22px; } #quiz-q .q-sent.q-ai { font-size: 18px; } .qa.en { font-size: 20px; } .qa.han { font-size: 28px; } .qa.txt { font-size: 18px; } .qa.ent { font-size: 17px; } #quiz-ans.col { gap: 5px; } #quiz-ans.col .qa { min-height: 36px; } .q-shape { width: 190px; }
       body.zy #quiz-q { font-size: 19px; line-height: 1.5; } body.zy #quiz-hint { font-size: 15px; line-height: 1.6; } body.zy #quiz-fb { font-size: 17px; min-height: 24px; }
       body.zy #hint-pill { font-size: 15px; } body.zy #goal-pill { font-size: 14px; } body.zy .how div { font-size: 13px; } body.zy .dock-btn { font-size: 13px; }
     }
@@ -407,6 +408,7 @@
               <div data-z><span class="em">🛎️</span>點餐點<br>送給客人</div>
               <div data-z><span class="em">💰</span>點桌子<br>收錢</div>
             </div>
+            <div id="prep-cloud" class="shops hidden"></div>
             <div id="prep-mode" class="shops"></div>
             <p id="prep-learn-tip" class="crowd hidden" data-z>📚 收錢的時候會出小題目，答對有 🌟 和獎金！</p>
             <div id="prep-goal" class="note" style="text-align:center;margin-bottom:10px"></div>
@@ -466,7 +468,8 @@
   // =========================================================================
   const W = 1200;
   const H = 680;
-  const SAVE_KEY = 'alley_taiwan_bistro_bank_v1';
+  const SAVE_KEY_BASE = 'alley_taiwan_bistro_bank_v1';
+  let SAVE_KEY = SAVE_KEY_BASE;       // 登入雲端帳號之後，每個小朋友各存一份
   const SAVE_VERSION = 3;
   const DAILY_INTEREST_RATE = 0.005;
   const TAU = Math.PI * 2;
@@ -851,7 +854,10 @@
         goalIdx: state.goalIdx,
         nextId: state.nextId
       };
-      localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+      const json = JSON.stringify(payload);
+      const changed = localStorage.getItem(SAVE_KEY) !== json;
+      localStorage.setItem(SAVE_KEY, json);
+      if (changed) cloudTouch();          // 內容真的有變才上傳
       if (!silent) showToast('💾 存好囉！', 'good');
       return true;
     } catch (e) {
@@ -1296,6 +1302,7 @@
   // 7. 營業流程：開店、客人生成、排隊帶位、結算
   // =========================================================================
   function startDay() {
+    if (cloudBlocksStart()) return;
     ensureAudio();
     state.inPrepPhase = false;
     state.paused = false;
@@ -1769,10 +1776,11 @@
     factor: '🧩 因數和倍數', fracadd2: '🍕 異分母分數', decmul: '✖️ 小數乘法', area: '📐 面積',
     gcdlcm: '🧩 公因數和公倍數', percent: '🏷️ 折扣和百分率', ratio: '⚖️ 比', speed: '🛵 速率',
     fill2: '✏️ 選對的字', synonym: '🤝 相似詞', antonym2: '🔁 相反詞（詞語）', idiom: '📜 成語填字', idiommean: '📜 成語意思', conj: '🔗 關聯詞', rhetoric: '🎭 修辭',
-    envocab: '🔤 英文單字（進階）', engram: '🧱 英文文法', enqa: '💬 英文問答'
+    envocab: '🔤 英文單字（進階）', engram: '🧱 英文文法', enqa: '💬 英文問答',
+    ai_m: '🤖 AI 數學應用題', ai_c: '🤖 AI 國語', ai_e: '🤖 AI 英文'
   };
   const LEARN_SUBJ = { word: 'c', zhuyin: 'c', pic2word: 'c', word2: 'c', measure: 'c', opposite: 'c', fill: 'c', abc: 'e', english: 'e', engnum: 'e', pic2eng: 'e', color: 'e', spell: 'e',
-    fill2: 'c', synonym: 'c', antonym2: 'c', idiom: 'c', idiommean: 'c', conj: 'c', rhetoric: 'c', envocab: 'e', engram: 'e', enqa: 'e' };
+    fill2: 'c', synonym: 'c', antonym2: 'c', idiom: 'c', idiommean: 'c', conj: 'c', rhetoric: 'c', envocab: 'e', engram: 'e', enqa: 'e', ai_c: 'c', ai_e: 'e' };
   const SUBJ_NAMES = { m: '🧮 數學', c: '📖 國語', e: '🔤 英文' };
   // 每個年級：數學 4 種、國語 3 種、英文 3 種，隨機輪流出
   const LEARN_BY_GRADE = [
@@ -2478,10 +2486,10 @@
   }
   function openQuiz() {
     if (quizOpen || modalOpen || state.inPrepPhase || state.paused || !state.learn.on) return;
-    quiz = makeQuestion();
+    quiz = aiQuestion() || makeQuestion();
     quiz.wrong = 0; quiz.done = false;
     quizOpen = true; learnTaps = 0; learnSince = 0;
-    $('quiz-tag').innerHTML = zyHtml(LEARN_TYPES[quiz.type] || '🧮 算算看');
+    $('quiz-tag').innerHTML = zyHtml(quiz.tag || LEARN_TYPES[quiz.type] || '🧮 算算看');
     const z = quiz.nozy ? (t => t) : zyHtml;
     $('quiz-q').innerHTML = z(quiz.html);
     $('quiz-hint').innerHTML = z(quiz.hint || '');
@@ -2522,6 +2530,7 @@
       quiz.done = true;
       const first = quiz.wrong === 0;
       recordLearn(quiz.type, first);
+      aiAnswered(quiz, first);
       btn.classList.add('ok');
       const bonus = first ? 30 * state.learn.grade : 10;
       state.cash += bonus; cashBump();
@@ -2545,6 +2554,7 @@
       } else {
         quiz.done = true;
         recordLearn(quiz.type, false);
+        aiAnswered(quiz, false);
         const okIdx = quiz.choices.findIndex(x => x.ok);
         const okBtn = $('quiz-ans').querySelector(`[data-a="${okIdx}"]`);
         if (okBtn) okBtn.classList.add('ok');
@@ -5123,6 +5133,7 @@
       <div class="row" style="flex-wrap:wrap"><div class="big">📚</div><div class="grow"><div class="t">年級</div><div class="s">${GRADE_DESC[state.learn.grade - 1].split('｜').join('<br>')}</div></div>
         <div class="btns" style="flex-basis:100%;justify-content:center">${GRADE_NAMES.map((g, i) => `<button data-sgrade="${i + 1}" class="btn sm ${state.learn.grade === i + 1 ? 'c-orange' : 'c-gray'}">${g}</button>`).join('')}</div></div>
       <div class="note">📊 學習紀錄（第一次就答對／總題數）　🌟 一共 ${state.learn.stars} 顆<br>${learnStatsHtml()}</div>
+      ${cloudSettingsHtml()}
       <div class="sec">❓ 怎麼玩</div>
       <div class="note">
         1. 按「🚀 開門做生意」，客人會來排隊、坐下、點餐。<br>
@@ -5155,6 +5166,7 @@
     $('s-share').onclick = () => { state.shareTables = !state.shareTables; trySeatQueue(); saveGame(true); openSettingsModal(); };
     $('s-sound').onclick = () => { muted = !muted; if (!muted) playSfx('pop'); saveGame(true); updateHUD(); openSettingsModal(); };
     $('m-save').onclick = () => saveGame(false);
+    if ($('s-cloud')) $('s-cloud').onclick = () => openCloudModal();
     $('m-reset').onclick = e => confirmTap(e.currentTarget, '真的要全部重來嗎？再點一次', () => {
       try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
       state = createInitialState();
@@ -5185,6 +5197,7 @@
         if (!obj || typeof obj !== 'object' || typeof obj.day !== 'number') throw new Error('bad');
         localStorage.setItem(SAVE_KEY, txt);
         if (loadGame(false)) {
+          cloudTouch();                  // 讀進來的存檔碼也要傳上雲端
           generateApplicants();
           buildBackground(); textCache.delete('prep-shops');
           setHidden('prep-overlay', false);
@@ -5195,10 +5208,390 @@
   }
 
   // =========================================================================
+  // 12b. 雲端存檔＋AI 出題
+  //      只有從「家裡的伺服器」開遊戲時才會啟用；在 GitHub Pages 上找不到伺服器，
+  //      這一整段就什麼都不做，遊戲照舊把進度存在這台裝置。
+  //      連不到伺服器（出門在外、家裡電腦關機）時照常可以玩：進度先存在這台裝置，
+  //      連上之後自動上傳；已經拿到的 AI 題目也存在這台裝置，離線一樣會出。
+  // =========================================================================
+  const CLOUD_KEY = 'snack_tycoon_cloud_v1';
+  const cloud = { known: false, online: false, enrolled: false, account: null, accounts: [], canAdd: false, ai: false, syncing: false };
+  let cmeta = (() => {
+    try {
+      const m = JSON.parse(localStorage.getItem(CLOUD_KEY) || 'null');
+      if (m && typeof m === 'object' && m.by && typeof m.by === 'object') return { acct: m.acct && m.acct.id ? { id: String(m.acct.id), name: String(m.acct.name || '') } : null, by: m.by };
+    } catch (_) {}
+    return { acct: null, by: {} };
+  })();
+  let cloudPushTimer = 0, cloudPushing = false, cloudRetryTimer = 0, cloudMute = false, aiBusy = false, aiNextAt = 0, lastQuizAi = false;
+
+  const cloudSaveMeta = () => { try { localStorage.setItem(CLOUD_KEY, JSON.stringify(cmeta)); } catch (_) {} };
+  function cloudOf(id) {
+    const m = cmeta.by[id] || (cmeta.by[id] = {});
+    if (typeof m.rev !== 'number') m.rev = 0;
+    if (typeof m.savedAt !== 'number') m.savedAt = 0;
+    m.dirty = !!m.dirty;
+    if (!Array.isArray(m.aiq)) m.aiq = [];
+    if (!Array.isArray(m.results)) m.results = [];
+    return m;
+  }
+  const cloudKeyFor = id => `${SAVE_KEY_BASE}:${id}`;
+  // 開機時先決定要讀哪一份進度（上次在這台裝置登入的小朋友）
+  function cloudBootKey() { if (cmeta.acct) SAVE_KEY = cloudKeyFor(cmeta.acct.id); }
+
+  async function cloudApi(method, path, body, keepalive) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 8000);
+    try {
+      const res = await fetch(path, {
+        method, signal: ctl.signal, cache: 'no-store', credentials: 'same-origin', keepalive: !!keepalive,
+        headers: body === undefined ? { 'X-Game': '1' } : { 'X-Game': '1', 'Content-Type': 'application/json' },
+        body: body === undefined ? undefined : JSON.stringify(body)
+      });
+      let data = null;
+      try { data = await res.json(); } catch (_) {}
+      return { status: res.status, body: data };
+    } finally { clearTimeout(timer); }
+  }
+
+  // 換了一份進度之後，把畫面整個重新準備好
+  function cloudReloadState() {
+    if (!loadGame(true)) { state = createInitialState(); shownCash = state.cash; }
+    particles = []; floatingTexts = []; flyers = []; bgLive = {};
+    generateApplicants();
+    buildBackground(); textCache.delete('prep-shops');
+    setHidden('prep-overlay', false);
+    updateHUD();
+    cloudQuietSave();
+  }
+  // 讀檔之後照現在的格式重存一次，但不算「有新進度」。
+  // 這樣之後 saveGame 比對內容時，只有真的玩過、改過東西才會上傳，舊進度就不會蓋掉別台裝置的新進度。
+  function cloudQuietSave() {
+    cloudMute = true;
+    try { saveGame(true); } finally { cloudMute = false; }
+  }
+  function cloudAdopt(remote) {
+    const m = cloudOf(cmeta.acct.id);
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(remote.save)); } catch (_) {}
+    m.rev = remote.rev; m.savedAt = remote.savedAt || 0; m.dirty = false;
+    cloudSaveMeta();
+    cloudReloadState();
+  }
+
+  // saveGame 每次存好就會叫這個：記下「有新進度還沒上傳」，過幾秒自動上傳
+  function cloudTouch() {
+    if (cloudMute || !cmeta.acct) return;
+    const m = cloudOf(cmeta.acct.id);
+    m.dirty = true; m.savedAt = Date.now();
+    cloudSaveMeta();
+    clearTimeout(cloudPushTimer);
+    if (document.hidden) cloudPush(true);                    // 正要離開畫面：馬上送出去
+    else cloudPushTimer = setTimeout(() => cloudPush(false), 3000);
+  }
+
+  async function cloudPush(keepalive) {
+    const a = cmeta.acct;
+    if (!a || !cloud.known || !cloud.account || cloud.account.id !== a.id || cloudPushing) return;
+    const m = cloudOf(a.id);
+    let raw = null;
+    try { raw = localStorage.getItem(SAVE_KEY); } catch (_) {}
+    if (!m.dirty || !raw) return;
+    cloudPushing = true;
+    const sentAt = m.savedAt;
+    try {
+      const save = JSON.parse(raw);
+      let r = await cloudApi('PUT', 'api/save', { save, savedAt: sentAt, baseRev: m.rev }, keepalive);
+      if (r.status === 409 && r.body) {
+        // 別台裝置存過了：還沒開店、而且對方比較新，就換成對方的；不然以現在正在玩的這台為準（伺服器會留備份）
+        if (state.inPrepPhase && !modalOpen && r.body.save && r.body.savedAt > sentAt) {
+          cloudAdopt(r.body);
+          showToast('☁️ 換成另一台裝置上比較新的進度', 'info');
+          return;
+        }
+        r = await cloudApi('PUT', 'api/save', { save, savedAt: sentAt, baseRev: r.body.rev, force: true }, keepalive);
+      }
+      if (r.status === 200 && r.body) { m.rev = r.body.rev; if (m.savedAt === sentAt) m.dirty = false; cloud.online = true; }
+      else if (r.status === 401 || r.status === 403) cloud.account = null;
+      else if (r.status >= 500) cloudWentOffline();
+    } catch (_) {
+      cloudWentOffline();
+    } finally {
+      cloudPushing = false;
+      cloudSaveMeta(); cloudRender();
+      if (m.dirty && cloud.online && cloud.account) { clearTimeout(cloudPushTimer); cloudPushTimer = setTimeout(() => cloudPush(false), 5000); }
+    }
+  }
+  function cloudWentOffline() {
+    cloud.online = false;
+    clearTimeout(cloudRetryTimer);
+    cloudRetryTimer = setTimeout(cloudInit, 60000);          // 一分鐘後再連連看
+  }
+
+  // 登入之後（或重新連上之後）：比對這台裝置和伺服器上的進度，決定用哪一份
+  async function cloudEnter(acct, interactive) {
+    const key = cloudKeyFor(acct.id);
+    const switching = SAVE_KEY !== key;
+    if (switching) saveGame(true);                            // 先把現在這份存好，再換人
+    cmeta.acct = { id: acct.id, name: acct.name };
+    SAVE_KEY = key;
+    const m = cloudOf(acct.id);
+    cloudSaveMeta();
+    let remote = null, local = null;
+    try { const r = await cloudApi('GET', 'api/save'); if (r.status === 200 && r.body) remote = r.body; } catch (_) { cloudWentOffline(); }
+    try { local = localStorage.getItem(key); } catch (_) {}
+    const canSwap = state.inPrepPhase || switching;
+    if (remote && remote.save) {
+      const takeRemote = !local || (remote.rev !== m.rev && (!m.dirty || remote.savedAt > m.savedAt));
+      if (takeRemote && canSwap) cloudAdopt(remote);
+      else {
+        if (remote.rev !== m.rev) m.dirty = true;             // 兩邊不一樣、而這台比較新：等一下上傳
+        if (switching) cloudReloadState();
+      }
+    } else if (remote) {
+      // 伺服器上還沒有這個小朋友的進度
+      if (local) { m.rev = 0; m.dirty = true; if (switching) cloudReloadState(); }
+      else {
+        let old = null;
+        try { old = JSON.parse(localStorage.getItem(SAVE_KEY_BASE) || 'null'); } catch (_) {}
+        // 這台裝置原本就有進度：問要不要給這個小朋友（才剛開始玩的就直接沿用，年級設定才不會不見）
+        const hasOld = !!old && typeof old.day === 'number';
+        const keep = hasOld && (old.day <= 1 || (interactive && await cloudAskKeep(acct.name, old.day)));
+        if (keep) { try { localStorage.setItem(key, JSON.stringify(old)); } catch (_) {} }
+        if (switching || keep) cloudReloadState();
+        saveGame(true);
+        m.rev = 0; m.dirty = true; m.savedAt = Date.now();
+      }
+    } else if (switching) {
+      cloudReloadState();                                     // 連不到伺服器：先用這台裝置上的進度
+    }
+    cloudSaveMeta(); cloudRender();
+    cloudPush(false);
+    aiFetch();
+  }
+  function cloudAskKeep(name, day) {
+    return new Promise(resolve => {
+      openModal('☁️ 雲端存檔設定', `
+        <div class="note">這台裝置上已經有玩到 <b>第 ${day} 天</b> 的進度。<br>要把這份進度給 <b>${esc(name)}</b> 嗎？</div>
+        <button id="ck-yes" class="btn block c-green">要，接著玩</button>
+        <button id="ck-no" class="btn block c-gray">不要，從第 1 天開始</button>`);
+      $('ck-yes').onclick = () => { closeModal(); resolve(true); };
+      $('ck-no').onclick = () => { closeModal(); resolve(false); };
+    });
+  }
+
+  async function cloudInit() {
+    clearTimeout(cloudRetryTimer);
+    if (!/^https?:$/.test(location.protocol)) return;
+    let me = null;
+    cloud.syncing = !!cmeta.acct && state.inPrepPhase;       // 同步好之前先不要開店，免得蓋掉別台裝置的新進度
+    cloudRender();
+    try { const r = await cloudApi('GET', 'api/me'); if (r.status === 200 && r.body && r.body.ok === true) me = r.body; } catch (_) {}
+    if (!me) {
+      cloud.known = !!cmeta.acct;                             // 以前在這個網址登入過：算是離線
+      cloud.syncing = false;
+      if (cloud.known) cloudWentOffline();
+      cloudRender();
+      return;
+    }
+    cloud.known = true; cloud.online = true;
+    cloud.enrolled = !!me.enrolled; cloud.accounts = me.accounts || []; cloud.canAdd = !!me.canAdd; cloud.ai = !!me.ai;
+    cloud.account = me.account || null;
+    try {
+      if (cloud.account) await cloudEnter(cloud.account, false);
+    } finally { cloud.syncing = false; cloudRender(); }
+    if (!cloud.account && cloud.enrolled && !cmeta.acct && state.inPrepPhase && !modalOpen) openCloudModal();
+  }
+  function cloudBlocksStart() {
+    if (!cloud.syncing) return false;
+    showToast('☁️ 正在讀取雲端的進度，等一下下…', 'info');
+    return true;
+  }
+
+  // ---- 開店準備畫面上的小按鈕 ----
+  function cloudRender() {
+    const el = $('prep-cloud');
+    if (!el) return;
+    if (!cloud.known) { el.classList.add('hidden'); return; }
+    const a = cmeta.acct;
+    let label;
+    if (cloud.syncing) label = '☁️ 讀取進度中…';
+    else if (a && cloud.account) label = `👤 ${esc(a.name)}　☁️ ${cloudOf(a.id).dirty ? '上傳中' : '已存到雲端'}`;
+    else if (a && !cloud.online) label = `👤 ${esc(a.name)}　📴 離線中，連上後自動上傳`;
+    else if (a) label = `👤 ${esc(a.name)}　🔑 請重新登入`;
+    else label = cloud.enrolled ? '☁️ 登入，把進度存到雲端' : '☁️ 雲端存檔（請爸爸媽媽設定）';
+    if (textCache.get('prep-cloud') !== label) {
+      textCache.set('prep-cloud', label);
+      el.innerHTML = `<button class="btn sm ${a && cloud.account ? 'c-green' : 'c-blue'}">${label}</button>`;
+    }
+    el.classList.remove('hidden');
+  }
+
+  // ---- 登入視窗 ----
+  function openCloudModal(view, arg) {
+    const TITLE = '☁️ 雲端存檔設定';
+    const err = msg => { const e = $('cl-err'); if (e) { e.textContent = msg; e.classList.remove('hidden'); } playSfx('sad'); };
+    const errBox = '<div id="cl-err" class="note hidden" style="text-align:center;color:#c0392b"></div>';
+    const waitMsg = s => `試太多次了，請等 ${s > 90 ? Math.ceil(s / 60) + ' 分鐘' : s + ' 秒'}再試`;
+    if (!state.inPrepPhase) { showToast('打烊之後才能換人喔', 'info'); return; }
+    if (!cloud.online) {
+      openModal(TITLE, `<div class="note">📴 現在連不到家裡的電腦。<br>沒關係，照常可以玩！進度會先存在這台裝置，連上之後自動上傳。</div>
+        <button id="cl-retry" class="btn block c-blue">🔄 再連一次</button>`);
+      $('cl-retry').onclick = async () => { closeModal(); await cloudInit(); showToast(cloud.online ? '☁️ 連上了！' : '📴 還是連不到，晚一點再試', cloud.online ? 'good' : 'info'); };
+      return;
+    }
+    if (!cloud.enrolled) {
+      openModal(TITLE, `<div class="note">請爸爸媽媽輸入<b>家庭密碼</b>（在家裡電腦的伺服器視窗上，像 ABCD-2345）。<br>每台裝置只要輸入一次。</div>
+        <input id="cl-code" class="inp" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="家庭密碼" style="text-align:center;letter-spacing:3px">
+        ${errBox}<button id="cl-ok" class="btn block c-orange">確定</button>`);
+      $('cl-ok').onclick = async () => {
+        try {
+          const r = await cloudApi('POST', 'api/enroll', { code: $('cl-code').value });
+          if (r.status === 200) { playSfx('goal'); await cloudInit(); openCloudModal(); }
+          else err(r.status === 429 && r.body ? waitMsg(r.body.wait) : '密碼不對，再檢查一下');
+        } catch (_) { err('連不到伺服器，等一下再試'); }
+      };
+      return;
+    }
+    if (view === 'pin') {
+      openModal(TITLE, `<div class="note" style="text-align:center">👤 <b>${esc(arg.name)}</b>，請輸入你的密碼</div>
+        <input id="cl-pin" class="inp" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="6" placeholder="4 到 6 個數字" style="text-align:center;letter-spacing:8px;font-size:26px">
+        ${errBox}<button id="cl-ok" class="btn block c-orange">登入</button><button id="cl-back" class="btn sm c-gray">← 回去選人</button>`);
+      $('cl-back').onclick = () => openCloudModal();
+      $('cl-ok').onclick = async () => {
+        try {
+          const r = await cloudApi('POST', 'api/login', { id: arg.id, pin: $('cl-pin').value });
+          if (r.status === 200 && r.body) {
+            closeModal(); playSfx('goal');
+            cloud.account = r.body.account;
+            await cloudEnter(r.body.account, true);
+            showToast(`👋 ${r.body.account.name}，歡迎回來！`, 'good');
+          } else err(r.status === 429 && r.body ? waitMsg(r.body.wait) : r.body && r.body.wait ? waitMsg(r.body.wait) : '密碼不對，再試一次');
+        } catch (_) { err('連不到伺服器，等一下再試'); }
+      };
+      setTimeout(() => { try { $('cl-pin').focus(); } catch (_) {} }, 50);
+      return;
+    }
+    if (view === 'add') {
+      openModal(TITLE, `<div class="note">幫自己取一個暱稱，再想一個 4 到 6 個數字的密碼（要記住喔！忘記了請爸爸媽媽幫忙重設）。</div>
+        <input id="cl-name" class="inp" autocomplete="off" maxlength="8" placeholder="暱稱（最多 8 個字）">
+        <input id="cl-pin" class="inp" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="6" placeholder="密碼：4 到 6 個數字">
+        ${errBox}<button id="cl-ok" class="btn block c-orange">建立</button><button id="cl-back" class="btn sm c-gray">← 回去</button>`);
+      $('cl-back').onclick = () => openCloudModal();
+      $('cl-ok').onclick = async () => {
+        try {
+          const r = await cloudApi('POST', 'api/accounts', { name: $('cl-name').value, pin: $('cl-pin').value });
+          if (r.status === 200 && r.body) {
+            closeModal(); playSfx('goal');
+            cloud.account = r.body.account; cloud.accounts.push(r.body.account);
+            await cloudEnter(r.body.account, true);
+            showToast(`🎉 ${r.body.account.name} 的帳號建好了！`, 'good');
+          } else err(r.body && r.body.message ? r.body.message : '沒有成功，再試一次');
+        } catch (_) { err('連不到伺服器，等一下再試'); }
+      };
+      return;
+    }
+    const cur = cloud.account && cmeta.acct ? cmeta.acct.id : '';
+    openModal(TITLE, `<div class="note" style="text-align:center">${cur ? `現在是 <b>${esc(cmeta.acct.name)}</b> 在玩，進度會自動存到家裡的電腦。` : '你是誰呢？選自己的名字，進度就會存到家裡的電腦，換平板也能接著玩。'}</div>
+      ${cloud.accounts.map(a => `<button data-acct="${esc(a.id)}" class="btn block ${a.id === cur ? 'c-green' : 'c-blue'}">👤 ${esc(a.name)}${a.id === cur ? '　✓' : ''}</button>`).join('')}
+      ${cloud.canAdd ? '<button id="cl-add" class="btn block c-orange">➕ 新增小朋友</button>' : ''}
+      ${cmeta.acct ? '<button id="cl-out" class="btn sm c-gray">登出（這台裝置改回不存雲端）</button>' : '<button id="cl-skip" class="btn sm c-gray">先不要，只存在這台裝置</button>'}`);
+    qsa('[data-acct]').forEach(b => {
+      b.onclick = () => {
+        const a = cloud.accounts.find(x => x.id === b.getAttribute('data-acct'));
+        if (!a) return;
+        if (a.id === cur) closeModal(); else openCloudModal('pin', a);
+      };
+    });
+    if ($('cl-add')) $('cl-add').onclick = () => openCloudModal('add');
+    if ($('cl-skip')) $('cl-skip').onclick = closeModal;
+    if ($('cl-out')) $('cl-out').onclick = async () => {
+      saveGame(true);
+      await cloudPush(false);
+      try { await cloudApi('POST', 'api/logout', {}); } catch (_) {}
+      cloud.account = null; cmeta.acct = null; SAVE_KEY = SAVE_KEY_BASE;
+      cloudSaveMeta(); cloudReloadState(); closeModal(); cloudRender();
+      showToast('已經登出了', 'info');
+    };
+  }
+
+  // ---- AI 題目：伺服器請 Claude 出好、驗算過，遊戲拿回來存著，和內建題目混著出 ----
+  async function aiFetch() {
+    const a = cmeta.acct;
+    if (!a || !cloud.online || !cloud.account || cloud.account.id !== a.id || !cloud.ai || aiBusy || !state.learn.on) return;
+    const m = cloudOf(a.id), g = state.learn.grade;
+    const have = m.aiq.filter(q => q.g === g).length;
+    if ((have >= 12 && !m.results.length) || Date.now() < aiNextAt) return;
+    aiBusy = true;
+    try {
+      const sent = m.results.slice(0, 60);
+      const r = await cloudApi('POST', 'api/questions', { grade: g, level: state.learn.level, have, stats: state.learn.stats, results: sent });
+      if (r.status === 200 && r.body) {
+        m.results = m.results.slice(sent.length);
+        const ids = new Set(m.aiq.map(q => q.id));
+        (r.body.questions || []).forEach(q => {
+          if (q && typeof q.id === 'string' && !ids.has(q.id) && typeof q.stem === 'string' && typeof q.ok === 'string' && Array.isArray(q.no) && q.no.length === 2) m.aiq.push(q);
+        });
+        m.aiq = m.aiq.slice(-60);
+        cloud.ai = !!r.body.ai;
+        aiNextAt = Date.now() + (r.body.pending ? 45000 : 300000);     // 伺服器正在出題：45 秒後再來拿
+        if (r.body.pending) setTimeout(aiFetch, 46000);
+      } else aiNextAt = Date.now() + 120000;
+    } catch (_) { aiNextAt = Date.now() + 120000; }
+    finally { aiBusy = false; cloudSaveMeta(); }
+  }
+  // 大約每五題裡有兩題是 AI 題目（不連續出兩題）
+  function aiQuestion() {
+    if (!cmeta.acct || !state.learn.on) return null;
+    const list = cloudOf(cmeta.acct.id).aiq.filter(q => q.g === state.learn.grade);
+    if (!list.length || lastQuizAi || Math.random() > 0.4) { lastQuizAi = false; return null; }
+    lastQuizAi = true;
+    const q = list[0];
+    const opts = [q.ok, q.no[0], q.no[1]].map(String);
+    const ascii = t => /^[\x20-\x7e]+$/.test(t);
+    const long = opts.some(t => t.length > (ascii(t) ? 12 : 5));
+    const enStem = ascii(q.stem);
+    return {
+      type: `ai_${q.s === 'c' || q.s === 'e' ? q.s : 'm'}`, ai: q.id, tag: `🤖 ${esc(q.skill || 'AI 題目')}`, nozy: state.learn.grade >= 4, ans: q.ok,
+      html: qSent(esc(q.stem).replace(/[＿_]{2,}/g, BLANK), `q-ai${enStem ? ' q-en' : ''}`),
+      say: q.stem.replace(/[＿_]{2,}/g, enStem ? ' blank ' : '什麼'), lang: enStem ? 'en-US' : 'zh-TW',
+      cls: opts.every(ascii) ? 'ent' : 'txt', col: long,
+      choices: shuffle(opts.map((t, i) => ({ label: esc(t), ok: i === 0 }))),
+      hint: esc(q.hint || ''), explain: esc(q.explain || q.ok)
+    };
+  }
+  function aiAnswered(qz, first) {
+    if (!qz || !qz.ai || !cmeta.acct) return;
+    const m = cloudOf(cmeta.acct.id);
+    const i = m.aiq.findIndex(q => q.id === qz.ai);
+    if (i < 0) return;
+    const q = m.aiq.splice(i, 1)[0];
+    if (!q.again) m.results.push({ id: q.id, first: !!first });
+    if (!first && !q.again) { q.again = 1; m.aiq.push(q); }        // 答錯的題目，過一陣子再出一次
+    cloudSaveMeta();
+    aiFetch();
+  }
+  function cloudSettingsHtml() {
+    if (!cloud.known) return '';
+    const a = cmeta.acct;
+    const left = a ? cloudOf(a.id).aiq.length : 0;
+    const who = a ? `${esc(a.name)}${cloud.account ? '（已登入）' : cloud.online ? '（請重新登入）' : '（離線中）'}` : '還沒登入';
+    const ai = !a ? '' : cloud.ai ? `<br>🤖 AI 題目：這台裝置上還有 ${left} 題` : '<br>🤖 AI 題目：伺服器沒有開（只出內建題目）';
+    return `<div class="sec">☁️ 雲端存檔</div>
+      <div class="row"><div class="big">☁️</div><div class="grow"><div class="t">${who}</div><div class="s">進度自動存到家裡的電腦，換裝置也能接著玩${ai}</div></div><button id="s-cloud" class="btn c-blue">${a ? '換人' : '登入'}</button></div>`;
+  }
+
+  window.addEventListener('online', () => { if (cloud.known && !cloud.online) cloudInit(); });
+  document.addEventListener('visibilitychange', () => {
+    // 回到遊戲畫面：重新連線；還沒開店的話，順便看看別台裝置有沒有比較新的進度
+    if (!document.hidden && cloud.known && (!cloud.online || (cmeta.acct && state.inPrepPhase && !modalOpen))) cloudInit();
+  });
+
+  // =========================================================================
   // 13. 按鈕綁定
   // =========================================================================
   const bindOpen = (id, fn) => { $(id).onclick = () => { ensureAudio(); playSfx('tap'); fn(); }; };
   $('btn-start-day').onclick = startDay;
+  $('prep-cloud').onclick = () => { ensureAudio(); playSfx('tap'); openCloudModal(); };
   $('prep-mode').onclick = e => {
     const b = e.target.closest ? e.target.closest('button') : null;
     if (!b) return;
@@ -5296,7 +5689,8 @@
   }
 
   function boot() {
-    loadGame(true);
+    cloudBootKey();
+    if (loadGame(true) && cmeta.acct) cloudQuietSave();
     generateApplicants();
     resizeCanvas(true);
     updateHUD();
@@ -5304,6 +5698,9 @@
       document.fonts.ready.then(() => { clearEmojiCache(); buildBackground(); });
     }
     requestAnimationFrame(gameLoop);
+    cloudInit();
+    // 離線也能開遊戲：把頁面存在這台裝置（有網路時一律先抓最新版）
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
   }
   boot();
 })();

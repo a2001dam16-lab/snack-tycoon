@@ -1,0 +1,18 @@
+{
+  "name": "snack-tycoon-home-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "家用電腦後端：兩個小朋友的雲端存檔＋Claude 出題",
+  "type": "module",
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "admin": "node admin.mjs",
+    "test": "node --test --test-timeout=30000 test/server.test.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0"
+  }
+}
