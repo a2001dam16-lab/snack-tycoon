@@ -51,6 +51,22 @@ test('遊戲頁面送得出來，其他路徑一律 404', async () => {
   await s.close();
 });
 
+test('關掉家庭密碼（FAMILY_CODE=off）：不用輸入就能新增帳號，PIN 照樣要對', async () => {
+  const s = await setup({ familyCode: false });
+  const d = device(s.base);
+  let r = await d('GET', '/api/me');
+  assert.deepEqual([r.body.enrolled, r.body.accounts, r.body.canAdd], [true, [], true]);
+  r = await d('POST', '/api/accounts', { name: '小明', pin: '2468' });
+  assert.equal(r.status, 200);
+  const d2 = device(s.base);
+  const id = (await d2('GET', '/api/me')).body.accounts[0].id;
+  assert.equal((await d2('POST', '/api/login', { id, pin: '0000' })).status, 403);
+  assert.equal((await d2('GET', '/api/save')).status, 401);
+  assert.equal((await d2('POST', '/api/login', { id, pin: '2468' })).status, 200);
+  assert.equal((await d2('GET', '/api/save')).status, 200);
+  await s.close();
+});
+
 test('家庭密碼 → 新增帳號 → PIN 登入', async () => {
   const s = await setup();
   const d = device(s.base);

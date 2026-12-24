@@ -41,10 +41,39 @@ ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.co
 | `AI_QUESTIONS` | | 設成 `off` 就完全不呼叫 Claude |
 | `PORT`／`HOST` | `8787`／`127.0.0.1` | 預設只有這台電腦和隧道連得到 |
 | `MAX_ACCOUNTS` | `4` | 最多幾個小朋友帳號 |
+| `FAMILY_CODE` | | 設成 `off` 就不用家庭密碼（`docker-compose.yml` 裡已經關掉）。這時知道網址的人都看得到帳號名單、可以新增帳號，所以帳號建好後請把 `MAX_ACCOUNTS` 改成實際人數 |
 
 `claude-opus-5-6` 需要帳號的資料保留設定為 30 天（預設就是）。
 
-## 讓平板在外面也連得到：Cloudflare 隧道
+## 用 Docker 跑（遊戲＋隧道一起）
+
+專案根目錄有 `Dockerfile` 和 `docker-compose.yml`，會開兩個容器：`game`（遊戲和伺服器）和 `tunnel`（Cloudflare 隧道）。
+
+```
+docker compose up -d --build     啟動（git pull 之後也是用這行更新）
+docker compose logs game         看家庭密碼和出題紀錄
+docker compose exec game node admin.mjs list     爸媽的小工具（見下面）
+docker compose down              停掉
+```
+
+- 資料在 `server/data/`，和不用 Docker 時是同一個位置，容器重建不會不見。
+- 隧道的設定和憑證放在 `server/tunnel/`（`config.yml` 和 `<隧道 UUID>.json`，不進 git）。`config.yml` 長這樣：
+
+  ```yml
+  tunnel: <隧道的 UUID>
+  credentials-file: /etc/cloudflared/<隧道的 UUID>.json
+  ingress:
+    - hostname: game.example.com
+      service: http://game:8787
+    - service: http_status:404
+  ```
+
+  隧道本身照下一節的 `login`、`create`、`route dns` 建立一次，再把 `%USERPROFILE%\.cloudflared\<UUID>.json` 複製到 `server/tunnel/`。
+- 要 AI 出題，在 `server/.env` 設定 `ANTHROPIC_API_KEY`（容器讀不到 `ant auth login` 的登入），改完 `docker compose up -d`。
+- 這台電腦上的 `http://localhost:8787/` 也開得到遊戲；8787 只開給本機。
+- 開機自動啟動：Docker Desktop 設定裡勾「Start Docker Desktop when you sign in」，容器會跟著起來。
+
+## 讓平板在外面也連得到：Cloudflare 隧道（不用 Docker 時）
 
 需要一個 DNS 由 Cloudflare 代管的網域。下面的 `game.example.com` 換成自己要用的子網域。
 

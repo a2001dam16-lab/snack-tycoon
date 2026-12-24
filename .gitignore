@@ -1,6 +1,7 @@
 index.backup.html
 
-# 家用伺服器：小朋友的資料、金鑰、套件都不進 git
+# 家用伺服器：小朋友的資料、金鑰、隧道憑證、套件都不進 git
 server/data/
 server/.env
+server/tunnel/
 server/node_modules/

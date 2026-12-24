@@ -1,0 +1,27 @@
+# 啟動：docker compose up -d --build      看家庭密碼：docker compose logs game
+# 更新遊戲（git pull 之後）：docker compose up -d --build
+name: snack-tycoon
+services:
+  game:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - path: server/.env          # 選用：ANTHROPIC_API_KEY、CLAUDE_MODEL 等設定
+        required: false
+    environment:               # 這裡的設定優先於 server/.env
+      HOST: 0.0.0.0            # 容器裡要聽所有介面，隧道容器才連得到
+      TRUST_PROXY: "1"
+      FAMILY_CODE: "off"       # 不用家庭密碼；想要再開就刪掉這行
+    ports:
+      - "127.0.0.1:8787:8787"      # 只有這台電腦連得到；外面一律走 Cloudflare 隧道
+    volumes:
+      - ./server/data:/app/server/data     # 小朋友的帳號、存檔、備份（留在電腦上，不進映像檔）
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate --config /etc/cloudflared/config.yml run
+    depends_on:
+      - game
+    volumes:
+      - ./server/tunnel:/etc/cloudflared:ro   # config.yml 和隧道憑證（不進 git）

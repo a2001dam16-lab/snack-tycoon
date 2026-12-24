@@ -48,7 +48,7 @@ function readBody(req) {
   });
 }
 
-export function createApp({ dataDir, gameDir, generate = null, maxAccounts = 4, batchSize = 10, dailyBatches = 4, log = console.log }) {
+export function createApp({ dataDir, gameDir, generate = null, maxAccounts = 4, batchSize = 10, dailyBatches = 4, trustProxy = false, familyCode = true, log = console.log }) {
   ensureDir(dataDir);
   const auth = createAuth({ dataDir, maxAccounts });
   const questions = createQuestionService({ dataDir, generate, batchSize, dailyBatches, log });
@@ -74,7 +74,8 @@ export function createApp({ dataDir, gameDir, generate = null, maxAccounts = 4, 
   function clientIp(req) {
     const sock = req.socket.remoteAddress || '';
     const local = sock === '127.0.0.1' || sock === '::1' || sock === '::ffff:127.0.0.1';
-    return (local && req.headers['cf-connecting-ip']) || sock;
+    // 在 Docker 裡，隧道是從另一個容器連進來的（不是 127.0.0.1），所以用 TRUST_PROXY 表示可以相信這個標頭
+    return ((local || trustProxy) && req.headers['cf-connecting-ip']) || sock;
   }
 
   // 每天第一次存檔前，把前一份留一個備份（保留 14 天），小朋友按到「全部重來」還救得回來
@@ -176,7 +177,7 @@ export function createApp({ dataDir, gameDir, generate = null, maxAccounts = 4, 
       const cookies = parseCookies(req.headers.cookie);
       const ctx = {
         req, ip: clientIp(req),
-        enrolled: auth.deviceOk(cookies.dev),
+        enrolled: !familyCode || auth.deviceOk(cookies.dev),   // FAMILY_CODE=off：不用家庭密碼，每台裝置都算通過
         account: null,
         body: req.method === 'GET' ? {} : await readBody(req)
       };
@@ -223,14 +224,16 @@ async function main() {
     dataDir, gameDir: path.resolve(HERE, '..'), generate,
     maxAccounts: Number(env.MAX_ACCOUNTS) || 4,
     batchSize: Number(env.AI_BATCH_SIZE) || 10,
-    dailyBatches: Number(env.AI_DAILY_BATCHES) || 4
+    dailyBatches: Number(env.AI_DAILY_BATCHES) || 4,
+    trustProxy: env.TRUST_PROXY === '1',
+    familyCode: env.FAMILY_CODE !== 'off'
   });
   const server = http.createServer(app.handler);
   server.listen(port, host, () => {
     console.log('');
     console.log('  🍜 全台台味小吃大亨　家用伺服器');
     console.log(`  遊戲網址（這台電腦）：http://localhost:${port}/`);
-    console.log(`  家庭密碼（每台平板輸入一次）：${app.auth.familyCode()}`);
+    console.log(env.FAMILY_CODE === 'off' ? '  家庭密碼：已關閉（知道網址的人都看得到帳號名單、可以新增帳號）' : `  家庭密碼（每台平板輸入一次）：${app.auth.familyCode()}`);
     console.log(`  小朋友帳號：${app.auth.listAccounts().map(a => a.name).join('、') || '還沒有（在遊戲裡按「雲端存檔」就能新增）'}`);
     console.log(`  Claude 出題：${aiNote}`);
     console.log(`  資料放在：${dataDir}`);

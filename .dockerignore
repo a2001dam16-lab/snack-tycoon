@@ -1,0 +1,9 @@
+.git
+.claude
+docs
+index.backup.html
+server/node_modules
+server/data
+server/.env
+server/test
+server/tunnel
